@@ -2014,3 +2014,14 @@ on its way.
 * The five job windows, and the "one submitter at a time" rule at the
   climate store, are unchanged: the EPS reads the OPEN data (S3) and the
   EC46 is the only one that submits to the climate store.
+
+### The two EPS job prompts, updated with the fix (29 Nov 2026)
+
+`seasonal-eps-00z` and `seasonal-eps-12z` now say that the script waits
+for the CYCLE (not only for the steps), that the cycle is there at about
+07:40 / 19:46 UTC, and - the point of it - **that no supervisor, wrapper
+or anything outside the repository may be written**.  On 28 November the
+12Z window was rescued by `/workspace/eps_supervisor_12z.sh`, and the
+sandbox rebuild took it away; the prompt told the agent the script waits
+for the data, which was only half true, so the agent did the sensible
+thing and built a wrapper.  The wait is in the script now.
