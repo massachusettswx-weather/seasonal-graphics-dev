@@ -31,6 +31,7 @@ import subprocess
 import sys
 
 import retitle_polar
+import polar_archive_key as KEY
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE = os.path.join(ROOT, "docs", "assets", "polar", "archive")
@@ -45,6 +46,10 @@ MODELS = ("gefsv12", "ec46", "eps", "ecmwf-seas5")
 # once a month, so seven of them is more than enough, and the rule is
 # simply "the last seven".
 KEEP = 7
+# A WEEK OF A PRODUCT THAT RUNS TWICE A DAY IS FOURTEEN RUNS.  The EPS
+# publishes the 00Z suite in the morning window and the 12Z suite in the
+# evening one, so seven of its runs is only three and a half days.
+KEEP_CYCLE_KEYED = 14
 # How many of the last archived runs carry the CURRENT title.  The
 # older ones keep the title of their day.
 RETITLE_RUNS = 2
@@ -58,8 +63,8 @@ def git(repo, *args):
     return out.stdout
 
 
-def model_init(repo, commit, model):
-    """The model's own cycle at that commit, read from the registry there."""
+def model_entry(repo, commit, model):
+    """The model's registry entry at that commit, or None."""
     txt = git(repo, "show", "%s:docs/data/models.json" % commit)
     if not txt:
         return None
@@ -70,32 +75,31 @@ def model_init(repo, commit, model):
     models = reg.get("models", reg if isinstance(reg, list) else [])
     for m in models:
         if m.get("id") == model:
-            return m.get("init") or None
+            return m
     return None
+
+
+def model_init(repo, commit, model):
+    """The KEY the model's run is filed under at that commit.
+
+    NOT THE DATE ALONE: the EPS publishes twice a day, and the 00Z and
+    the 12Z suite of one day are two runs (see polar_archive_key).
+    """
+    entry = model_entry(repo, commit, model)
+    if not entry:
+        return None
+    return KEY.entry_key(entry)
 
 
 def label(init):
     """'2026-11-23' -> '23 November 2026';  '2026-11' -> 'November 2026'."""
-    if not init or len(init) < 7:
-        return init or ""
-    months = ("January", "February", "March", "April", "May", "June", "July",
-              "August", "September", "October", "November", "December")
-    try:
-        m = int(init[5:7])
-    except ValueError:
-        return init
-    if len(init) >= 10:
-        try:
-            return "%d %s %s" % (int(init[8:10]), months[m - 1], init[:4])
-        except ValueError:
-            return init
-    return "%s %s" % (months[m - 1], init[:4])
+    return KEY.date_label(init)
 
 
 def build(repo):
     reg = json.load(open(os.path.join(repo, "docs", "data", "models.json")))
     models = reg.get("models", reg if isinstance(reg, list) else [])
-    current = {m["id"]: m.get("init") for m in models}
+    current = {m["id"]: KEY.entry_key(m) for m in models}
 
     index = {}
     for model in MODELS:
@@ -104,22 +108,27 @@ def build(repo):
         log = git(repo, "log", "--format=%H", "--", cap)
         if not log:
             continue
-        # the newest commit that carries each cycle's chart
+        # the newest commit that carries each cycle's chart.  THE KEY IS THE
+        # RUN, NOT THE DATE: the EPS publishes twice a day, and the 00Z and
+        # the 12Z suite of one day are two runs.
         seen = {}
         for commit in log.split():
-            init = model_init(repo, commit, model)
+            entry = model_entry(repo, commit, model)
+            if not entry:
+                continue
+            init = KEY.entry_key(entry)
             if not init or init in seen:
                 continue
             if init == current.get(model):
                 continue        # the current one is live already
-            seen[init] = commit
+            seen[init] = (commit, entry)
         if not seen:
             continue
         entries = []
-        for init, commit in sorted(seen.items(), reverse=True):
+        for init, (commit, entry) in sorted(seen.items(), reverse=True):
             outdir = os.path.join(ARCHIVE, model, init)
             os.makedirs(outdir, exist_ok=True)
-            item = {"init": init, "label": label(init)}
+            item = {"init": init, "label": KEY.entry_label(entry)}
             for key, path in (("cap", cap), ("sectors", sec)):
                 # the chart is binary, so the blob is read as bytes
                 raw = subprocess.run(["git", "-C", repo, "show",
@@ -138,9 +147,11 @@ def build(repo):
         # ONLY A WEEK IS KEPT.  The entries are the newest first, so the
         # ones past the seventh are dropped - and their files are removed
         # with them, so the archive on the site never carries more than a
-        # week of a model's runs.
-        dropped = entries[KEEP:]
-        entries = entries[:KEEP]
+        # week of a model's runs.  A model that publishes TWICE A DAY gets
+        # a week of RUNS, which is fourteen of them.
+        keep_n = KEEP_CYCLE_KEYED if model in KEY.CYCLE_KEYED else KEEP
+        dropped = entries[keep_n:]
+        entries = entries[:keep_n]
         for item in dropped:
             d = os.path.join(ARCHIVE, model, item["init"])
             if os.path.isdir(d):

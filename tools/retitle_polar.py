@@ -31,6 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import polar_title                     # noqa: E402
+import polar_archive_key as KEY        # noqa: E402
 from polar_cap import fit_subtitle     # noqa: E402
 
 # The NOAA's daily series starts at this lead: the steps before it are the
@@ -208,7 +209,9 @@ def retitle_archive(repo=ROOT, runs=2):
     """
     reg = json.load(open(os.path.join(repo, "docs", "data", "models.json")))
     models = reg.get("models", reg if isinstance(reg, list) else [])
-    current = {m["id"]: m.get("init") for m in models}
+    # THE KEY IS THE RUN, NOT THE DATE: the EPS publishes twice a day, and
+    # the 00Z and the 12Z suite of one day are two runs (polar_archive_key)
+    current = {m["id"]: KEY.entry_key(m) for m in models}
     done = 0
     for model in sorted(STATE):
         cap = "docs/assets/polar/polar_cap_%s.png" % model
@@ -248,6 +251,11 @@ def retitle_archive(repo=ROOT, runs=2):
 
 
 def _init_at(repo, commit, model):
+    """The KEY the model's run is filed under at that commit.
+
+    NOT THE DATE ALONE: the EPS publishes twice a day, and the 00Z and the
+    12Z suite of one day are two runs (polar_archive_key).
+    """
     txt = git(repo, "show", "%s:docs/data/models.json" % commit)
     if not txt:
         return None
@@ -258,7 +266,7 @@ def _init_at(repo, commit, model):
     models = reg.get("models", reg if isinstance(reg, list) else [])
     for m in models:
         if m.get("id") == model:
-            return m.get("init") or None
+            return KEY.entry_key(m) or None
     return None
 
 
