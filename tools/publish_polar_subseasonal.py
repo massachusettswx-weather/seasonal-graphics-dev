@@ -377,10 +377,149 @@ def push_to(target, args):
     if p.returncode != 0:
         say("   the PUSH FAILED:")
         say("   %s" % (p.stderr or p.stdout).strip()[:400])
+        if remote_moved(target):
+            say("   the remote has commits this tree does not have - another")
+            say("   run published while this one was working.  The caller")
+            say("   puts the tree back on the remote and does it again.")
         say("   the commit stays local; the site keeps the old cycle.")
         return 3
     say("   pushed to %s" % url)
     return 0
+
+
+# --------------------------------------------------------------------------
+# THE REMOTE MOVES UNDER A RUN.
+#
+# Five jobs publish to the same two repositories, and a session of the
+# owner's can push as well, so the push of one run is refused while
+# another run's commits are already on the server:
+#
+#     ! [rejected] HEAD -> main (fetch first)
+#
+# That happened on 28-29 November 2026 and it is the second reason the
+# nights kept failing: the run was finished, correct and checked, and
+# then the server would not take it.
+#
+# THE CURE IS A RESET AND A SECOND PUBLICATION, NOT A REBASE.  Our commit
+# and the other run's commit both touch the registry - `docs/data/
+# models.json` and the pages that carry it - so a rebase stops on a
+# conflict, and a run that stops on a conflict is a run that fails.  A
+# reset takes the remote's tree, and the publication is made again on top
+# of it; the publisher patches ONE entry of the registry, so the other
+# run's entry is still on the site afterwards.
+#
+# ONLY THE SITE IS PUT BACK.  `docs/data/models.json` and the pages are
+# the remote's - they are what the other run wrote and what our entry is
+# patched into.  `data/` holds the fetch states (an hour of downloading
+# for the GEFS, the EPS's own steps) and those are the fetcher's, not
+# ours: they are left exactly as they are.
+def remote_ref_for(target):
+    """The remote's branch for this tree, or "" when there is none."""
+    for ref in ("origin/main", "origin/master"):
+        if git(target, "rev-parse", "--verify", "--quiet", ref).returncode == 0:
+            return ref
+    up = git(target, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+    return up.stdout.strip() if up.returncode == 0 else ""
+
+
+def remote_moved(target):
+    """-> True when the remote has commits that this tree does not have.
+
+    That is exactly the case in which the push is refused: the run is
+    behind the server, so the server will not take it.
+    """
+    ref = remote_ref_for(target)
+    if not ref:
+        return False
+    if git(target, "fetch", "origin").returncode != 0:
+        return False
+    r = git(target, "rev-list", "--count", "HEAD..%s" % ref)
+    if r.returncode != 0:
+        return False
+    try:
+        return int((r.stdout or "0").strip() or "0") > 0
+    except ValueError:
+        return False
+
+
+def remote_ref_for(target):
+    """The remote's branch for this tree, or "" when there is none."""
+    for ref in ("origin/main", "origin/master"):
+        if git(target, "rev-parse", "--verify", "--quiet", ref).returncode == 0:
+            return ref
+    up = git(target, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
+    return up.stdout.strip() if up.returncode == 0 else ""
+
+
+def sync_to_remote(target):
+    """Put the tree back on the remote, so a refused push can be done again.
+
+    The ancestry is moved onto the remote's (`git reset --mixed`, which
+    does not touch the working tree), and the site - the registry and the
+    pages - is taken from the remote.  Everything else stays as it is:
+    the charts this run has just drawn, the archive it has just built and
+    the fetch state in `data/`.
+
+    -> True when the tree is back on the remote.
+    """
+    ref = remote_ref_for(target)
+    if not ref:
+        say("   the remote's branch cannot be found - the tree is left as it is")
+        return False
+    if git(target, "fetch", "origin").returncode != 0:
+        say("   the remote cannot be reached - the tree is left as it is")
+        return False
+    r = git(target, "reset", "--mixed", ref)
+    if r.returncode != 0:
+        say("   the tree cannot be put back on the remote:")
+        say("   %s" % (r.stderr or r.stdout).strip()[:400])
+        return False
+    # THE SITE IS THE REMOTE'S.  These are the files two runs both write,
+    # and they are what our entry is patched into - the remote's copy, so
+    # the other run's entries are still there.
+    listing = (git(target, "ls-tree", "--name-only", "-r", ref).stdout or "")
+    files = listing.split("\n")
+    paths = [p for p in ("docs/data/models.json", "docs/data/models_public.json")
+             if p in files]
+    paths += [p for p in files
+              if p.startswith("docs/") and p.count("/") == 1 and p.endswith(".html")]
+    if paths:
+        c = git(target, "checkout", ref, "--", *paths)
+        if c.returncode != 0:
+            say("   the site's files cannot be taken from the remote:")
+            say("   %s" % (c.stderr or c.stdout).strip()[:400])
+            return False
+    say("   the tree is back on the remote (the charts, the archive and the")
+    say("   fetch state in data/ are kept as they are)")
+    return True
+
+
+def publish_with_retry(target, body, attempts=3):
+    """Do the publication, and do it again when the push was refused.
+
+    3 is the publisher's "the push failed".  When the push was refused
+    because the remote had moved, the tree is put back on the remote and
+    the publication is made again - the second publication is made
+    against the remote's registry, so BOTH runs are on the site.
+
+    The number of attempts is small and the loop is bounded: a run that
+    cannot get its commit onto the server says so and stops.
+    """
+    rc = body()
+    for attempt in range(2, attempts + 1):
+        if rc != 3:
+            return rc
+        if not remote_moved(target):
+            say("   the push failed for another reason - the tree is left as")
+            say("   it is and the site keeps the old cycle.")
+            return rc
+        say("   the remote moved under this run - the tree is put back on it")
+        say("   and the publication is done again (%d of %d)"
+            % (attempt, attempts))
+        if not sync_to_remote(target):
+            return rc
+        rc = body()
+    return rc
 
 
 def publish_default_only(target, args):
@@ -567,7 +706,8 @@ def main():
     # ONE PUBLISH AT A TIME ON THIS TREE - see publish_lock() above.
     try:
         with publish_lock(target):
-            return publish_body(src, target, args, is_operational)
+            return publish_with_retry(
+                target, lambda: publish_body(src, target, args, is_operational))
     except LockTimeout:
         return 2
 

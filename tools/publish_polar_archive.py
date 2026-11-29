@@ -124,7 +124,8 @@ def main():
     # collision.
     try:
         with P.publish_lock(target):
-            return publish_body(src, target, args, is_operational)
+            return P.publish_with_retry(
+                target, lambda: publish_body(src, target, args, is_operational))
     except P.LockTimeout:
         return 2
 
@@ -230,13 +231,10 @@ def publish_body(src, target, args, is_operational):
     msg = args.message or "the polar cap: the archive of earlier runs"
     P.commit_files(target, sorted(set(written)), msg)
     if args.push:
-        url = P.remote_url(target)
-        token = P.token_for(target)
-        r = P.push(target, url, token)
-        say("   pushed to %s (%s)" % (url, "ok" if r.returncode == 0 else
-                                     "FAILED"))
-        if r.returncode != 0:
-            return 1
+        # THE SAME PUSH AS THE OTHER PUBLISHERS, so a refused push is
+        # recognised and the archive is put back on the remote and done
+        # again (publish_with_retry above).
+        return P.push_to(target, args)
     return 0
 
 

@@ -60,6 +60,7 @@ sys.path.insert(0, ROOT)
 from publish_polar_subseasonal import (            # noqa: E402
     git, remote_url, remote_repo, token_for, push, commit_files, push_to,
     inline_registry, new_version, md5, say,
+    publish_lock, LockTimeout, publish_with_retry,
 )
 
 # the builder's own wording for the model - so the card and the registry
@@ -329,6 +330,18 @@ def main():
     src = os.path.abspath(args.src)
     target = os.path.abspath(args.repo)
 
+    # ONE PUBLISH AT A TIME ON THIS TREE.  The EPS's job and the GEFSv12's
+    # watcher write into the same registry and the same pages, and a second
+    # publisher beside the first would overwrite its entry.
+    try:
+        with publish_lock(target):
+            return publish_with_retry(
+                target, lambda: publish_body(src, target, args))
+    except LockTimeout:
+        return 2
+
+
+def publish_body(src, target, args):
     say("== the narrow path: the %s section ==" % NAME)
 
     # THE DEVELOPMENT COPY ONLY.  There is no flag for the operational site.

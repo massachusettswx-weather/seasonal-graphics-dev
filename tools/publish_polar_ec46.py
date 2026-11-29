@@ -66,6 +66,7 @@ sys.path.insert(0, HERE)
 from publish_polar_subseasonal import (            # noqa: E402
     git, remote_url, remote_repo, token_for, push, commit_files, push_to,
     inline_registry, new_version, md5, say, publish_lock, LockTimeout,
+    publish_with_retry,
 )
 
 SRC_DEFAULT = os.path.dirname(HERE)
@@ -303,7 +304,8 @@ def main():
     # the first would overwrite its entry.
     try:
         with publish_lock(target):
-            return publish_body(src, target, args, is_operational)
+            return publish_with_retry(
+                target, lambda: publish_body(src, target, args, is_operational))
     except LockTimeout:
         return 2
 

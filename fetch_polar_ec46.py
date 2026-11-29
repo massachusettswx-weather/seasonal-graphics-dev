@@ -377,8 +377,11 @@ def latest_run(s, tries=8):
                             # with "rejected".  So the queue is watched
                             # until the probe is out of it.
                             wait_for_queue(s, 1)
-                            print("   the run %s %s is not in the archive "
-                                  "yet (%s)" % (d, t, what), flush=True)
+                            print("   the run %s %s is not in the archive"
+                                  " yet - the store does not have it (its"
+                                  " answer: %s).  The archive holds a run"
+                                  " about two days late, so the night before"
+                                  " is tried." % (d, t, what), flush=True)
                             not_there = True
                             break
                     if not extended:
@@ -596,7 +599,16 @@ def wait(s, jid, tries=14400, stall_limit=14400):
             # than nine hours, and then deleted it.  That is the store's
             # answer to the request, not a reason to skip the chunk: the
             # chunk is asked for again.
-            print("   the job is %s" % st, flush=True)
+            #
+            # FOR THE PROBE IT IS ALSO THE STORE'S WAY OF SAYING "THAT RUN
+            # IS NOT IN THE ARCHIVE YET".  The archive holds a run with a
+            # two-day delay, and a probe for a run that is not there comes
+            # back as a failed job - which used to be printed as "the job
+            # is failed" and read as a broken pipeline (29 Nov 2026, the
+            # 21:00Z window: two nights of it, both of them fine).
+            print("   the store answered '%s' for the probe job - that is"
+                  " its way of saying the run is not in its archive yet"
+                  % st, flush=True)
             return "failed"
         if st in ("running", "executing"):
             started = True

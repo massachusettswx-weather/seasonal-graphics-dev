@@ -1890,3 +1890,127 @@ November chart - and that is correct: the reanalysis now reaches the 25th
 and the model's own analysis only covers the 27th and 28th, so the 26th
 would be a hole and the zone is dropped rather than drawn broken.  The
 nightly job's own chart of that run says the same.
+
+## Why the nights kept failing, and what is patched (29 November 2026, 23:10 UTC)
+
+The owner's word: **"ok why does these runs keep failing.. we need to patch
+up whatever is causing these failures"**.
+
+The five nightly jobs are `seasonal-gefs-subs` (03:10Z), `seasonal-eps-00z`
+(07:00Z), `seasonal-eps-12z` (19:00Z), `seasonal-ec46` (21:00Z) and
+`seasonal-c3s-release` (the 6th and the 10th).  Four of them had failed
+for real reasons.  They are two causes, and both are now in the repository
+rather than in a wrapper that a rebuild takes away.
+
+### CAUSE 1: the EPS's windows open BEFORE the cycle is there
+
+THE MEASUREMENT.  ECMWF's open data publishes a cycle about **7.7 hours**
+after its init (from the objects' own timestamps): the 12Z cycle of a day
+appears at about **19:45 UTC** and the 00Z cycle at about **07:45**.  The
+owner's windows open at **19:00** and **07:00** - three quarters of an hour
+early.
+
+THE BUG.  `fetch_polar_eps.py` took *"the newest run that has the wanted
+cycle"*.  With the day's cycle not out yet, that is **the day before** - a
+cycle that was already fetched and already published.  The pull then had
+nothing to do, the publisher said "nothing to publish", and the night read
+as a failed run.  The 12Z window on 28 November failed twice for this
+reason.
+
+**THE FIX** - `fetch_polar_eps.py` now WAITS for the day's own cycle
+before it chooses the run:
+
+```python
+wait_for_cycle(cyc, minutes)   # polls cycle_present() every minute
+```
+
+`tools/eps_disseminate.sh` passes `--wait-cycle-minutes` (120 by default,
+`EPS_WAIT_CYCLE_MINUTES`).  The wait is bounded: when the open data does
+not put the cycle up, the day before is used and the log says so.  The
+pull of the *steps* (`--wait-minutes`, 150) is unchanged - the cycle is
+whole at about +8.5 h.
+
+**THE SUPERVISOR IS GONE.**  On 28 November the 12Z window was rescued by
+`/workspace/eps_supervisor_12z.sh` - a script OUTSIDE the repository, so a
+rebuilt sandbox lost it.  The wait now lives in `fetch_polar_eps.py`,
+where a rebuild cannot lose it.  Nothing outside `/workspace/devrepo` is
+needed to publish any of the four products.
+
+### CAUSE 2: the push was refused because ANOTHER RUN HAD PUSHED FIRST
+
+Five jobs publish to the same two repositories, so a run's push can be
+refused while another run's commits are already on the server:
+
+```
+! [rejected] HEAD -> main (fetch first)
+```
+
+That is what the 28-29 November GEFS job hit, and what the 12Z EPS job
+hit on the 29th.  The run was finished, correct and checked - and then the
+server would not take it (rc=3, "the site keeps the old cycle").
+
+**THE FIX** - in `tools/publish_polar_subseasonal.py` (the shared module
+all five publishers use):
+
+* `remote_moved(target)` - the remote has commits this tree does not;
+* `sync_to_remote(target)` - the tree is put back on the remote: a
+  `git reset --mixed` (which does NOT touch the working tree) and the
+  registry and the pages are taken from the remote.  **A reset, not a
+  rebase**: our commit and the other run's commit both touch
+  `docs/data/models.json`, so a rebase stops on a conflict - and a run
+  that stops on a conflict is a run that fails;
+* `publish_with_retry(target, body)` - the publication is done again, up
+  to three times, and the second publication is made against the REMOTE's
+  registry, so **both runs end up on the site**.
+
+**WHAT IS KEPT BY THE RESET**: the charts this run has just drawn, the
+archive it has just built, and everything in `data/` - the fetch states
+(an hour of downloading for the GEFS, the EPS's own steps).  Only the
+site - the registry and the pages - is taken from the remote.
+
+**THE TEST** - `tools/test_publish_retry.py` (run it, it takes a second):
+
+```
+1. the other run pushed its entry
+   ! [rejected]        HEAD -> main (fetch first)
+   the remote moved under this run - the tree is put back on it
+2. the run finished with rc=0 (0 = published)
+3. the registry on the server carries: ['other', 'gefsv12']
+4. the fetch state in data/ is still there
+5. the tree is 0 commit(s) behind the remote
+THE TEST PASSED
+```
+
+**THE EPS PUBLISHER ALSO TAKES THE PUBLISH LOCK NOW.**  It did not: it
+wrote into the same tree as the GEFS's watcher and the archive, without
+the lock, and two commits could land beside each other.
+
+### CAUSE 3: the EC46's log said "failed" when the store was only LATE
+
+The S2S archive holds a run with about a **two-day** delay.  The probe
+asks the store for a run that is not there yet and the store answers
+`failed` - its way of saying "that run is not in my archive".  The log
+printed that as **"the job is failed"** and as **"the run ... is not in
+the archive yet (failed)"**, which reads as a broken pipeline.  It was
+printed on 29 November for the 28th and the 29th, and both nights were
+fine.
+
+The wording now says what it means (`fetch_polar_ec46.py`), and the job's
+last line says what the rc means: **4 = the site already carries the
+newest run the store has, and that is a normal night**.  The job also
+prints the newest run in the store (`data/polar_ec46_status.json`), so the
+night's log says plainly which run was available and which one is still
+on its way.
+
+### WHAT IS NOT CHANGED
+
+* The general publisher (`push_to_github.sh`) is still off
+  (`SITE_NO_PUBLISH=1`), and it is NOT given the reset-and-retry: it
+  rebuilds the whole site, and a reset there could take a narrow
+  publisher's entry with it.  The narrow publishers recover on their own
+  now, which is where the failures were.
+* The EPS is still **development copy only** - `publish_polar_eps.py`
+  refuses the operational clone.
+* The five job windows, and the "one submitter at a time" rule at the
+  climate store, are unchanged: the EPS reads the OPEN data (S3) and the
+  EC46 is the only one that submits to the climate store.

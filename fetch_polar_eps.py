@@ -212,6 +212,44 @@ def cycle_present(day, cyc):
     return True
 
 
+def wait_for_cycle(cyc, minutes):
+    """Wait for the day's OWN cycle to be put up in the open data.
+
+    THE WINDOW OPENS BEFORE THE CYCLE IS THERE.  The open data publishes
+    a cycle about 7.7 hours after its init - measured from the objects'
+    own timestamps, the 12Z cycle of a day appears at about 19:45 UTC and
+    the 00Z cycle at about 07:45 - and the owner's windows open at 19:00
+    and 07:00, before that.
+
+    THE PULL USED TO MISS THE DAY.  It took "the newest run that has the
+    wanted cycle", and with the day's cycle not out yet that is the DAY
+    BEFORE: the pull had nothing to do, the publisher said "nothing to
+    publish", and the night read as a failed run (28 November 2026, both
+    windows - the 12Z one failed twice).
+
+    So the pull WAITS for the day's cycle before it chooses the run.  The
+    wait is bounded, and when the open data does not put the cycle up the
+    day before is used and the log says so.
+
+    -> the day (as "YYYYMMDD") when the cycle appeared, or "" when it did
+    not appear in the time given.
+    """
+    d = datetime.now(timezone.utc).date().strftime("%Y%m%d")
+    deadline = time.time() + minutes * 60
+    said = False
+    while True:
+        if cycle_present(d, cyc):
+            print("   the %s cycle of %s is there" % (cyc, d), flush=True)
+            return d
+        if time.time() >= deadline:
+            return ""
+        if not said:
+            print("   the %s cycle of %s is not in the open data yet -"
+                  " waiting for it" % (cyc, d), flush=True)
+            said = True
+        time.sleep(60)
+
+
 def newest_run(want, complete=False):
     """The newest run the open data has, and the cycles it has.
 
@@ -442,10 +480,24 @@ def main():
     ap.add_argument("--wait-minutes", type=int, default=0,
                     help="how long to wait for the steps the open data has "
                          "not put up yet")
+    ap.add_argument("--wait-cycle-minutes", type=int, default=0,
+                    help="how long to wait for the day's OWN cycle to be put "
+                         "up (the window opens before the cycle is there)")
     args = ap.parse_args()
 
     st = json.load(open(STATE)) if os.path.exists(STATE) else {"steps": {}}
     done = st.setdefault("steps", {})
+
+    # THE CYCLE OF THE DAY FIRST.  The window opens about three quarters
+    # of an hour before the open data has put the cycle up, and the pull
+    # must not fall back to the day before while it waits - that is what
+    # made both of the EPS's nights read as failures (28 November 2026).
+    if args.cycle in ("00z", "12z") and args.wait_cycle_minutes:
+        got = wait_for_cycle(args.cycle, args.wait_cycle_minutes)
+        if not got:
+            print("   the %s cycle of today has not been published after %d"
+                  " min - the day before is used"
+                  % (args.cycle, args.wait_cycle_minutes), flush=True)
 
     day, cycles = newest_run(args.cycle)
     if not day:

@@ -60,6 +60,15 @@ DEV_REPO="https://github.com/massachusettswx-weather/seasonal-graphics-dev.git"
 # whole at about +8.5 h, and the window opens about 7.5 h before that.
 WAIT_MINUTES="${EPS_WAIT_MINUTES:-150}"
 
+# HOW LONG TO WAIT FOR THE DAY'S OWN CYCLE.  The open data puts a cycle
+# up about 7.7 hours after its init - the 12Z cycle of a day appears at
+# about 19:45 UTC and the 00Z cycle at about 07:45 - and the windows open
+# at 19:00 and 07:00, before that.  The pull used to fall back to the
+# day before in that gap, find nothing to do, and the night read as a
+# failed run (28 November 2026, both windows).  So the pull waits for
+# the day's cycle first, and this is how long it waits.
+WAIT_CYCLE_MINUTES="${EPS_WAIT_CYCLE_MINUTES:-120}"
+
 # ------------------------------------------------------------------
 # 0. the tree
 if [ ! -d "$DEV/.git" ]; then
@@ -102,6 +111,7 @@ CORE_RC=$?
 # 2. the run itself
 say "the $CYCLE cycle of the EPS"
 python3 -u fetch_polar_eps.py --cycle "$CYCLE" --wait-minutes "$WAIT_MINUTES" \
+    --wait-cycle-minutes "$WAIT_CYCLE_MINUTES" \
     >>"logs_fetch_polar_eps.py.log" 2>&1
 FETCH_RC=$?
 
@@ -148,3 +158,5 @@ python3 -u tools/publish_polar_archive.py --repo "$DEV" --apply --push \
 say "done: the reanalysis rc=$CORE_RC, the fetch rc=$FETCH_RC, the"
 say "development copy rc=$DEV_RC (0 = published, 2 = nothing to publish,"
 say "3 = the push failed, 4 = the target already carries it)"
+say "the window waited for the $CYCLE cycle of the day before it pulled"
+say "one (the open data puts a cycle up about 7.7 h after its init)"

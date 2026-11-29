@@ -121,6 +121,9 @@ FETCH_RC=$?
 # ------------------------------------------------------------------
 # 3b. the series: is the run complete?  The narrow path refuses a series
 # that is short of its 45 days, so an unfinished pull publishes nothing.
+# WHAT THE STORE HAS is said as well: the archive holds a run about two
+# days late, so most nights the newest run the store has is one the site
+# already carries, and that is a normal night, not a failure.
 python3 - <<'PY' >>"$LOG" 2>&1
 import json
 try:
@@ -129,6 +132,12 @@ try:
           % (d.get("run"), len(d.get("times") or []), d.get("members")))
 except Exception as e:
     print("   the series could not be read: %s" % e)
+try:
+    s = json.load(open("data/polar_ec46_status.json"))
+    print("   the newest run in the store: %s (checked %s)"
+          % (s.get("newest_in_store"), s.get("checked")))
+except Exception:
+    pass
 PY
 
 # ------------------------------------------------------------------
@@ -163,4 +172,6 @@ python3 -u tools/publish_polar_archive.py --repo "$LIVE" --apply --push --prod -
 # 5. one line
 say "done: the fetch rc=$FETCH_RC; the development copy rc=$DEV_RC, the"
 say "operational site rc=$LIVE_RC (0 = published, 2 = nothing to publish,"
-say "3 = the push failed, 4 = the target already carries it)"
+say "3 = the push failed, 4 = the site already carries the newest run the"
+say "store has - the archive holds a run about two days late, so that is a"
+say "normal night)"
