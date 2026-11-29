@@ -1723,3 +1723,79 @@ and the colours are baked into those pixels, so it cannot be re-coloured
 without redrawing a run that has gone - and it is, strictly, what the
 reader saw on the site that afternoon.  It rolls out of the archive with
 the rest of the week's runs.
+
+## The EPS's 00Z runs are in the archive (29 November 2026, 06:25 UTC)
+
+The owner's word (29 November 2026, on the dev page with the EPS chosen):
+**"We do not see recent 00z EPS as part of this"** - the archive's picker
+showed the current run and one earlier run, and the 00Z suites were not
+among them.
+
+**THE CAUSE: THE ARCHIVE FILED EVERY RUN UNDER ITS DATE.**  The EPS
+publishes TWICE A DAY - the 00Z suite in the morning window (the 07:00Z
+job) and the 12Z suite in the evening one (the 19:00Z job) - so the two
+suites of one day are two runs, but they shared one key, "2026-11-28".
+The builder keeps the NEWEST commit that carries each key, and the 12Z
+suite is always the newer one, so **every 00Z run was gone from the
+archive within a few hours of being published**.  The 00Z runs WERE on the
+site - they were the current run for eight hours - and the history still
+held them (the 28 November 00Z suite is commit `981626e`).
+
+**THE FIX: THE KEY OF A RUN IS THE RUN, NOT THE DATE.**
+* `tools/polar_archive_key.py` is the one rule: `entry_key()` gives
+  "2026-11-28_12Z" for the models that publish more than one cycle a day
+  and the plain date for the rest; `entry_label()` gives the text the
+  picker shows, "28 November 2026 12Z".
+* **BOTH** tools that file a run use it - `tools/build_polar_archive.py`
+  (the builder) and `tools/retitle_polar.py` (the re-titler) - so they
+  cannot drift apart.  Both used to read the date straight out of the
+  registry, which is how the two suites were folded together.
+* A week of a twice-daily product is FOURTEEN runs, not seven
+  (`KEEP_CYCLE_KEYED`).
+* The other models are untouched: their key is still the date, and their
+  archive is exactly as it was.
+
+**LIVE** on the development site (the EPS is not on the operational one):
+the EPS's picker now reads *the current run*, *the 28 November 2026 00Z
+run*, *the 27 November 2026 12Z run*, *the 27 November 2026 00Z+12Z run*
+- and choosing the 00Z one loads
+`assets/polar/archive/eps/2026-11-28_00Z/polar_cap_eps.png`.  Verified in
+a browser, no console errors.
+
+**The archived frames keep the COLOUR SCALE OF THE DAY they were
+published.**  The panel of an archived chart is frozen - that is the
+archive's promise ("exactly what the reader saw that day") - and only the
+title band is redrawn, because the title CAN be redrawn.  So the archived
+frames show the old scale for now and turn over to the new one over the
+coming week, as the week's runs are replaced.  It cannot be fixed by
+remapping the pixels: the old scale's band [-0.2, 0.2] was one colour,
+and the new scale splits it into two.
+
+### The trap of this hour: the nightly job publishes the archive too
+
+The push of the archive **failed** on both trees - "pushed ... (FAILED)" -
+with nothing wrong locally.  The reason: **the nightly job publishes the
+archive as well, and its commit carries the same message** ("the polar
+cap: the archive of earlier runs").  So the remote already had a commit
+with that message that the local tree did not have, the push was not a
+fast-forward, and it was refused.
+
+The cure, when a push is refused like that:
+```bash
+cd /workspace/devrepo
+git fetch origin
+git branch backup/<what>       # keep the local commits first
+git rebase origin/main         # the conflict is the script stamp in spv.html
+git checkout --theirs docs/spv.html && git add docs/spv.html
+GIT_EDITOR=true git rebase --continue
+python3 -c "import sys; sys.path.insert(0,'tools'); import publish_polar_subseasonal as P; \
+  P.push('/workspace/devrepo', P.remote_url('/workspace/devrepo'), P.token_for('/workspace/devrepo'))"
+```
+**The operational clone has no git identity**, so `git rebase --continue`
+there fails with "Committer identity unknown" - it needs
+`git config user.email mcode@local && git config user.name MCode` first.
+
+And remember: the nightly job resets the development clone to the remote
+(`git fetch origin && git reset --hard origin/main`), so **local commits
+made while a job is running can be wiped** - commit and push them before
+a job starts, and keep a `backup/...` branch while rebasing.
