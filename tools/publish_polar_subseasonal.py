@@ -442,15 +442,6 @@ def remote_moved(target):
         return False
 
 
-def remote_ref_for(target):
-    """The remote's branch for this tree, or "" when there is none."""
-    for ref in ("origin/main", "origin/master"):
-        if git(target, "rev-parse", "--verify", "--quiet", ref).returncode == 0:
-            return ref
-    up = git(target, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
-    return up.stdout.strip() if up.returncode == 0 else ""
-
-
 def sync_to_remote(target):
     """Put the tree back on the remote, so a refused push can be done again.
 
