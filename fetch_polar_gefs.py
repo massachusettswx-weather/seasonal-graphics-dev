@@ -61,6 +61,8 @@ drops members, so that set is present at every lead) and uses the same 24
 members for the whole 35 days.  The 31-member mean is still checked at one
 lead, so the size of the difference is known rather than assumed.
 """
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -631,17 +633,35 @@ def write_cache(rec):
     The file is written whole, but every other model's record is left
     exactly as it was found.  It is written after every lead, so a run that
     is interrupted keeps everything it had already decoded.
+
+    THE READ AND THE WRITE ARE UNDER THE LOCK.  The cache is shared with
+    the seasonal puller and with the EC46 fetcher, and they write it too:
+    a writer that read the file and then wrote it back after one of them
+    had been in between would lose that one's key.
     """
     if not rec:
         return
-    cache = {}
-    if os.path.exists(CACHE):
-        with open(CACHE) as f:
-            cache = json.load(f)
-    cache[TAG] = rec
-    with open(CACHE + ".tmp", "w") as f:
-        json.dump(cache, f)
-    os.replace(CACHE + ".tmp", CACHE)
+    with cache_lock():
+        cache = {}
+        if os.path.exists(CACHE):
+            with open(CACHE) as f:
+                cache = json.load(f)
+        cache[TAG] = rec
+        tmp = "%s.%d.tmp" % (CACHE, os.getpid())
+        with open(tmp, "w") as f:
+            json.dump(cache, f)
+        os.replace(tmp, CACHE)
+
+
+@contextlib.contextmanager
+def cache_lock():
+    """The lock on the shared cache - the same one the other writers take."""
+    with open(CACHE + ".lock", "w") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
 def commit_state():

@@ -55,7 +55,9 @@ and on the ECDS; only the store's base URL differs.
 Until the licence is accepted this script reports the refusal and writes
 NOTHING: a chart must never be published without real data behind it.
 """
+import contextlib
 import datetime
+import fcntl
 import json
 import os
 import sys
@@ -221,6 +223,17 @@ def save_state(st):
     with open(STATE + ".tmp", "w") as f:
         json.dump(st, f, indent=1)
     os.replace(STATE + ".tmp", STATE)
+
+
+@contextlib.contextmanager
+def cache_lock():
+    """The lock on the shared cache - the same one the other writers take."""
+    with open(CACHE + ".lock", "w") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
 def live_jobs(s):
@@ -855,19 +868,25 @@ def main():
             json.dump(out, f, indent=1)
         os.replace(OUT + ".tmp", OUT)
         # and into the shared cache, under the same key the plotter reads
-        cache = {}
-        if os.path.exists(CACHE):
-            with open(CACHE) as f:
-                cache = json.load(f)
-        cache[TAG] = {"times": rec["times"], "values": rec["values"],
-                      "levels": list(LEVELS), "run": rec["run"],
-                      "frequency": rec.get("frequency", "daily"),
-                      "members": rec.get("members", 0)}
-        if rec.get("sectors"):
-            cache[TAG]["sectors"] = rec["sectors"]
-        with open(CACHE + ".tmp", "w") as f:
-            json.dump(cache, f)
-        os.replace(CACHE + ".tmp", CACHE)
+        # THE READ AND THE WRITE ARE UNDER THE LOCK: the cache is shared
+        # with the seasonal puller and with the GEFS fetcher, and they
+        # write it too, so a writer that read the file and wrote it back
+        # after one of them had been in between would lose that one's key.
+        with cache_lock():
+            cache = {}
+            if os.path.exists(CACHE):
+                with open(CACHE) as f:
+                    cache = json.load(f)
+            cache[TAG] = {"times": rec["times"], "values": rec["values"],
+                          "levels": list(LEVELS), "run": rec["run"],
+                          "frequency": rec.get("frequency", "daily"),
+                          "members": rec.get("members", 0)}
+            if rec.get("sectors"):
+                cache[TAG]["sectors"] = rec["sectors"]
+            tmp = "%s.%d.tmp" % (CACHE, os.getpid())
+            with open(tmp, "w") as f:
+                json.dump(cache, f)
+            os.replace(tmp, CACHE)
         st["jobs"].append({"chunk": i, "job": jid, "status": "decoded"})
         save_state(st)
         print("   the chunk decoded: %d times so far" % len(rec["times"]),

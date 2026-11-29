@@ -24,6 +24,8 @@ Two things shape the requests:
 Every chunk is reduced to the polar cap mean per level on arrival and only
 that is kept.
 """
+import contextlib
+import fcntl
 import json
 import os
 import sys
@@ -91,10 +93,61 @@ def load_out():
     return {}
 
 
-def save_out(o):
-    tmp = "%s.%d.tmp" % (OUT, os.getpid())
-    json.dump(o, open(tmp, "w"))
-    os.replace(tmp, OUT)
+@contextlib.contextmanager
+def cache_lock():
+    """The lock on the shared cache.
+
+    Two processes write this file - this worker and the GEFS fetcher and
+    the EC46 fetcher - and a writer that read the file and then wrote it
+    back after another writer had been in between would lose the other
+    writer's key.  So the read and the write are one piece of work, under
+    a lock that all three of them take.
+    """
+    with open(OUT + ".lock", "w") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+def owned_tags(st):
+    """The keys of the shared cache that THIS worker owns.
+
+    Every other key in that file belongs to another process - the GEFS
+    fetcher writes "gefsv12" and the EC46 fetcher writes "ec46" - and
+    this worker must not write them back from its own snapshot: a
+    snapshot taken when this worker started is hours old, and writing it
+    whole dropped the GEFS series from the file altogether.
+    """
+    tags = {j.get("tag") for j in (st.get("jobs") or [])}
+    tags.add("eccc-cansips")          # the two ECCC systems, pooled
+    return {t for t in tags if t}
+
+
+def save_out(o, st):
+    """Into the shared cache, under this worker's OWN keys only.
+
+    THE CACHE IS SHARED.  The GEFS fetcher writes the "gefsv12" series
+    into it and the EC46 fetcher writes "ec46", while this worker runs.
+    This worker holds a snapshot of the file from the moment it started,
+    so writing that snapshot WHOLE dropped the other processes' keys: the
+    "gefsv12" key was deleted from the file and the narrow publisher -
+    which reads this very file - then found no series at all and refused
+    to publish the GEFS update (29 November 2026).
+
+    So the file is read again here, under the lock, and only this
+    worker's own keys are put into it.  What another process wrote in the
+    meantime is kept.
+    """
+    with cache_lock():
+        cur = load_out()
+        for k in owned_tags(st):
+            if k in o:
+                cur[k] = o[k]
+        tmp = "%s.%d.tmp" % (OUT, os.getpid())
+        json.dump(cur, open(tmp, "w"))
+        os.replace(tmp, OUT)
 
 
 def init_of(tag):
@@ -381,7 +434,7 @@ def main():
                             sl[i] if i < len(sl) else [None] * len(LEVELS)
                             for i in order]
                     rec["members"] = max(rec.get("members", 0), nmem)
-                    save_out(out)
+                    save_out(out, st)
                     j["status"] = "decoded"
                     j["members"] = nmem
                     print("   the %s chunk %d decoded: %d members, %d times"
@@ -412,7 +465,7 @@ def main():
                           "levels": list(LEVELS)}
                 if out.get("eccc-cansips") != pooled:
                     out["eccc-cansips"] = pooled
-                    save_out(out)
+                    save_out(out, st)
                     print("   the ECCC's two systems pooled into canSIPS: "
                           "%d days, %d members" % (len(common),
                                                   pooled["members"]), flush=True)

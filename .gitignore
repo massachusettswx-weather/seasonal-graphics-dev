@@ -61,6 +61,7 @@ data/.daily_fetch_*
 data/era5_polarcap_profiles.npz
 data/polar_cap_recent.npz
 data/polar_model_z.json
+data/polar_model_z.json.lock
 data/polar_aifs.json
 # the GEFSv12's decoded 35-day series IS tracked now: it is the only
 # record of a fetch that takes an hour to redo, and a sandbox rebuild
