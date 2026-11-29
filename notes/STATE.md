@@ -1699,3 +1699,27 @@ colour scale put the GEFS's new picture on both sites and the EC46's, the
 EPS's and the SEAS5's OLD picture there as well, because only the GEFS's
 publisher draws its own chart.  **Check the md5 of every chart on the
 target, not just the one you changed.**
+
+### What the sites carry now (29 November 2026, 04:45 UTC)
+
+Both sites, verified in a browser, no console errors:
+
+| site | GEFSv12 | EC46 | EPS | SEAS5 |
+|------|---------|------|-----|-------|
+| development | 2026-11-28 | 2026-11-27 | 2026-11-28 | 2026-11 |
+| operational | 2026-11-28 | 2026-11-27 | - | 2026-11 |
+
+The nightly job (the 03:10Z pass) fetched the **28 November 00Z GEFS**
+while this was being done and published it to both sites at 04:36 - drawn
+with the NEW colour scale, because the palette lives in the committed
+`polar_cap.py` and the job draws from it.  So the change reached the
+automated pipeline without anything else being done.
+
+**One archived frame is off-palette**: the archive's GEFS entry for
+**2026-11-27** is the chart that was published at 04:32 with the
+reference site's ramp, before the owner's crop arrived and the ramp was
+put back to the house one.  The archive is read out of the git history
+and the colours are baked into those pixels, so it cannot be re-coloured
+without redrawing a run that has gone - and it is, strictly, what the
+reader saw on the site that afternoon.  It rolls out of the archive with
+the rest of the week's runs.
