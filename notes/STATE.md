@@ -1669,3 +1669,33 @@ neutral `#ededed` over -0.2 ... 0.2, warms `#eeee07 #edb201 #ed7c01
 #ed3f01 #ed0101 #d90101 #be0101`, one decimal on every label, pointed
 ends.  It was tried on our charts at 04:25 UTC and it was NOT what the
 owner meant: the crop says the graphic is OUR chart.
+
+### The trap: three publishers ship the chart from the SOURCE tree's published file
+
+`publish_polar_subseasonal` (the GEFS) **draws the chart itself** into a
+temp directory and ships that.  `publish_polar_ec46`, `publish_polar_eps`
+and `publish_polar_seas5` do **not**: they copy
+`docs/assets/polar/<chart>.png` **out of the source tree** (devrepo) and
+put that on the target.  So a change to the DRAWING - a new colour scale,
+a new seam, anything the plotter produces - has to be staged in the
+source tree's `docs/assets/polar/` first, or those three products go out
+with the old picture while the GEFS goes out with the new one.
+
+The nightly jobs already do it (`tools/ec46_disseminate.sh`,
+`tools/eps_disseminate.sh`, `tools/gefs_subs_disseminate.sh`: plot, then
+`cp -f output/polar_cap/$f docs/assets/polar/$f`, then publish).  A change
+made by hand has to do the same:
+
+```bash
+cd /workspace/devrepo
+cp -f output/polar_cap/polar_cap_ec46.png output/polar_cap/polar_sectors_ec46.png \
+      output/polar_cap/polar_cap_eps.png output/polar_cap/polar_sectors_eps.png \
+      output/polar_cap/polar_cap_ecmwf-seas5.png output/polar_cap/polar_sectors_ecmwf-seas5.png \
+      docs/assets/polar/
+```
+
+This cost one round trip on 29 November 2026: the first publish of the new
+colour scale put the GEFS's new picture on both sites and the EC46's, the
+EPS's and the SEAS5's OLD picture there as well, because only the GEFS's
+publisher draws its own chart.  **Check the md5 of every chart on the
+target, not just the one you changed.**
