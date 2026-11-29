@@ -68,7 +68,7 @@ TARGET_DEFAULT = "/workspace/repo"
 
 # the one product.  A constant, not a record of the last run.
 MODEL_ID = "gefsv12"
-LABEL = "NOAA GEFSv12 (35-day extended)"
+LABEL = "NOAA GEFSv12"
 # the two pictures that make up the product
 CHARTS = ("polar_cap_gefsv12.png", "polar_sectors_gefsv12.png")
 # the seven files the product is carried in

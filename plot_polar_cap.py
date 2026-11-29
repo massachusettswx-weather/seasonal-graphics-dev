@@ -23,6 +23,7 @@ DATA = os.path.join(HERE, "data")
 sys.path.insert(0, HERE)
 
 import polar_rebase  # noqa: E402
+import polar_title  # noqa: E402
 import polar_analysis  # noqa: E402
 from polar_cap import (CAP_N, CAP_S, G0, LEVELS, _short_date,  # noqa: E402
                        build_climatology, daily_climate, fit_subtitle,
@@ -316,6 +317,10 @@ def main(tag="ecmwf-seas5", label="ECMWF SEAS5", short=None,
     _rec = _all.get(tag) or {}
     members = _rec.get("members")
     run = str(_rec.get("run") or "")
+    # A SEASONAL RUN HAS NO HOUR: it is a monthly init, so its analysis
+    # time is the month the run starts in.
+    if not run and mt:
+        run = mt[0][:7]
     # A MEDIUM-RANGE PRODUCT IS NOT A SUB-SEASONAL ONE.  The EPS is the
     # fifteen-day ensemble, and calling it sub-seasonal - which is what a
     # short series used to be called - is wrong; the owner asked for the
@@ -484,8 +489,7 @@ def main(tag="ecmwf-seas5", label="ECMWF SEAS5", short=None,
     end_day = fc_days[-1] if fc_days else ""
     nlev = len(levs)
     lev_txt = "%d-%d" % (min(levs), max(levs))
-    title = ("%s · Polar Cap (60-90°N) Normalized Geopotential Height Anomaly"
-             % label)
+    title = polar_title.fit_title(polar_title.cap_title(run, label))
     clim_txt = {"core": "CORe 1991-2020 climatology",
                 "cds-daily": "ERA5 1991-2020 climatology",
                 "native": "ERA5 1991-2020 climatology",
@@ -500,28 +504,12 @@ def main(tag="ecmwf-seas5", label="ECMWF SEAS5", short=None,
     # 2026 - the EPS's descriptor had lost it.  What else cannot be given up
     # is the climate the anomaly is measured against - and, for a model that
     # is re-based, the note that says so.
-    parts = []
-    if ana_days:
-        parts.append(("%d days of %s reanalysis" % (len(ana_days), ana_name),
-                       False))
-    if bridge:
-        parts.append(("%d %s of the %s" % (len(bridge),
-                                           "day" if len(bridge) == 1
-                                           else "days", ana_label), True))
-    parts.append(("the %s %s forecast from %s to %s"
-                  % (short, kind_word, init_day, end_day), False))
-    if members:
-        parts.append(("%s members" % members, False))
-    if cyc_txt:
-        parts.append(("%s cycles pooled" % cyc_txt, False))
-    if run:
-        parts.append(("%s run" % run.replace("Z", "Z"), False))
-    if freq:
-        parts.append((str(freq), True))
-    parts.append(("%d levels (%s hPa)" % (nlev, lev_txt), True))
-    parts.append((clim_txt, False))
-    if rebase_txt:
-        parts.append((rebase_txt.strip(" ·"), False))
+    #
+    # THE DESCRIPTOR IS SIMPLE NOW (the owner's word, 28 November 2026):
+    # the forecast window, the member count, the climate, and nothing that
+    # the panel above the chart or the title already says.
+    parts = polar_title.parts(init_day, end_day, members, cyc_txt, clim_txt,
+                              rebase_txt)
     subtitle = fit_subtitle(parts)
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, "polar_cap_%s.png" % tag)

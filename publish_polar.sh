@@ -32,8 +32,8 @@ PY
 # the section for the three systems it is for: the seasonal run, the
 # sub-seasonal GEFS and the ECMWF extended range
 python3 plot_polar_cap.py ecmwf-seas5 "ECMWF SEAS5" || true
-python3 plot_polar_cap.py gefsv12 "NOAA GEFSv12 (35-day extended)" || true
-python3 plot_polar_sectors.py gefsv12 "NOAA GEFSv12 (35-day extended)" || true
+python3 plot_polar_cap.py gefsv12 "NOAA GEFSv12" || true
+python3 plot_polar_sectors.py gefsv12 "NOAA GEFSv12" || true
 python3 plot_polar_cap.py ec46 "ECMWF EC46" || true
 python3 plot_polar_sectors.py ec46 "ECMWF EC46" || true
 

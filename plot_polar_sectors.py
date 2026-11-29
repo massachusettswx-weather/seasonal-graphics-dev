@@ -27,6 +27,7 @@ DATA = os.path.join(HERE, "data")
 sys.path.insert(0, HERE)
 
 import polar_rebase  # noqa: E402
+import polar_title  # noqa: E402
 import polar_analysis  # noqa: E402
 from polar_cap import (G0, SECTOR_LABELS, _short_date, daily_climate,  # noqa: E402
                        fit_subtitle, load_clim_native, plot_sector_sections)
@@ -292,57 +293,33 @@ def main(tag="gefsv12", label="NOAA GEFSv12", short=None, rebase="forecast"):
         return None
 
     # the title and the descriptor
-    label_txt = "%s · Polar Cap (60-90°N) by Sector" % label
     run = rec.get("run") or ""
+    # A SEASONAL RUN HAS NO HOUR: it is a monthly init, so its analysis
+    # time is the month the run starts in.
+    if not run and times:
+        run = times[0][:7]
     nmem = rec.get("members")
+    label_txt = polar_title.fit_title(polar_title.sectors_title(run, label),
+                                      limit=2600.0, fig_w=17.6)
     # A MEDIUM-RANGE PRODUCT IS NOT A SUB-SEASONAL ONE (the owner, 27
     # November 2026): the EPS is the fifteen-day ensemble.
     product = str(rec.get("product") or "").strip().lower()
     kind_word = ("medium-range" if product == "medium-range"
                  else ("sub-seasonal" if len(times) <= 90 else "seasonal"))
-    bits = []
-    if run:
-        # the RUN cannot be given up: the reader has to be able to say
-        # which run the chart is showing
-        bits.append(("%s run" % run, False))
-    freq = rec.get("frequency")
-    if freq:
-        # the ECMWF's sub-seasonal set is a DAILY run with a 48-hour delay
-        bits.append((str(freq), True))
-    if nmem:
-        bits.append(("%s members" % nmem, False))
-    # the EPS asked for BOTH cycles of its run and pooled them day by day:
-    # the chart says so, so a reader knows it is looking at two suites.
-    # A single cycle - which is what the owner asked for on 27 November
-    # 2026, one window for the 00Z cycle and one for the 12Z - names the
-    # cycle in the run label instead.
+    # THE DESCRIPTOR IS SIMPLE NOW (the owner's word, 28 November 2026):
+    # the forecast window, the member count, the climate, and nothing that
+    # the panel above the charts or the title already says.
     cycles = rec.get("cycles") or []
-    if len(cycles) > 1:
-        bits.append(("%s cycles pooled" % " and ".join(cycles), False))
-    bits.append(("%d levels (%d-%d hPa)" % (len(levels), min(levels), max(levels)),
-                 True))
     _c = ("CORe" if os.path.exists(CLIM_CORE) and not os.path.exists(CLIM_CDSDAILY)
           else "ERA5")
-    bits.append(("%s 1991-2020 sector climatology" % _c, False))
-    if rebase_txt:
-        bits.append((rebase_txt.strip(" ·"), False))
-    # the same opening the cap section has: the analysis first, then the
-    # forecast, so the two charts can be read against each other
     # the forecast window, not the whole chart: the analysis days in front
     # are named separately, exactly as the cap section names them
     fc_first = fc[list(fc.keys())[0]][0][0][:10] if fc else days[0][:10]
     fc_last = fc[list(fc.keys())[0]][0][-1][:10] if fc else days[-1][:10]
-    head = []
-    if ana_days:
-        head.append(("%d days of %s reanalysis" % (len(ana_days), _ana_name),
-                     False))
-    if bridge:
-        head.append(("%d %s of the %s" % (len(bridge),
-                                           "day" if len(bridge) == 1
-                                           else "days", ana_label), True))
-    head.append(("the %s %s sector forecast from %s to %s"
-                 % (short, kind_word, fc_first, fc_last), False))
-    subtitle = fit_subtitle(head + bits, limit=2600.0, fig_w=17.6)
+    parts = polar_title.parts(fc_first, fc_last, nmem, cycles,
+                              "%s 1991-2020 sector climatology" % _c,
+                              rebase_txt)
+    subtitle = fit_subtitle(parts, limit=2600.0, fig_w=17.6)
 
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "polar_sectors_%s.png" % tag)

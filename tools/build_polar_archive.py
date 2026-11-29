@@ -30,6 +30,8 @@ import shutil
 import subprocess
 import sys
 
+import retitle_polar
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE = os.path.join(ROOT, "docs", "assets", "polar", "archive")
 # the models whose earlier runs are kept.  The EPS joined on 27 November
@@ -43,6 +45,9 @@ MODELS = ("gefsv12", "ec46", "eps", "ecmwf-seas5")
 # once a month, so seven of them is more than enough, and the rule is
 # simply "the last seven".
 KEEP = 7
+# How many of the last archived runs carry the CURRENT title.  The
+# older ones keep the title of their day.
+RETITLE_RUNS = 2
 
 
 def git(repo, *args):
@@ -166,6 +171,12 @@ def build(repo):
         json.dump(index, fh, indent=1)
     n = sum(len(v) for v in index.values())
     print("the polar archive holds %d earlier runs for %d models" % (n, len(index)))
+    # THE ARCHIVED CHARTS CARRY TODAY'S TITLE.  They are the published
+    # drawings, and a drawing carries the title of its day - so when the
+    # title changes, the last couple of runs are re-titled with it.  (The
+    # owner's word, 28 November 2026: the titles of all the polar cap
+    # products, and the past two archived runs.)
+    retitle_polar.retitle_archive(ROOT, runs=RETITLE_RUNS)
     return index
 
 
