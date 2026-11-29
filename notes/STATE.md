@@ -91,6 +91,56 @@ need the conversation.
   * The EC46 job matters tonight: the 27 November run is still not in
     ECMWF's archive, and the 21:00Z job is the path that takes it.
 
+## The polar cap's titles: analysis time, model, product (29 Nov 2026, 04:15 UTC)
+
+* **THE OWNER'S WORD** (28 November 2026, 22:45 local): *"we should
+  honestly just simplify the titles of all polar cap height products so
+  it only reads analysis time, model, what the product is, etc."*
+* The title now reads
+  `2026-11-27 00Z · ECMWF EC46 · Polar Cap (60-90°N) Normalized Geopotential Height Anomaly`
+  and the descriptor under it keeps only what the chart does not already
+  say:
+  `2026-11-28 to 2027-01-11 · 101 members · CORe 1991-2020 climatology`.
+* **WHAT WENT OUT**: the count of the reanalysis days (the panel above
+  the chart says "CORe reanalysis to 25 Nov" - the better fact); the
+  model's name and the word "sub-seasonal" in the descriptor (both are in
+  the title and above the panel); the run at the end of the descriptor
+  (it is the first thing in the title now); the level count and the
+  frequency (the y axis labels the levels).
+* **WHAT STAYS**: the forecast window, the member count, the pooled
+  cycles, the climate the anomaly is measured against, and the note that
+  a re-based model's forecast is against its own climate.
+* **THE MODEL'S OWN NAME, NOT ITS QUALIFIER.**  "NOAA GEFSv12 (35-day
+  extended)" was two lines wide with the analysis time in front of it,
+  and it is the model's NAME that belongs there - the registry and the
+  rest of the site call it "NOAA GEFSv12".  A title that is too long is
+  now said out loud (`polar_title.fit_title`) instead of running off the
+  figure.
+* **A SEASONAL RUN HAS NO HOUR**: it is a monthly init, so its analysis
+  time is the month it starts in - "2026-11 · ECMWF SEAS5 · ...".
+* **THE WORDING LIVES IN ONE PLACE** (`polar_title.py`), so a chart drawn
+  today and an archived chart re-titled today say the same thing.
+* **THE ARCHIVED RUNS CARRY THE SAME TITLE** - the past two of each
+  model.  They cannot be redrawn (the NOAA's series is not in the
+  repository, and a redraw would put a different reanalysis beside the
+  old forecast), so **the title band is REPLACED**: the same band,
+  blanked, with the new title drawn in it by the same renderer that drew
+  the original.  Every pixel of the panel is untouched, so an archived
+  chart is still exactly what the reader saw that day, with the title it
+  carries today.  The facts in the new title are read out of the
+  repository **at the commit that published that run**, so they are the
+  run's own facts.  `tools/build_polar_archive.py` does this on every
+  rebuild, so the archive always carries today's title.
+* **THE ARCHIVE CARRIES ONLY THE MODELS THE SITE HAS.**  The archive is
+  built from the development tree, and the EPS is on the development copy
+  only - it is not approved for the operational site - so its archived
+  run was being carried to the operational site as well.  The archive a
+  site carries is now filtered by that site's own registry, and what it
+  used to have of a model it does not carry is taken off it.  (The
+  removed files have to be STAGED as well: the commit only takes the
+  files the run wrote, and a deletion that is not staged stays in the
+  tree and on the site - which is what happened the first time.)
+
 ## The polar cap's runs: a slider and a loop (29 Nov 2026, 03:55 UTC)
 
 * **THE OWNER'S WORD** (28 November 2026, 22:45 local): *"add a loop
