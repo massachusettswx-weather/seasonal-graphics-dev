@@ -449,9 +449,26 @@ def main():
             z = {}
             # the numbers come from the series cache itself, so a card is
             # never published with a member count nobody checked
-            for zp in (os.path.join(HERE, "data", "polar_model_z.json"),
-                       os.path.join(HERE, "data", "polar_ec46_z.json"),
-                       os.path.join(HERE, "data", "polar_eps_z.json")):
+            #
+            # THE MODEL'S OWN FILE FIRST.  The EC46 and the EPS are
+            # separate products and keep their own series file - the one
+            # the plotter reads (plot_polar_cap.py's cache_for) and the
+            # one their own fetcher writes.  The shared cache is a COPY,
+            # and a copy can be a run behind: the EC46's run of the 27th
+            # November was in its own file and in the card the narrow
+            # publisher wrote, while the shared copy still held the 26th.
+            # Reading the shared cache first put the card a day behind the
+            # chart beside it.
+            own = {"ec46": "polar_ec46_z.json", "eps": "polar_eps_z.json"}
+            paths = []
+            if tag in own:
+                paths.append(os.path.join(HERE, "data", own[tag]))
+            for nm in ("polar_model_z.json", "polar_ec46_z.json",
+                       "polar_eps_z.json"):
+                p = os.path.join(HERE, "data", nm)
+                if p not in paths:
+                    paths.append(p)
+            for zp in paths:
                 if not os.path.exists(zp):
                     continue
                 try:
