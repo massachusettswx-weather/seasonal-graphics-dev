@@ -1598,60 +1598,74 @@ complete (BUT DO NOT ADD WITHOUT FINISHING EVERYTHING FIRST/MY
 APPROVAL)".  Everything else on the list is done, and the owner's word
 has not come, so **nothing was added**.
 
-## The colour scale: the reference's ramp, 0.0-0.5 as neutral (29 Nov 2026, 04:30 UTC)
+## The colour scale: the house ramp, 0.0-0.5 as the neutral band (29 Nov 2026, 04:35 UTC)
 
 The owner's word (29 November 2026): *"Better, but we have to change the
 colorscale to match the graphic.. ideally having 0.0-0.5 as the neutral
-anoms"*.  Done, on all four models, cap and by-sector, on both sites.
+anoms"* - and then, with a crop of **our own chart** attached: *"Graphic
+meaning this part"*.
 
-**What "the graphic" is.**  The reference site (`hebweather.net/stratosphere`)
-- information only, nothing copied.  Its chart is a PNG on the page, so the
-colour bar was read off a **screenshot of the page**, pixel by pixel:
-every band of the bar was sampled along its own row and the runs of colour
-were read out, and the tick labels were found as the dark text groups under
-the bar and paired with the values in order.  That gave the reference's
-exact ladder and its exact hexes.
+**"The graphic" is OUR chart, not the reference site.**  The crop is the
+polar cap's own panel, and every colour in it was sampled and comes from
+the HOUSE palette (`#fdf474 #e99547 #dd6c39 #d85031 #93bdf5 #b9d5f8
+#dce9fa`), not from the reference's saturated ramp.  So the ramp to match
+is the one that was already here.  The reference site's bar was measured
+too (see below) - it is information only, and it is NOT what the charts
+use.
 
-**What the reference's bar turned out to be.**
-* Breaks: `-5 -4 -3 -2 -1.5 -1 -0.5 -0.2 0.0 0.2 0.5 1 1.5 2 3 4 5` - 16
-  intervals, drawn with EQUAL width (a BoundaryNorm with uniform spacing,
-  the same trick ours uses).
-* Blues: `#0707bf #0101d5 #0101e8 #013cee #0177ee #3596ee #77beee`.
-* Neutral: `#ededed` - a light grey, over **-0.2 to +0.2** (two bands, with
-  a tick at 0.0 inside it).
-* Warms: `#eeee07 #edb201 #ed7c01 #ed3f01 #ed0101 #d90101 #be0101`.
-* Pointed ends at both ends, and one decimal on every label.
+**What the old bar actually showed.**  The old chart's own colour bar was
+read band by band: sixteen equal bands of about 60 px each, from x=497 to
+x=1466.
 
-**What ours is now** (`polar_cap.py`, `BREAKS` and `COLORS` - the one place
-the palette lives; the cap chart and the by-sector chart both read it):
-* The same six blues and the same six warms, the reference's hexes, in the
-  reference's order - the only colour that is NOT the reference's is the
-  centre, which is **white** (the owner's earlier word: "the +-0.2 sigma band
-  must be white").
-* The neutral band is **white from -0.5 to +0.5 sigma**, in two bands so
-  that zero has a break of its own and the bar can label it.  "0.0-0.5 as
-  the neutral anomalies" is read as the MAGNITUDE: the anomalies from 0.0
-  out to 0.5 sigma either way are the quiet ones and they read as no
-  signal.  (The earlier "+-0.2 must be white" is inside this band, so it
-  still holds.)  **If the owner meant a literal 0.0 -> 0.5 band on the warm
-  side only, it is one line in `BREAKS`/`COLORS` - but that would make a
-  small POSITIVE anomaly invisible while a small negative one is coloured,
-  which is why it was not done.**
-* The ladder is to +-5 sigma, one decimal on the labels, and the bar has the
-  pointed ends (`extend="both"`), like the reference's.
-* The old palette was nine blues, one white band at +-0.2 and seven warms;
-  the ticks read -4 -3 -2 -1.5 -1 -0.7 -0.4 -0.2 0.2 0.5 1 1.5 2 3 4.
+| band | value | colour |
+|------|-------|--------|
+| 1-8 | -5 ... -0.2 | `#1017c4 #101fda #1230ec #1c4cf1 #3a77f4 #5c9cf7 #87befa #b2d6fb` |
+| 9 | -0.2 ... 0.2 | `#d9e9fc` pale blue |
+| 10 | **0.2 ... 0.5** | `#ffffff` pure white |
+| 11-16 | 0.5 ... 5 | `#fff45a #fdc742 #f79030 #ee6326 #ea4220 #b22318` |
+
+So on the old graphic the WHITE block ran from **0.2 to 0.5**, and the
+near-neutral stretch ran from about 0.0 to 0.5.  That is what "0.0-0.5 as
+the neutral anoms" was pointing at: the white block should start at 0.0.
+
+**What ours is now** (`polar_cap.py`, `BREAKS` and `COLORS` - the one
+place the palette lives; the cap chart and the by-sector chart both read
+it):
+* The same house ramp, the same ladder, the same bar, the same labels
+  (`%g`, so -4 -3 -2 -1.5 -1 -0.7 -0.4 -0.2 ... 0.5 1 1.5 2 3 4) and no
+  pointed ends - the graphic's bar exactly.
+* **THE NEUTRAL BAND IS WHITE FROM 0.0 TO 0.5.**  The break at 0.0 moves
+  the white block so the bar is labelled **0.0 at its left edge and 0.5 at
+  its right one**, and the pale blue `[-0.2, 0.0]` carries the slightly
+  negative anomalies.
+* **The off-by-one is gone.**  The old palette had SEVENTEEN colours for
+  SIXTEEN intervals, so `BoundaryNorm` shifted everything by one: the
+  panel's white was `[0.2, 0.5]` while the panel's `[-0.2, 0.2]` was the
+  palest blue, and the bar's last band (`#b22318`) was a colour the panel
+  never drew (the panel's `[4, 5]` was `#d52c1b`).  Sixteen colours for
+  sixteen intervals now: the bar and the panel show the same band.
+* The ladder: `-5 -4 -3 -2 -1.5 -1 -0.7 -0.4 -0.2 0.0 0.5 1 1.5 2 3 4 5`
+  (the 0.0 break is new; it is what moves the white block).
 
 **Published** with the narrow path, to the development site and to the
 operational one: `publish_polar_subseasonal` (GEFS), `publish_polar_ec46`,
-`publish_polar_seas5`, `publish_polar_eps` (development only), then the
-archive on both.  `--force` is needed: the cycle has not changed, only the
-picture, and without it the publishers answer 4 ("already carries it").
+`publish_polar_seas5`, `publish_polar_eps` (development only).  `--force`
+is needed: the cycle has not changed, only the picture, and without it the
+publishers answer 4 ("already carries it").
 
-**The ARCHIVED runs keep the colours they were published with.**  The
-archive's promise is "exactly what the reader saw that day" and the charts
-are read back out of the git history as they were committed; the titles
-were re-titled (the title band is redrawn, the panels are untouched), but
-the colours are baked into the pixels and are not redrawn.  The archive
-turns over in a week (`KEEP = 7`), so the old palette leaves the site on
-its own.
+**THE ARCHIVED runs keep the colours they were published with** - they are
+read back out of the git history as they were committed, and the colours
+are baked into those pixels.  So the archived charts still show the old
+white block (0.2 to 0.5).  The archive turns over in a week (`KEEP = 7`),
+so it heals itself.
+
+### The reference site's bar, measured (for the record, not used)
+
+`hebweather.net/stratosphere` - information only, nothing copied.  Its bar
+was read off a screenshot of the page, band by band, and the tick labels
+found under it: breaks `-5 -4 -3 -2 -1.5 -1 -0.5 -0.2 0.0 0.2 0.5 1 1.5 2
+3 4 5`, blues `#0707bf #0101d5 #0101e8 #013cee #0177ee #3596ee #77beee`,
+neutral `#ededed` over -0.2 ... 0.2, warms `#eeee07 #edb201 #ed7c01
+#ed3f01 #ed0101 #d90101 #be0101`, one decimal on every label, pointed
+ends.  It was tried on our charts at 04:25 UTC and it was NOT what the
+owner meant: the crop says the graphic is OUR chart.
