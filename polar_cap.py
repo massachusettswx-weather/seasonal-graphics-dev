@@ -423,26 +423,32 @@ def normalise(times, values, levels, clim):
 # moves by kilometres and the troposphere by tens of metres.  The ladder
 # runs to +/-5 sigma with fine steps near zero, the same shape as the
 # reference's, so an ordinary day's anomaly still reads.
-BREAKS = [-5, -4, -3, -2, -1.5, -1, -0.7, -0.4, -0.2,
-          0.2, 0.5, 1, 1.5, 2, 3, 4, 5]
+#
+# The colours are the REFERENCE's own ramp: every hex below was read off
+# the reference graphic's colour bar, band by band, so our bar and the
+# reference's bar can be laid side by side and read the same way.  The
+# owner's word (29 November 2026): "change the colorscale to match the
+# graphic.. ideally having 0.0-0.5 as the neutral anoms" - so the quiet
+# anomalies, the ones from 0.0 out to 0.5 sigma either way, read as no
+# signal at all and the band is white.  (The earlier "the +-0.2 sigma band
+# must be white" is inside this band, so it still holds.)
+BREAKS = [-5, -4, -3, -2, -1.5, -1, -0.5, 0.0,
+          0.5, 1, 1.5, 2, 3, 4, 5]
 COLORS = [
-    # nine blues: a saturated royal blue out to a pale tint.  The deep end
-    # is a COLOURED blue, not a near-black navy - a dark, desaturated end
-    # reads as a hole in the chart rather than as a strong cold anomaly.
-    "#1017c4", "#101fda", "#1230ec", "#1c4cf1", "#3a77f4",
-    "#5c9cf7", "#87befa", "#b2d6fb", "#d9e9fc",
-    # THE CENTRE IS WHITE.  The middle of the ladder is the +-0.2 sigma
-    # band - the quiet troposphere sits in it for days at a time - and the
-    # owner's word (27 November 2026) is that this band "needs to be
-    # white".  It was a very pale cool grey for a day, on the argument that
-    # a field of white reads as a hole in the chart; the owner has now
-    # said which of the two it is, and the white stands.
-    "#ffffff",
-    # seven warms: a bright yellow, then gold, orange, vermilion, a vivid
-    # red and a deep red.  These are the saturated colours, not the dusty
-    # ones - a muted ramp makes a strong anomaly look like a weak one.
-    "#fff45a", "#fdc742", "#f79030", "#ee6326", "#ea4220",
-    "#d52c1b", "#b22318",
+    # six blues: a deep blue at the cold end, through royal blue, out to
+    # the pale tint that sits against the white.  The deep end is a
+    # COLOURED blue, not a near-black navy - a dark, desaturated end reads
+    # as a hole in the chart rather than as a strong cold anomaly.
+    "#0707bf", "#0101d5", "#0101e8", "#013cee", "#0177ee", "#3596ee",
+    # THE CENTRE IS WHITE: -0.5 to +0.5 sigma, in two bands so that zero
+    # has a break of its own and the bar can label it.  The quiet
+    # troposphere sits in it for days at a time.
+    "#ffffff", "#ffffff",
+    # six warms: a bright yellow, then gold, orange, vermilion, a vivid
+    # red and a deep red - the same hues the reference runs, in the same
+    # order.  These are the saturated colours, not the dusty ones - a
+    # muted ramp makes a strong anomaly look like a weak one.
+    "#eeee07", "#edb201", "#ed7c01", "#ed3f01", "#ed0101", "#be0101",
 ]
 
 # the house colours, the same ones the zonal-wind panels use
@@ -744,9 +750,10 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
     sm.set_array([])
     cax = fig.add_axes([0.245, 0.076, 0.48, 0.018])
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
-                      boundaries=edges, ticks=edges[1:-1], extend="neither",
+                      boundaries=edges, ticks=edges[1:-1], extend="both",
                       spacing="uniform")
-    cb.ax.set_xticklabels(["%g" % e for e in edges[1:-1]], fontsize=8,
+    # one decimal on every label, the way the reference's bar reads
+    cb.ax.set_xticklabels(["%.1f" % e for e in edges[1:-1]], fontsize=8,
                           color=C_TEXT)
     cb.outline.set_visible(True)
     cb.outline.set_edgecolor("#c8c5c2")
@@ -1189,9 +1196,10 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
     bar_w = (panel_right - left0) - 0.036
     cax = fig.add_axes([bar_x, 0.082, bar_w, 0.018])
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
-                      boundaries=edges, ticks=edges[1:-1], extend="neither",
+                      boundaries=edges, ticks=edges[1:-1], extend="both",
                       spacing="uniform")
-    cb.ax.set_xticklabels(["%g" % e for e in edges[1:-1]], fontsize=8,
+    # one decimal on every label, the way the reference's bar reads
+    cb.ax.set_xticklabels(["%.1f" % e for e in edges[1:-1]], fontsize=8,
                           color=C_TEXT)
     cb.outline.set_visible(True)
     cb.outline.set_edgecolor("#c8c5c2")
