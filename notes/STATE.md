@@ -1826,3 +1826,67 @@ cycle was only whole at 08:34 - ECMWF releases the open data a step at a
 time, the last step (360 h) about 8.5 h after the init - so the run lands
 at about 08:35, not at 07:00.  Nothing needs watching between 07:00 and
 08:35.
+
+## The graphics: less spacing (29 November 2026, 18:20 UTC)
+
+The owner's word: **"good, finally lets tity up the graphics.. there's too
+much spacing throughout"**.
+
+**WHAT WAS LOOSE** (measured on the published PNGs, 2025 x 1050 for the cap
+chart and 2640 x 960 for the by-sector one):
+* a 33 px margin above the title, a 24 px gap under it, a 29 px gap under
+  the subtitle, and the zone labels another 20 px down - so the header
+  took 128 px before the panel even started;
+* a 24 px band between the dates and the colour bar, and 33 px between the
+  bar and its own caption;
+* the cap chart's colour bar used 48% of the width, leaving 496 px of
+  white on its left and 557 px on its right.
+
+**WHAT IT IS NOW** (`polar_cap.py`, both figures):
+* the title sits near the top edge, the subtitle and the zone labels are
+  stacked tight under it;
+* the cap chart's panel is 40 px TALLER and the by-sector panels 16 px
+  taller - the space went into the data, which is the point;
+* the colour bar is wider on the cap chart (0.68 of the width, so the
+  ticks have room) and sits right under the dates;
+* the caption sits under the bar's own tick labels (it used to be on top
+  of them), with the handle and the ECMWF credit at the bottom right.
+
+**THE ARCHIVED CHARTS KEEP THE OLD GEOMETRY, ON PURPOSE.**
+`tools/retitle_polar.py` redraws the title band of the archived charts,
+and those are the drawings AS THEY WERE PUBLISHED - so its own constants
+(`CAP_TITLE_Y = 0.968` and the rest) still describe them.  It must NOT be
+moved to today's geometry: the archived PNG's title is where it was.
+
+### The trap of this hour: the shared cache is UNTRACKED
+
+`data/polar_model_z.json` - the file the GEFS's series is read from - is
+**not in git**.  A rebuilt sandbox can leave it a run behind, and the
+publishers draw from it: the first publish of this evening put the **27
+November** GEFS chart and the registry entry on the site, a day behind
+the run the job had published at 04:36.
+
+**THE FIX, and it costs no download**: the tracked fetch state
+(`data/polar_gefs_jobs.json`) holds every lead of the run with its values,
+so the cache record is rebuilt from it:
+
+```python
+import json, sys; sys.path.insert(0, ".")
+from fetch_polar_gefs import build_record, write_cache
+d = json.load(open("data/polar_gefs_jobs.json"))
+write_cache(build_record(d["leads"], d["date"], d["hour"]))
+```
+
+**BEFORE PUBLISHING A CHART, CHECK WHICH RUN IT IS.**  The registry and
+the series file must agree:
+```bash
+python3 -c "import json; r=json.load(open('docs/data/models.json')); \
+  print(' '.join('%s=%s' % (m['id'], m.get('init')) for m in r['models'] if m.get('polar')))"
+```
+And the chart's own title says which run it is - read it off the PNG.
+
+The GEFS's analysis zone (the "GEFS analysis" band) was NOT in the 28
+November chart - and that is correct: the reanalysis now reaches the 25th
+and the model's own analysis only covers the 27th and 28th, so the 26th
+would be a hole and the zone is dropped rather than drawn broken.  The
+nightly job's own chart of that run says the same.
