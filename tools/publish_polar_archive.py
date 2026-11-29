@@ -67,12 +67,21 @@ def add_archive_script(text, stamp):
     return text[:i] + tag + "\n" + text[i:]
 
 
-def the_files(src):
-    """The archive's own files, with the paths the TARGET uses."""
+def the_files(src, models=None):
+    """The archive's own files, with the paths the TARGET uses.
+
+    THE MODELS ARE FILTERED BY WHAT THE TARGET CARRIES.  The EPS is on
+    the development copy only - it is not approved for the operational
+    site - so its archived run must not go there.
+    """
     out = []
     root = os.path.join(src, "assets", "polar", "archive")
     if os.path.isdir(root):
         for dirpath, _dirs, files in os.walk(root):
+            rel = os.path.relpath(dirpath, root)
+            top = rel.split(os.sep)[0]
+            if models is not None and top != "." and top not in models:
+                continue
             for fn in sorted(files):
                 full = os.path.join(dirpath, fn)
                 out.append(os.path.relpath(full, src))
@@ -80,6 +89,19 @@ def the_files(src):
     if os.path.exists(js):
         out.append(os.path.join("assets", "js", "polar_archive.js"))
     return sorted(out)
+
+
+def target_models(target):
+    """The models the TARGET carries a polar section for, or None."""
+    regp = os.path.join(target, "docs", "data", "models.json")
+    if not os.path.exists(regp):
+        return None
+    try:
+        reg = json.load(open(regp))
+    except (OSError, ValueError):
+        return None
+    models = reg.get("models", reg if isinstance(reg, list) else [])
+    return {m["id"] for m in models if m.get("polar") and m.get("id")}
 
 
 def main():
@@ -119,6 +141,16 @@ def publish_body(src, target, args, is_operational):
         say("   NOTHING IS CHANGED.  Run tools/build_polar_archive.py first.")
         return 2
     index = json.load(open(index_path))
+    # THE MODELS THE TARGET CARRIES.  The EPS is on the development copy
+    # only - it is not approved for the operational site - so its archived
+    # run must not go there, and the index must not offer it.
+    allowed = target_models(target)
+    if allowed is not None:
+        left_out = [m for m in index if m not in allowed]
+        if left_out:
+            say("   not on this site, so not in its archive: %s"
+                % ", ".join(sorted(left_out)))
+            index = {m: v for m, v in index.items() if m in allowed}
     n = sum(len(v) for v in index.values())
     for model, runs in index.items():
         say("   %-14s %d earlier run(s): %s"
@@ -151,7 +183,7 @@ def publish_body(src, target, args, is_operational):
         say("   docs/spv.html                    the archive control")
 
     # the archive's files
-    for rel in the_files(src):
+    for rel in the_files(src, allowed):
         s = os.path.join(src, rel)
         d = os.path.join(target, "docs", rel)
         if os.path.realpath(s) == os.path.realpath(d):
@@ -161,6 +193,34 @@ def publish_body(src, target, args, is_operational):
             os.makedirs(os.path.dirname(d), exist_ok=True)
             shutil.copyfile(s, d)
         written.append("docs/%s" % rel)
+    # THE INDEX IS WRITTEN HERE, not copied: it is the index of what THIS
+    # site carries, and the models are filtered above.
+    idx_rel = os.path.join("assets", "polar", "archive", "index.json")
+    idx_dst = os.path.join(target, "docs", idx_rel)
+    if args.apply:
+        os.makedirs(os.path.dirname(idx_dst), exist_ok=True)
+        with open(idx_dst, "w") as fh:
+            json.dump(index, fh, indent=1)
+    written.append("docs/%s" % idx_rel)
+    # AND WHAT THE SITE DOES NOT CARRY IS TAKEN OFF IT: a model that is
+    # not on this site has no business keeping its archived run here.
+    if allowed is not None and args.apply:
+        root = os.path.join(target, "docs", "assets", "polar", "archive")
+        if os.path.isdir(root):
+            for name in sorted(os.listdir(root)):
+                d = os.path.join(root, name)
+                if os.path.isdir(d) and name not in allowed:
+                    # THE REMOVED FILES ARE STAGED AS WELL: the commit only
+                    # takes the files this run wrote, and a deletion that is
+                    # not staged stays in the tree and on the site.
+                    for dirpath, _dirs, files in os.walk(d):
+                        for fn in files:
+                            rel = os.path.relpath(os.path.join(dirpath, fn),
+                                                  os.path.join(target, "docs"))
+                            written.append("docs/%s" % rel)
+                    shutil.rmtree(d, ignore_errors=True)
+                    say("   removed from the archive (not on this site): %s"
+                        % name)
     say("   the archive: %d file(s) and the index" % (len(written) - 2))
 
     if not args.apply:
