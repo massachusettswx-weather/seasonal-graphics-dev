@@ -91,6 +91,53 @@ need the conversation.
   * The EC46 job matters tonight: the 27 November run is still not in
     ECMWF's archive, and the 21:00Z job is the path that takes it.
 
+## The polar cap's runs: a slider and a loop (29 Nov 2026, 03:55 UTC)
+
+* **THE OWNER'S WORD** (28 November 2026, 22:45 local): *"add a loop
+  capability so users can slide between each run from archive to
+  current"*.
+* The picker said WHICH run; there was no way to SLIDE through them.  The
+  archive control now carries a slider as well:
+  * the range runs from the **oldest archived run on the left** to the
+    **current run on the right**, so the slider reads like the chart's own
+    time axis;
+  * the label beside it names the run the reader is on, and the picker
+    above follows it - the two are one control in two shapes;
+  * the steps **wrap**: a step back from the oldest run lands on the
+    current one, and a step on from the current run lands on the oldest;
+  * the **play button** (the maps page's own house pattern) runs through
+    the lot and loops.
+* **THE CONTROL IS BUILT IN THE SCRIPT, NOT IN THE PAGE.**  The narrow
+  publishers patch the operational site's page IN PLACE and never rebuild
+  it, so a control that lived in the page's HTML would have reached the
+  development copy only.  The script is published to both sites by
+  `tools/publish_polar_archive.py`, and the script tag's stamp is
+  rewritten there, so the browser fetches the new control.
+* Checked in a browser on BOTH sites: the slider starts on the current
+  run, the steps walk the archive in order and wrap at both ends, the
+  play button loops and stops, the picker and the slider agree, and
+  there are no console errors.
+
+### Three traps of the same evening
+
+* **THE ARCHIVE SCRIPT'S SOURCE IS `assets/js/`, NOT `docs/assets/js/`.**
+  `build_site.py`'s `copy_polar_archive_script()` copies it into the site
+  on every build, so an edit made only in the built tree is thrown away by
+  the very next build - which is what happened to the first attempt at
+  the slider.  The change is in both now.
+* **A CARD'S DATE COMES FROM THE MODEL'S OWN SERIES FILE.**  The shared
+  cache (`data/polar_model_z.json`) is a COPY, and the copy can be a run
+  behind: the EC46's own file held the run of the 27th November while
+  the shared copy still held the 26th.  `build_registry.py` read the
+  shared copy FIRST, so a general build put the EC46's card a day behind
+  the chart beside it.  The rule is now the plotter's own
+  (`plot_polar_cap.py`'s `cache_for`): the EC46 and the EPS are separate
+  products and their dates come from their own files.
+* **THE GITHUB PAGES BUILD TAKES A MINUTE.**  The archive publish to the
+  operational site returned "ok" and the script tag carried the new
+  stamp, but the served JS was still the old one - the Pages build had
+  not finished.  Check the served file, not the tree.
+
 ## The CFSv2's mixed init: the cause, and the fix (28 Nov 2026, 02:50 UTC)
 
 * **THE SYMPTOM.**  `audit_inits.py --gate` said the CFSv2 sat on two
