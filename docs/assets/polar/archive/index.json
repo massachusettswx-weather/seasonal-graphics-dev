@@ -75,6 +75,12 @@
  ],
  "eps": [
   {
+   "init": "2026-11-29_00Z",
+   "label": "29 November 2026 00Z",
+   "cap": "assets/polar/archive/eps/2026-11-29_00Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-11-29_00Z/polar_sectors_eps.png"
+  },
+  {
    "init": "2026-11-28_12Z",
    "label": "28 November 2026 12Z",
    "cap": "assets/polar/archive/eps/2026-11-28_12Z/polar_cap_eps.png",
