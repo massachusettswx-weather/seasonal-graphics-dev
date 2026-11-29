@@ -510,7 +510,7 @@ def fit_subtitle(parts, limit=1995.0, fs=9.5, fig_w=13.5, x0=0.052):
         # 150 dpi, so the text is rendered small and then scaled up by 1.5 -
         # measuring at 150 dpi alone would let the caption run off the edge
         fig = plt.figure(figsize=(fig_w, 7.0), dpi=100)
-        t = fig.text(x0, 0.921, s, fontsize=fs, ha="left", va="top")
+        t = fig.text(x0, 0.944, s, fontsize=fs, ha="left", va="top")
         fig.canvas.draw()
         bb = t.get_window_extent(fig.canvas.get_renderer())
         plt.close(fig)
@@ -601,7 +601,7 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
     fig_w = 13.5
     fig_h = 7.0
     fig = plt.figure(figsize=(fig_w, fig_h), facecolor="white")
-    ax = fig.add_axes([0.052, 0.148, 0.876, 0.700])
+    ax = fig.add_axes([0.052, 0.152, 0.876, 0.738])
     ax.set_facecolor("white")
 
     # The panel is drawn in one piece.  It used to be drawn in three, each
@@ -705,10 +705,10 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
                    zorder=6)
 
     # the titles: left aligned, the way the rest of the site does it
-    fig.text(0.052, 0.968, title, fontsize=15.5, fontweight="bold",
+    fig.text(0.052, 0.984, title, fontsize=15.5, fontweight="bold",
              ha="left", va="top", color=C_TEXT)
     if subtitle:
-        fig.text(0.052, 0.921, subtitle, fontsize=9.5, color=C_MUTED,
+        fig.text(0.052, 0.944, subtitle, fontsize=9.5, color=C_MUTED,
                  ha="left", va="top")
 
     # THE THREE ZONES ARE NAMED ABOVE THE PANEL: the reanalysis on the
@@ -726,10 +726,10 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
             # model's own analysis, which starts where its zone does
             if _fig_text_w(fig, txt, 10) > (bx - 0.006 - 0.056):
                 txt = txt.replace(" reanalysis", "")
-        fig.text(0.056, 0.858, txt, fontsize=10,
+        fig.text(0.056, 0.902, txt, fontsize=10,
                  fontweight="bold", color=C_SPLIT, ha="left", va="bottom")
     if forecast_label:
-        fig.text(0.924, 0.858, forecast_label, fontsize=10,
+        fig.text(0.924, 0.902, forecast_label, fontsize=10,
                  fontweight="bold", color=C_SPLIT, ha="right", va="bottom")
     if bridge_label:
         if bridge_span:
@@ -739,11 +739,11 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
                 room = 0.924 - _fig_text_w(fig, forecast_label or "", 10) - x
                 if _fig_text_w(fig, txt, 9.5) > room - 0.008:
                     txt = bridge_label_short
-            fig.text(x + 0.005, 0.858, txt, fontsize=9.5,
+            fig.text(x + 0.005, 0.902, txt, fontsize=9.5,
                      fontweight="bold", color=C_SPLIT, ha="left", va="bottom")
         elif split and 0 < split < n:
             x = 0.052 + (split - 0.5) / float(n) * 0.876
-            fig.text(x - 0.008, 0.858, bridge_label, fontsize=9,
+            fig.text(x - 0.008, 0.902, bridge_label, fontsize=9,
                      fontweight="bold", color=C_MUTED, ha="right", va="bottom")
 
     # the colour bar, below the panel.  It is drawn from a clean mappable so
@@ -752,7 +752,7 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
     from matplotlib.cm import ScalarMappable
     sm = ScalarMappable(norm=norm_c, cmap=cmap)
     sm.set_array([])
-    cax = fig.add_axes([0.245, 0.076, 0.48, 0.018])
+    cax = fig.add_axes([0.16, 0.096, 0.68, 0.018])
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
                       boundaries=edges, ticks=edges[1:-1], extend="neither",
                       spacing="uniform")
@@ -762,15 +762,15 @@ def plot_section(times, norm, levels, out_path, title, subtitle,
     cb.outline.set_edgecolor("#c8c5c2")
     cb.outline.set_linewidth(0.8)
     cb.ax.tick_params(length=2, colors=C_TEXT)
-    fig.text(0.485, 0.030, "Normalized geopotential height anomaly (\u03c3)",
+    fig.text(0.50, 0.055, "Normalized geopotential height anomaly (\u03c3)",
              fontsize=10.5, ha="center", va="center", fontweight="bold",
              color=C_TEXT)
 
     if credit:
-        fig.text(0.985, 0.007, credit, fontsize=6.0, color="#777777",
+        fig.text(0.985, 0.022, credit, fontsize=6.0, color="#777777",
                  ha="right", va="bottom", linespacing=1.35)
     if handle:
-        fig.text(0.985, 0.032, handle, fontsize=9.5, fontweight="bold",
+        fig.text(0.985, 0.055, handle, fontsize=9.5, fontweight="bold",
                  color=C_TEXT, ha="right", va="bottom")
 
     fig.savefig(out_path, dpi=150, facecolor="white")
@@ -1033,13 +1033,13 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
     width = (panel_right - left0 - (npan - 1) * gap) / npan
     axes = []
     for i in range(npan):
-        ax = fig.add_axes([left0 + i * (width + gap), 0.175, width, 0.635])
+        ax = fig.add_axes([left0 + i * (width + gap), 0.185, width, 0.651])
         axes.append(ax)
 
     # the map of the domains the panels cover
-    map_ax = fig.add_axes([map_x, 0.105, map_w, 0.705])
+    map_ax = fig.add_axes([map_x, 0.105, map_w, 0.731])
     plot_domain_map(map_ax)
-    fig.text(map_x + map_w / 2.0, 0.822, "the domains", fontsize=11,
+    fig.text(map_x + map_w / 2.0, 0.848, "the domains", fontsize=11,
              fontweight="bold", color=C_TEXT, ha="center", va="bottom")
 
     for i, name in enumerate(names):
@@ -1127,7 +1127,7 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
         # own heading ran into the third one.  The sectors are named by
         # their LATITUDE range (60N-90N) - that is what the section is
         # about, and the longitudes are on the map.
-        fig.text(left0 + i * (width + gap) + width / 2.0, 0.822,
+        fig.text(left0 + i * (width + gap) + width / 2.0, 0.848,
                  "%s (60N-90°N)" % SECTOR_LABELS.get(name, name),
                  fontsize=10.0, fontweight="bold", color=C_TEXT,
                  ha="center", va="bottom")
@@ -1148,10 +1148,10 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
     ax2.spines["right"].set_color("#9ca3af")
     ax2.spines["right"].set_linewidth(0.9)
 
-    fig.text(0.052, 0.968, title, fontsize=15.5, fontweight="bold",
+    fig.text(0.052, 0.984, title, fontsize=15.5, fontweight="bold",
              ha="left", va="top", color=C_TEXT)
     if subtitle:
-        fig.text(0.052, 0.918, subtitle, fontsize=9.5, color=C_MUTED,
+        fig.text(0.052, 0.944, subtitle, fontsize=9.5, color=C_MUTED,
                  ha="left", va="top")
 
     # THE THREE ZONES ARE NAMED ABOVE THE PANELS, the way the cap section
@@ -1168,10 +1168,10 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
             # model's own analysis, which starts where its zone does
             if _fig_text_w(fig, txt, 10) > (bx - 0.006 - left0):
                 txt = txt.replace(" reanalysis", "")
-        fig.text(left0, 0.862, txt, fontsize=10,
+        fig.text(left0, 0.888, txt, fontsize=10,
                  fontweight="bold", color=C_SPLIT, ha="left", va="bottom")
     if forecast_label:
-        fig.text(panel_right, 0.862, forecast_label, fontsize=10,
+        fig.text(panel_right, 0.888, forecast_label, fontsize=10,
                  fontweight="bold", color=C_SPLIT, ha="right", va="bottom")
     if bridge_label:
         if bridge_span:
@@ -1182,11 +1182,11 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
                                                  10) - x
                 if _fig_text_w(fig, txt, 9.5) > room - 0.008:
                     txt = bridge_label_short
-            fig.text(x + 0.005, 0.862, txt, fontsize=9.5,
+            fig.text(x + 0.005, 0.888, txt, fontsize=9.5,
                      fontweight="bold", color=C_SPLIT, ha="left", va="bottom")
         elif split and 0 < split < n:
             x = left0 + (split - 0.5) / float(n) * width
-            fig.text(x - 0.008, 0.862, bridge_label, fontsize=9,
+            fig.text(x - 0.008, 0.888, bridge_label, fontsize=9,
                      fontweight="bold", color=C_MUTED, ha="right", va="bottom")
 
     sm = ScalarMappable(norm=norm_c, cmap=cmap)
@@ -1197,7 +1197,7 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
     # that it reads as one scale for both of them.
     bar_x = left0 + 0.018
     bar_w = (panel_right - left0) - 0.036
-    cax = fig.add_axes([bar_x, 0.082, bar_w, 0.018])
+    cax = fig.add_axes([bar_x, 0.128, bar_w, 0.018])
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal",
                       boundaries=edges, ticks=edges[1:-1], extend="neither",
                       spacing="uniform")
@@ -1207,7 +1207,7 @@ def plot_sector_sections(times, sectors, levels, out_path, title, subtitle,
     cb.outline.set_edgecolor("#c8c5c2")
     cb.outline.set_linewidth(0.8)
     cb.ax.tick_params(length=2, colors=C_TEXT)
-    fig.text(bar_x + bar_w / 2.0, 0.034,
+    fig.text(bar_x + bar_w / 2.0, 0.080,
              "Normalized geopotential height anomaly (\u03c3)",
              fontsize=10.5, ha="center", va="center", fontweight="bold",
              color=C_TEXT)
