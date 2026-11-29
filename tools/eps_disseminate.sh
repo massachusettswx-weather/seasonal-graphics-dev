@@ -32,10 +32,12 @@
 # steps and fetches them when they arrive; the series is written only when
 # the cycle is whole.
 #
-# THE PUBLISHING IS NARROW AND DEV-ONLY: the EPS's two charts, its one
-# registry entry and its page entries, through tools/publish_polar_eps.py.
-# That publisher refuses the operational clone outright - the EPS is a new
-# product and it has not been approved for the operational site.
+# THE PUBLISHING IS NARROW: the EPS's two charts, its one registry entry
+# and its page entries, through tools/publish_polar_eps.py.  It goes to
+# the DEVELOPMENT COPY and to the OPERATIONAL SITE - the EPS has been on
+# the operational site since 29 November 2026 ("we need to push everything
+# we've done except interactive maps to ops page"), so the operational
+# site must not freeze on the run it had.
 set -u
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,7 +56,9 @@ LOG="logs_eps_disseminate_${CYCLE}.log"
 say() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
 
 DEV=/workspace/devrepo
+LIVE=/workspace/repo
 DEV_REPO="https://github.com/massachusettswx-weather/seasonal-graphics-dev.git"
+LIVE_REPO="https://github.com/massachusettswx-weather/seasonal-graphics.git"
 
 # how long to wait for the open data to finish the cycle.  The cycle is
 # whole at about +8.5 h, and the window opens about 7.5 h before that.
@@ -70,16 +74,23 @@ WAIT_MINUTES="${EPS_WAIT_MINUTES:-150}"
 WAIT_CYCLE_MINUTES="${EPS_WAIT_CYCLE_MINUTES:-120}"
 
 # ------------------------------------------------------------------
-# 0. the tree
-if [ ! -d "$DEV/.git" ]; then
-    say "the tree $DEV is not there - cloning it"
-    rm -rf "$DEV"
-    git clone --depth 50 "$DEV_REPO" "$DEV" >>"$LOG" 2>&1 || {
-        say "   the clone FAILED"
-        exit 2
-    }
-    git -C "$DEV" remote set-url origin "$DEV_REPO"
-fi
+# 0. the trees
+#
+# BOTH COPIES.  The EPS is on the operational site since 29 November
+# 2026, so the run goes to both, and the operational clone has to be
+# there to be written into.
+for pair in "$DEV:$DEV_REPO" "$LIVE:$LIVE_REPO"; do
+    dir="${pair%%:*}"; url="${pair#*:}"
+    if [ ! -d "$dir/.git" ]; then
+        say "the tree $dir is not there - cloning it"
+        rm -rf "$dir"
+        git clone --depth 50 "$url" "$dir" >>"$LOG" 2>&1 || {
+            say "   the clone of $dir FAILED"
+            exit 2
+        }
+        git -C "$dir" remote set-url origin "$url"
+    fi
+done
 
 # ------------------------------------------------------------------
 # 0b. THE TOOLCHAIN.  The sandbox resets its python packages every
@@ -139,10 +150,20 @@ for f in polar_cap_eps.png polar_sectors_eps.png; do
 done
 
 # ------------------------------------------------------------------
-# 4. the publication - the development copy only
-say "the publication (the development copy only)"
+# 4. the publication - the development copy AND the operational site
+#
+# THE OPERATIONAL SITE SINCE 29 NOVEMBER 2026.  The EPS was the
+# development copy only; the owner then said "we need to push everything
+# we've done except interactive maps to ops page", and the EPS is on the
+# operational site from that day.  So the EPS's run goes to BOTH copies,
+# exactly as the GEFSv12's and the EC46's do - the operational site must
+# not freeze on the run it had.
+say "the publication"
 python3 -u tools/publish_polar_eps.py --repo "$DEV" --apply --push >>"$LOG" 2>&1
 DEV_RC=$?
+python3 -u tools/publish_polar_eps.py --repo "$LIVE" --apply --push \
+    --prod --approved >>"$LOG" 2>&1
+LIVE_RC=$?
 
 # ------------------------------------------------------------------
 # 5. the archive: the run that was just replaced goes in, and a week is
@@ -152,11 +173,14 @@ say "the archive"
 python3 -u tools/build_polar_archive.py --repo "$DEV" >>"$LOG" 2>&1 || true
 python3 -u tools/publish_polar_archive.py --repo "$DEV" --apply --push \
     >>"$LOG" 2>&1 || true
+python3 -u tools/publish_polar_archive.py --repo "$LIVE" --apply --push \
+    --prod --approved >>"$LOG" 2>&1 || true
 
 # ------------------------------------------------------------------
 # 6. one line
 say "done: the reanalysis rc=$CORE_RC, the fetch rc=$FETCH_RC, the"
-say "development copy rc=$DEV_RC (0 = published, 2 = nothing to publish,"
-say "3 = the push failed, 4 = the target already carries it)"
+say "development copy rc=$DEV_RC, the operational site rc=$LIVE_RC"
+say "(0 = published, 2 = nothing to publish, 3 = the push failed,"
+say "4 = the target already carries it)"
 say "the window waited for the $CYCLE cycle of the day before it pulled"
 say "one (the open data puts a cycle up about 7.7 h after its init)"

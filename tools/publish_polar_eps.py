@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the ECMWF EPS section on the DEVELOPMENT copy.
+"""Put the ECMWF EPS section on the site.
 
 The owner's instruction, 27 November 2026: "lets work on getting ECMWF EPS
 to the 'by sector' area on dev page ... make it our style ... make sure all
@@ -23,10 +23,13 @@ What it touches in the target tree, and nothing else:
                                                sentence that lists the models
                                                without a snowfall field
 
-**THE DEVELOPMENT COPY ONLY.**  The EPS is a new product and it has not been
-approved for the operational site, so this script REFUSES to write into the
-operational clone - there is no flag that turns that off.  (The EC46's path
-has one; this one deliberately does not.)
+**THE OPERATIONAL SITE, SINCE 29 NOVEMBER 2026.**  The EPS was the
+development copy only - it was a new product and it had not been approved
+- and this script REFUSED to write into the operational clone.  The owner
+then said: "we need to push everything we've done except interactive maps
+to ops page", and the EPS is on the operational site from that day.  So the
+refusal is gone and the gate is the same one the other publishers use:
+the operational site needs --prod --approved, and nothing else does.
 
 WHEN THE SECTION IS MISSING.  Nothing is changed and the exit code is 2: a
 chart is never published without a series behind it.  NOTHING is written
@@ -344,14 +347,19 @@ def main():
 def publish_body(src, target, args):
     say("== the narrow path: the %s section ==" % NAME)
 
-    # THE DEVELOPMENT COPY ONLY.  There is no flag for the operational site.
+    # THE OPERATIONAL SITE IS A TARGET NOW.  The owner's word (29 November
+    # 2026): "we need to push everything we've done except interactive maps
+    # to ops page".  The gate is the same one the other publishers use: the
+    # operational site needs --prod --approved, and the development copy
+    # must not be published to with those flags.
     if remote_repo(remote_url(target)) == OPERATIONAL_REPO:
-        say("   %s is the OPERATIONAL clone." % target)
-        say("   The EPS has not been approved for the operational site, so")
-        say("   NOTHING IS CHANGED.")
-        return 2
-    if args.prod or args.approved:
-        say("   the EPS is the DEVELOPMENT copy only - --prod and --approved")
+        if not (args.prod and args.approved):
+            say("   %s is the OPERATIONAL clone." % target)
+            say("   It is not published: it needs --prod --approved.")
+            say("   NOTHING IS CHANGED.")
+            return 2
+    elif args.prod or args.approved:
+        say("   the target is not the operational site - --prod and --approved")
         say("   are refused, and NOTHING IS CHANGED.")
         return 2
 

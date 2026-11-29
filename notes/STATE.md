@@ -2025,3 +2025,98 @@ or anything outside the repository may be written**.  On 28 November the
 sandbox rebuild took it away; the prompt told the agent the script waits
 for the data, which was only half true, so the agent did the sensible
 thing and built a wrapper.  The wait is in the script now.
+
+## Everything on the operational site, except the interactive maps (29 Nov 2026, 23:20 UTC)
+
+The owner's word: **"not sure what should be done, but we need to push
+everything we've done except interactive maps to ops page"**.
+
+### WHAT THE OPERATIONAL SITE WAS
+
+A **23 November build**.  It carried none of the last week's work: not the
+tidied polar charts, not the new colour scale, not the EPS's polar-cap
+section, not the polar archive with the EPS's runs, not the dark mode's
+own button.  Its five pages were the 23 November ones and the seasonal
+panels were the 23 November ones.
+
+### HOW IT WAS DONE
+
+The production build of the site, made **in the development tree** so
+every input is the current one, and for the operational target so every
+address points at the operational site and the DEVELOPMENT COPY mark is
+gone:
+
+```bash
+cd /workspace/devrepo
+export SITE_URL="https://massachusettswx-weather.github.io/seasonal-graphics/"
+export SITE_REPO_URL="https://github.com/massachusettswx-weather/seasonal-graphics"
+export SITE_DEV=0 SKIP_MAPS=1
+python3 build_registry.py && python3 build_site.py
+```
+
+The built `docs/` was then copied into the operational clone and pushed
+from there.  **The two repositories have separate histories** (the
+operational one was seeded on its own), so a push from the development
+tree would be refused - the site is built in the development tree and
+COMMITTED in the operational one.  The development tree's own site was
+restored afterwards and checked **file by file** (727 files, byte for
+byte identical).
+
+### THE INTERACTIVE MAPS ARE A DEVELOPMENT-COPY FEATURE, BY RULE
+
+`build_site.py` has a **SKIP_MAPS** switch now, and `push_to_github.sh`
+sets it for the operational target.  With it set, the build leaves out:
+
+* the Maps **page** (`docs/maps.html`) and the **tab** that points at it;
+* the script (`assets/js/maps.js`), the library (`d3.v7.min.js`,
+  `mapgl.js`) and the Natural Earth files (`assets/ne/`);
+* the map's own data: the manifests and rasters (`data/snowmap_*`), the
+  index of the archived runs (`data/maps_index.json`) and the archived
+  map data (`data/maps/`).
+
+**AND IT TAKES THEM OUT OF A SITE THAT HAS THEM** - a file left behind by
+an earlier build is still served, and the page that pointed at it is gone.
+
+**WHAT IS NOT TOUCHED: `assets/maps/`.**  Those are the **seasonal
+snowfall map images** - the panels the seasonal pages link to
+(`assets/maps/snow_c3s-multi_total_run_in.png` and the rest) - and they
+are not the interactive map.  The first version of the switch deleted
+them, which would have broken the seasonal panels; the build is now
+checked for broken links to assets before it is published (**none**).
+
+### THE EPS IS ON THE OPERATIONAL SITE
+
+The EPS was the development copy only, and `publish_polar_eps.py`
+REFUSED to write into the operational clone - there was no flag for it.
+"Everything we've done" is the owner's approval, so the refusal is gone
+and the gate is the one the other publishers use: the operational site
+needs **--prod --approved**, and the development copy must not be
+published to with those flags.
+
+The operational site now carries all four polar products:
+
+    ecmwf-seas5  init=2026-11      gefsv12  init=2026-11-28
+    ec46         init=2026-11-27    eps      init=2026-11-29  cycle=['12Z']
+
+**AND THE EPS's NIGHTLY JOB PUBLISHES TO BOTH.**  `tools/eps_disseminate.sh`
+publishes to the development copy AND to the operational site (and puts
+the archive in both), exactly as the GEFSv12's and the EC46's do - the
+operational site must not freeze on the run it had.  Both EPS job
+prompts say so.
+
+### WHAT IS STILL DEV-ONLY
+
+* the **interactive maps** - the page, the tab, the script, the data;
+* the **general publisher** (`SITE_NO_PUBLISH=1`), and the whole
+  development site around the polar products.
+
+### A KNOWN GAP: THE OPERATIONAL REPOSITORY'S CODE IS BEHIND
+
+The operational repository now serves the current site, but its **code**
+is still the 23 November code (it has no `tools/publish_polar_*.py`, no
+`polar_archive_key.py`, no `build_site.py` with SKIP_MAPS).  Nothing
+runs from that clone - every job publishes FROM the development tree into
+it - so it is a record, not a working copy.  But a prod build run from
+there would rebuild the 23 November site.  It is left as it is on
+purpose: the code, the data and the output are about 200 MB, and the
+copy would be a change to a public repository that nothing needs.
