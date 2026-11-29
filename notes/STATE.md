@@ -1799,3 +1799,30 @@ And remember: the nightly job resets the development clone to the remote
 (`git fetch origin && git reset --hard origin/main`), so **local commits
 made while a job is running can be wiped** - commit and push them before
 a job starts, and keep a `backup/...` branch while rebasing.
+
+### It worked: the nightly path filed both suites of 28 November (29 Nov, 08:35 UTC)
+
+The 07:00Z job finished at 08:34-08:35 UTC and the automated path filed the
+runs exactly as the rule says it should:
+
+* commit `09b4d3a` - the EPS's polar-cap section: the **2026-11-29** run
+  (the 29 November 00Z suite) is the current run on the development site;
+* commit `b933b38` - the archive, which now holds
+  `2026-11-28_12Z` (the suite that had just been replaced),
+  `2026-11-28_00Z`, `2026-11-27_12Z` and `2026-11-27_00Z+12Z`.
+
+So the live EPS picker reads: *the current run* (29 November 00Z), *the 28
+November 2026 12Z run*, *the 28 November 2026 00Z run*, *the 27 November
+2026 12Z run*, *the 27 November 2026 00Z+12Z run* - verified in a browser,
+and choosing the 12Z suite loads
+`assets/polar/archive/eps/2026-11-28_12Z/polar_cap_eps.png` with its own
+title ("2026-11-28 12Z . ECMWF EPS . ...").
+
+**Before this fix, that 12Z run would have replaced the 00Z run of the same
+day in the archive** - which is the whole of what the owner was seeing.
+
+**The timing, for the record:** the 00Z job started at 07:00:02 and the
+cycle was only whole at 08:34 - ECMWF releases the open data a step at a
+time, the last step (360 h) about 8.5 h after the init - so the run lands
+at about 08:35, not at 07:00.  Nothing needs watching between 07:00 and
+08:35.
