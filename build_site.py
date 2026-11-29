@@ -358,8 +358,12 @@ def header(active):
             ("model.html", "Model"),
             ("snow.html", "Snowfall"),
             ("spv.html", "Stratosphere"),
-            ("enso.html", "ENSO"),
-            ("maps.html", "Maps")]
+            ("enso.html", "ENSO")]
+    # THE MAPS TAB GOES WITH THE MAPS.  A build that leaves the Maps page
+    # out of the site must not leave a tab that points at a page that is
+    # not there.
+    if not SKIP_MAPS:
+        tabs.append(("maps.html", "Maps"))
     links = "".join(
         '<a href="%s"%s>%s</a>'
         % (SITE_URL if h == "index.html" else SITE_URL + h,
@@ -421,6 +425,17 @@ SITE_URL = os.environ.get(
 SITE_REPO_URL = os.environ.get(
     "SITE_REPO_URL", "https://github.com/massachusettswx-weather/seasonal-graphics")
 SITE_DEV = os.environ.get("SITE_DEV", "") not in ("", "0", "no", "false")
+# THE INTERACTIVE MAPS ARE A DEVELOPMENT-COPY FEATURE.
+#
+# The owner's word (29 November 2026): "we need to push everything we've
+# done except interactive maps to ops page".  The Maps page, its tab and its
+# assets therefore stay on the development copy, and the operational build
+# leaves them out.
+#
+# SKIP_MAPS=1 is the switch.  It removes the page, the tab and the files
+# the page needs - so a build that skips the maps does not leave a stale
+# copy of them behind either.
+SKIP_MAPS = os.environ.get("SKIP_MAPS", "") not in ("", "0", "no", "false")
 # the marker that says "this is not the operational site".  The browser tab
 # can only carry plain text; the header line can be marked up.
 DEV_TAG = " &middot; DEVELOPMENT COPY" if SITE_DEV else ""
@@ -1305,6 +1320,59 @@ def copy_map_assets():
             shutil.copy(src, os.path.join(nedir, fn))
 
 
+def remove_maps():
+    """Take the interactive maps out of the site.
+
+    THE INTERACTIVE MAPS ARE THE MAPS *PAGE* and the data it draws: the
+    page, the tab, the script, the library, the Natural Earth files and
+    the map's own rasters and manifests.
+
+    WHAT STAYS: `assets/maps/`.  Those are the SEASONAL snowfall map
+    images - the panels the seasonal pages link to (`assets/maps/
+    snow_c3s-multi_total_run_in.png` and the rest) - and they are not the
+    interactive map.  Deleting them would break the seasonal panels, so
+    they are not touched here.
+
+    A build that leaves the maps out must also take them OUT of a site
+    that has them - a file left behind by an earlier build is still
+    served, and the page that pointed at it is gone.
+    """
+    import glob
+    import shutil
+    gone = []
+    page = os.path.join(SITE, "maps.html")
+    if os.path.exists(page):
+        os.remove(page)
+        gone.append("maps.html")
+    for fn in ("d3.v7.min.js", "mapgl.js", "maps.js"):
+        p = os.path.join(ASSETS, "js", fn)
+        if os.path.exists(p):
+            os.remove(p)
+            gone.append("assets/js/%s" % fn)
+    ne = os.path.join(ASSETS, "ne")
+    if os.path.isdir(ne):
+        shutil.rmtree(ne, ignore_errors=True)
+        gone.append("assets/ne/")
+    # THE MAP'S OWN DATA: the manifests and the rasters the page draws,
+    # and the index of the archived runs.  Read by assets/js/maps.js and
+    # by nothing else.
+    for p in sorted(glob.glob(os.path.join(DATA, "snowmap_*"))):
+        os.remove(p)
+        gone.append("data/%s" % os.path.basename(p))
+    for fn in ("maps_index.json", "maps_index.json.bak"):
+        p = os.path.join(DATA, fn)
+        if os.path.exists(p):
+            os.remove(p)
+            gone.append("data/%s" % fn)
+    md = os.path.join(DATA, "maps")
+    if os.path.isdir(md):
+        shutil.rmtree(md, ignore_errors=True)
+        gone.append("data/maps/")
+    if gone:
+        sys.stderr.write("the interactive maps are not on this site: %s\n"
+                         % ", ".join(gone))
+
+
 def write_readme():
     """The README's link points at the site this build belongs to.
 
@@ -1341,8 +1409,11 @@ def main():
     build_snow(reg)
     build_enso(reg)
     build_spv(reg)
-    build_maps_page(reg)
-    copy_map_assets()
+    if SKIP_MAPS:
+        remove_maps()
+    else:
+        build_maps_page(reg)
+        copy_map_assets()
     copy_polar_archive_script()
     if SITE_DEV and GATE_HASH:
         build_login_page()

@@ -89,6 +89,11 @@ if [ "$TARGET" = "prod" ]; then
   SITE_URL="https://massachusettswx-weather.github.io/seasonal-graphics/"
   SITE_REPO_URL="https://github.com/massachusettswx-weather/seasonal-graphics"
   SITE_DEV=0
+  # THE INTERACTIVE MAPS STAY ON THE DEVELOPMENT COPY.  The owner's word
+  # (29 November 2026): "we need to push everything we've done except
+  # interactive maps to ops page".  The build leaves the Maps page, its tab
+  # and its files out of the operational site.
+  SKIP_MAPS=1
   echo ">> target: the OPERATIONAL site (${SITE_URL})"
 else
   REPO="$DEV_REPO_NAME"
@@ -100,9 +105,12 @@ else
   SITE_URL="https://${OWNER}.github.io/${DEV_REPO_NAME}/"
   SITE_REPO_URL="https://github.com/${OWNER}/${DEV_REPO_NAME}"
   SITE_DEV=1
+  SKIP_MAPS=0
   echo ">> target: the DEVELOPMENT site (${SITE_URL})"
 fi
-export SITE_URL SITE_REPO_URL SITE_DEV
+# SKIP_MAPS is set above for the operational site and is left alone here:
+# the development copy HAS the interactive maps.
+export SITE_URL SITE_REPO_URL SITE_DEV SKIP_MAPS
 
 # The development copy is private: it is built with a password gate in
 # front of it.  The password is read from the gitignored file (or from the
