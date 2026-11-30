@@ -140,7 +140,7 @@ def month_table(times, ens, era, same_days=False):
 STEP_NOTE = {"bom-access-s2": "24-hour"}
 
 
-def render_daily(tag, name, init, times, m60, mnh, daily_label):
+def render_daily(tag, name, init, times, m60, mnh, daily_label, src=""):
     """Draw the 60N and NH panels from a daily member matrix."""
     # A lead month the run only covered for a couple of days is not a lead
     # month: the ECCC's run ends two days into June, and calling that eight
@@ -151,7 +151,8 @@ def render_daily(tag, name, init, times, m60, mnh, daily_label):
     _cnt = _C((t.year, t.month) for t in times)
     nlead = sum(1 for k, v in _cnt.items() if v >= 20)
     last = times[-1]
-    res = grid_res(os.path.join(MDIR, tag, "u10_monthly.grib"))
+    wtag = init_info.WIND_SOURCE.get(tag, tag)
+    res = grid_res(os.path.join(MDIR, wtag, "u10_monthly.grib"))
     resnote = (" · %s grid" % res) if res else ""
     for dom, mat, key in (("60", m60, "60N"), ("NH", mnh, "NH")):
         era = load_era5(dom, int(init[:4]))
@@ -160,14 +161,18 @@ def render_daily(tag, name, init, times, m60, mnh, daily_label):
         render_spv(mat, times, name, fn, domain=dom, era5=era, model_clim=None,
                    n_members=mat.shape[0], credit=credit_for(tag),
                    x_end=last,
-                   subtitle="Run init 01 %s %d · %d daily %s steps (%d members)%s"
+                   subtitle="Run init 01 %s %d · %d daily %s steps (%d members)%s%s"
                             " · lead months 1–%d (through %d %s %d) · "
                             "ERA5 climatology 1991–2020"
                             % (MONTHS[int(init[-2:]) - 1], int(init[:4]), len(times),
                                STEP_NOTE.get(tag, "12-hour"), mat.shape[0], resnote,
+                               src,
                                nlead, last.day, MONTHS[last.month - 1], last.year),
-                   footer="Data: %s seasonal forecast (CDS) · ERA5 climatology "
-                          "1991–2020" % name,
+                   footer=("Data: %s seasonal forecast (the C3S archive's "
+                           "release of the same two systems) · ERA5 climatology "
+                           "1991–2020" % name) if src else
+                          ("Data: %s seasonal forecast (CDS) · ERA5 climatology "
+                           "1991–2020" % name),
                    title="%s · 10 hPa · %s Zonal-Mean Zonal Wind (m/s)"
                          % (name, label))
         json.dump(month_table(times, np.nanmean(mat, axis=0), era, same_days=True),
@@ -258,6 +263,11 @@ def main():
             # pooled into the official canSIPS ensemble - its own wind chart
             # is not published
             continue
+        if tag in init_info.MEMBER_ONLY:
+            # a member of the multi-model mean, not a card: its wind is
+            # drawn on the CARD's panel, so a panel here would be a second
+            # ECCC chart on the site
+            continue
         name = meta.get("name", tag)
         init = meta.get("init") or init_info.recorded_init(tag)
         try:
@@ -268,8 +278,10 @@ def main():
 
 
 # The two ECCC systems are shown on the site as the official canSIPS
-# multi-model ensemble, so they are not rendered on their own.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
+# multi-model ensemble, so they are not rendered on their own.  The list
+# itself is written down once, in init_info, so that the membership
+# cannot drift between the renderers.
+POOLED_INTO = init_info.POOLED_INTO
 
 KIND_FILE = os.path.join(DATA, "spv_panel_kind.json")
 
@@ -297,8 +309,22 @@ def build_one(tag, name, init):
             build_ecmwf_daily(name, init)
             return
 
+        # WHERE THE WIND COMES FROM.
+        #
+        # ECCC's own canSIPS carries no upper-air field - the datamart's
+        # levels are the surface and 2 m above ground - so the card's 10 hPa
+        # panel is the ARCHIVE's release of the same two systems: the pooled
+        # member.  The panel is written under the card's OWN tag, so the site
+        # has ONE ECCC panel and not two, and the graphic says where its
+        # wind comes from.
+        wtag = init_info.WIND_SOURCE.get(tag, tag)
+        wdir = os.path.join(MDIR, wtag)
+        # the clause has to fit on the subtitle's line: the full sentence
+        # is in the footer, under the chart.
+        src = "" if wtag == tag else " · the C3S archive's release"
+
         # daily product from the C3S subdaily archive
-        npz = os.path.join(MDIR, tag, "u10_daily.npz")
+        npz = os.path.join(wdir, "u10_daily.npz")
         if os.path.exists(npz):
             dates, m60, mnh, members, m = load_npz(npz)
             # A daily series with only a couple of members in it is worse
@@ -318,7 +344,7 @@ def build_one(tag, name, init):
             # panel that claims the newer one.  The first lead month of a
             # seasonal run is the init month.
             dinit = "%04d-%02d" % (times[0].year, times[0].month)
-            render_daily(tag, name, dinit, times, m60, mnh, "daily")
+            render_daily(tag, name, dinit, times, m60, mnh, "daily", src=src)
             set_panel_kind(tag, "daily")
             return
 
@@ -329,7 +355,7 @@ def build_one(tag, name, init):
         if os.path.exists(pub) and panel_kind(tag) == "daily":
             # keep the published daily panel only if the daily series behind
             # it is usable - a couple of members is not an ensemble
-            npz0 = os.path.join(MDIR, tag, "u10_daily.npz")
+            npz0 = os.path.join(wdir, "u10_daily.npz")
             nmem0 = 0
             if os.path.exists(npz0):
                 try:
@@ -341,7 +367,7 @@ def build_one(tag, name, init):
                       "yet)" % tag, flush=True)
                 return
 
-        ug = os.path.join(MDIR, tag, "u10_monthly.grib")
+        ug = os.path.join(wdir, "u10_monthly.grib")
         if not os.path.exists(ug):
             print("skip %s (no u10)" % tag)
             return
@@ -394,13 +420,16 @@ def build_one(tag, name, init):
                        model_clim=None, n_members=nmem, credit=credit_for(tag),
                        x_end=x_end,
                        subtitle="Run init 01 %s %d · %d members · monthly means at "
-                                "10 hPa%s · %d lead months (through %d %s %d) · "
+                                "10 hPa%s%s · %d lead months (through %d %s %d) · "
                                 "ERA5 climatology 1991–2020"
                                 % (MONTHS[int(init[-2:]) - 1], int(init[:4]), nmem,
-                                   resnote, len(times),
+                                   resnote, src, len(times),
                                    x_end.day, MONTHS[x_end.month - 1], x_end.year),
-                       footer="Data: %s seasonal forecast (CDS) · ERA5 climatology "
-                              "1991–2020" % name,
+                       footer=("Data: %s seasonal forecast (the C3S archive's "
+                               "release of the same two systems) · ERA5 "
+                               "climatology 1991–2020" % name) if src else
+                              ("Data: %s seasonal forecast (CDS) · ERA5 climatology "
+                               "1991–2020" % name),
                        title="%s · 10 hPa · %s Zonal-Mean Zonal Wind (m/s)"
                              % (name, label))
             json.dump(month_table(times, ens, era_cut),
@@ -424,6 +453,10 @@ def prune_stale_panels(state):
     Meteo-France's panels were all deleted on the strength of that alone -
     charts that are on the site now and that are still real.  A panel is
     only removed when the model behind it is gone from the registry.
+
+    A MEMBER OF THE MULTI-MODEL MEAN is not a card, so its panel goes
+    whatever the state file says: the wind of the ECCC is drawn on the
+    card's panel, and a panel of its own would be a second ECCC chart.
     """
     def has_data(tag):
         return (os.path.exists(os.path.join(MDIR, tag, "u10_daily.npz")) or
@@ -440,7 +473,8 @@ def prune_stale_panels(state):
             tag = dead[4:].rsplit("_", 1)[0]
             # a model that is still in the registry keeps its published
             # panel even when its working files are not on this machine
-            if "_NH." in dead or tag not in state:
+            if "_NH." in dead or tag not in state or \
+               tag in init_info.MEMBER_ONLY:
                 os.remove(os.path.join(d, dead))
                 print("   removed the orphan %s" % dead)
                 n += 1

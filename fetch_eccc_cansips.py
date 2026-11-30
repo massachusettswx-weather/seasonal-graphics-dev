@@ -36,10 +36,11 @@ THE LAYOUT (ECCC's own documentation, the MSC Datamart readme):
     month, so ECCC's P01M is this site's lead month 2.
 
 **THE PRODUCT CARRIES NO UPPER-AIR FIELD.**  The levels are the surface
-and 2 m above ground, so there is no 10 hPa wind: the card has no
-zonal-wind chart, exactly like the NOAA CFSv2 and the SFSv1, and the
-SPV figure's ECCC trace stays on the archive's release.  The site's
-cards say so when a model has no wind.
+and 2 m above ground, so ECCC's own release has no 10 hPa wind.  The
+card's zonal-wind chart is therefore the ARCHIVE's release of the same
+two systems - one ECCC panel, published under the card's own tag and
+drawn from the pooled member - and the card's note says so.  The site's
+cards say where a panel's data comes from.
 
 THE SNOWFALL IS DERIVED, because ECCC publishes no snowfall field:
 the same way the ERA5 and the CFSv2 routes do it, the precipitation
@@ -404,15 +405,24 @@ def fetch(init=None, do_hindcast=False):
                                 *months[MONTHLY_LEADS])[1]]))
         log("the extension (the lead past the sixth) is in place")
 
-    # THE POOLED LEFTOVERS GO.  ECCC's own product carries no upper-air
-    # field, so the card's 10 hPa wind - the archive's - has to go with
-    # it: a card that showed the 1st's snowfall beside the 10th's wind
-    # would be exactly the drift this site keeps fixing.
-    for stale in ("u10_daily.npz",):
+    # THE POOLED LEFTOVERS GO.
+    #
+    # The card's directory held the archive's pooled product until this
+    # moment, and two of those files would be drawn in preference to the
+    # card's own data - the renderer reads the GRIB before the npz - so
+    # the card would show the ARCHIVE's snowfall while claiming ECCC's
+    # own init.  That is exactly the drift this site keeps fixing.
+    #
+    # The upper air goes as well: ECCC's own product carries none, and
+    # the card's 10 hPa panel is the ARCHIVE's release of the same two
+    # systems, read from the pooled member (init_info.WIND_SOURCE) and
+    # published under the card's own tag - one ECCC panel, not two.
+    for stale in ("snowfall_monthly.grib", "snowfall_hindcast.grib",
+                  "u10_daily.npz", "u10_monthly.grib", "enso.json"):
         p_stale = os.path.join(d, stale)
         if os.path.exists(p_stale):
             os.remove(p_stale)
-            log("removed the card's %s - ECCC publishes no 10 hPa wind" % stale)
+            log("removed the card's %s - the archive's pooled copy" % stale)
 
     # the anomaly baseline
     clim = None
@@ -453,7 +463,8 @@ def fetch(init=None, do_hindcast=False):
                "leads": LEADS,
                "note": "ECCC's own release, issued on the 1st of the month - "
                        "nine days before the C3S archive's.  No upper-air "
-                       "field: the card has no 10 hPa wind chart."}
+                       "field of its own: the card's 10 hPa wind chart is "
+                       "the C3S archive's release of the same two systems."}
     json.dump(st, open(sp, "w"), indent=1, sort_keys=True)
     log("registered %s on the %04d-%02d init" % (TAG, y, m))
 

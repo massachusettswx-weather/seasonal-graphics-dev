@@ -68,8 +68,10 @@ import init_info                                    # noqa: E402
 ANOM_LEVELS = np.array([-4, -2, -1, -0.5, -0.25, -0.1, 0,
                          0.1, 0.25, 0.5, 1, 2, 4], dtype=float)
 # The two ECCC systems are shown on the site as the official canSIPS
-# multi-model ensemble, so they are not rendered on their own.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
+# multi-model ensemble, so they are not rendered on their own.  The list
+# is written down once, in init_info, so the membership cannot drift
+# between the renderers.
+POOLED_INTO = init_info.POOLED_INTO
 
 # A snowfall anomaly is only meaningful where the model's own climate expects
 # real snow.  Below this much (inches of snow depth, liquid equiv x 10:1) the
@@ -397,6 +399,10 @@ def main():
         if tag in POOLED_INTO and not only:
             # pooled into the official canSIPS ensemble - its own panels are
             # not published, and rendering them would only waste a cycle
+            continue
+        if tag in init_info.MEMBER_ONLY and not only:
+            # a member of the multi-model mean, not a card: its panels are
+            # published inside the mean and nowhere else
             continue
         d = os.path.join(MDIR, tag)
         fg = os.path.join(d, "snowfall_monthly.grib")

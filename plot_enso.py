@@ -59,14 +59,15 @@ if RELEASE.strip().lower() in ("all", ""):
 
 NAMES = {"ecmwf-seas5": "ECMWF SEAS5", "cmcc-sps4": "CMCC SPS4",
          "dwd-gcfs2": "DWD GCFS2.2", "eccc-cansips": "ECCC canSIPS",
-         "eccc-cansips-c3s": "ECCC canSIPS",
          "ukmo-gloseas6": "UKMO GloSeas6",
          "sfsv1": "NOAA SFSv1", "cfsv2": "NOAA CFSv2",
          "ecmwf-s4s": "ECMWF Subseasonal",
          "jma-jra3": "JMA CPS4", "bom-access-s2": "BOM ACCESS-S2"}
 # The two ECCC systems are shown on the site as the official canSIPS
-# multi-model ensemble, so they are not plotted on their own.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
+# multi-model ensemble, so they are not plotted on their own.  The list
+# is written down once, in init_info, so the membership cannot drift
+# between the renderers.
+POOLED_INTO = init_info.POOLED_INTO
 NOTES = {"ecmwf-seas5": "C3S seasonal-monthly-single-levels",
          "sfsv1": "NOAA SFSv1 (NODD ocean store)",
          "cfsv2": "NOAA CFSv2 (NCEP CPC)",
@@ -150,14 +151,19 @@ def load():
     models = {}
     d = os.path.join(DATA, "models")
     for tag in sorted(os.listdir(d)):
-        q = os.path.join(d, tag, "enso.json")
+        # WHERE THE PLUME COMES FROM.  ECCC's own product carries no Nino
+        # indices, so the card's plume is the ARCHIVE's release, read from
+        # the pooled member - one copy of it, and the card's own directory
+        # holds only what ECCC published.
+        srcdir = os.path.join(d, init_info.ENSO_SOURCE.get(tag, tag))
+        q = os.path.join(srcdir, "enso.json")
         if os.path.exists(q):
             rec = json.load(open(q))
             if rec.get("kind") == "s4s" and "weeks" in rec:
                 # the sub-seasonal system runs in weeks, not months
                 rec["months"] = list(rec["weeks"])
             # the extra lead months (the monthly product stops at 6)
-            ext = os.path.join(d, tag, "sst_extended.npz")
+            ext = os.path.join(srcdir, "sst_extended.npz")
             if os.path.exists(ext):
                 z = np.load(ext, allow_pickle=True)
                 em = [str(m) for m in z["months"]]
@@ -174,7 +180,7 @@ def load():
                         [float(v) for v in et[i]])
                 rec["extended"] = em
             # the model's own hindcast climate (the drift correction)
-            hc = os.path.join(d, tag, "sst_hindcast.npz")
+            hc = os.path.join(srcdir, "sst_hindcast.npz")
             if os.path.exists(hc):
                 z = np.load(hc, allow_pickle=True)
                 rec["hindcast"] = {"months": [str(m) for m in z["months"]],
@@ -461,6 +467,11 @@ def main():
         if tag in POOLED_INTO:
             # pooled into the official canSIPS ensemble - its own plume is
             # not published
+            continue
+        if tag in init_info.MEMBER_ONLY:
+            # a member of the multi-model mean, not a card: the ECCC's
+            # plume is published on the card, and a plume of its own here
+            # would be the same chart twice
             continue
         if not args.all and RELEASE and tag not in RELEASE:
             print("== %s: staged, not published yet" % tag, flush=True)

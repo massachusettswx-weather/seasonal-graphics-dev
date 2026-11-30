@@ -55,6 +55,45 @@ RELEASE_HOUR_UTC = 12
 MULTI_MODEL = ("ecmwf-seas5", "ukmo-gloseas6", "meteo-france-s9",
                 "eccc-cansips-c3s", "cmcc-sps4", "dwd-gcfs2")
 
+# THE ECCC, IN THE ARCHIVE AND ON THE SITE.
+#
+# The C3S archive publishes ECCC's two systems as ONE pooled canSIPS
+# ensemble, and that pooled tag is the multi-model mean's ECCC member.
+# It is NOT a card of its own: the site's ECCC card is `eccc-cansips`,
+# which follows ECCC's OWN release - the one of the 1st of the month -
+# so the canSIPS on the site is nine days ahead of the archive.
+#
+# The distinction is made ONCE, here, because every renderer walks the
+# same fetch-state file, and a tag that is a member of the mean is
+# otherwise published as a card of its own: the split put a second ECCC
+# card on the site, with its own snowfall panels, its own ENSO plume and
+# its own wind chart, beside the real one.
+POOLED_SOURCES = ("eccc-canesm5", "eccc-gem5")
+POOLED_MEMBER = "eccc-cansips-c3s"
+POOLED_INTO = dict((t, POOLED_MEMBER) for t in POOLED_SOURCES)
+
+# tags that live ONLY inside the multi-model mean's panel: published in
+# the mean and nowhere else.  They are in the fetch state - the mean
+# needs them there - and they are NOT cards.
+MEMBER_ONLY = frozenset((POOLED_MEMBER,))
+
+# A MODEL WHOSE 10 hPa PANEL IS DRAWN FROM ANOTHER MODEL'S DATA.
+#
+# ECCC's own product carries no upper-air field - the datamart's levels
+# are the surface and 2 m above ground - so the card's wind panel is the
+# archive's release of the same two systems, the pooled member, and it
+# is published under the card's OWN tag.  One ECCC panel, on the
+# archive's release, whichever release the card's snowfall is on.
+WIND_SOURCE = {"eccc-cansips": POOLED_MEMBER}
+
+# THE SAME FOR THE ENSO PLUME.  ECCC's own product carries no Nino
+# indices either, so the card's plume is the archive's release - read
+# from the pooled member, so that there is one copy of it and the card's
+# own directory holds only what ECCC published.  A card that carried
+# the archive's plume beside its own snowfall would show two inits on
+# one card, which is the drift the audit exists to catch.
+ENSO_SOURCE = {"eccc-cansips": POOLED_MEMBER}
+
 CENTRES = {
     "ecmwf-seas5": ("ecmwf", "51"),
     "ukmo-gloseas6": ("ukmo", "610"),

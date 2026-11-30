@@ -377,13 +377,36 @@ def test_the_eccc_route():
     check("the card's init comes from the data",
           "eccc-cansips" in init_info.DATA_DRIVEN, True)
 
-    # and the renderers pool the archive's pair into the MEAN's member
+    # THE MEMBERSHIP IS WRITTEN DOWN ONCE.
+    #
+    # Every renderer walks the same fetch-state file, and the pooled
+    # member is in it - the mean needs it there.  A renderer that does
+    # not exclude it by name publishes the ECCC a second time, which is
+    # what the split did.  The list itself lives in init_info, so it
+    # cannot drift between them.
+    check("the pooled member is named once",
+          init_info.POOLED_MEMBER, "eccc-cansips-c3s")
+    check("the two source systems pool into it",
+          sorted(init_info.POOLED_INTO.keys()),
+          ["eccc-canesm5", "eccc-gem5"])
+    check("the pooled member is not a card",
+          init_info.POOLED_MEMBER in init_info.MEMBER_ONLY, True)
+    check("the card is not a member-only tag",
+          "eccc-cansips" in init_info.MEMBER_ONLY, False)
+    check("the card's wind is the archive's release",
+          init_info.WIND_SOURCE.get("eccc-cansips"), "eccc-cansips-c3s")
     for path in ("build_registry.py", "build_spv_panels.py",
                  "plot_snow_models.py", "plot_enso.py",
                  "export_snow_map.py"):
         src = open(os.path.join(ROOT, path)).read()
-        check("%s pools into the mean's member" % path,
-              '"eccc-canesm5": "eccc-cansips-c3s"' in src, True)
+        check("%s reads the one membership" % path,
+              "init_info.POOLED_INTO" in src and
+              "init_info.MEMBER_ONLY" in src, True)
+        check("%s carries no copy of the list" % path,
+              '"eccc-canesm5": "eccc-cansips-c3s"' in src, False)
+    src = open(os.path.join(ROOT, "build_spv_panels.py")).read()
+    check("the wind panel knows where its wind comes from",
+          "init_info.WIND_SOURCE" in src, True)
 
 
 def main():

@@ -30,12 +30,12 @@ import init_info
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MDIR = os.path.join(HERE, "data", "models")
-SRC = ["eccc-canesm5", "eccc-gem5"]
+SRC = list(init_info.POOLED_SOURCES)
 # THE ARCHIVE'S PAIR IS THE MULTI-MODEL MEAN's ECCC MEMBER, not the
 # card.  The card follows ECCC's OWN release, issued on the 1st of
 # the month (fetch_eccc_cansips.py); the archive releases the same two
 # systems on the 10th, and the mean waits for it.
-DST = "eccc-cansips-c3s"
+DST = init_info.POOLED_MEMBER
 CARD = "eccc-cansips"
 NAME = "ECCC canSIPS"
 
@@ -158,7 +158,7 @@ def merge_ext(dst, paths):
     return True
 
 
-def build_into(d, srcs):
+def build_into(d, srcs, wind=True):
     """The pooled product, written into one directory."""
     os.makedirs(d, exist_ok=True)
 
@@ -186,6 +186,16 @@ def build_into(d, srcs):
         ok, n = merge_u10(os.path.join(d, "u10_daily.npz"), ps)
         if ok:
             log("u10_daily: %d member traces pooled" % n)
+
+    # THE MONTHLY WIND - the archive's upper air for the two systems.
+    #
+    # It goes into the POOLED member and not into the card: ECCC's own
+    # product carries no upper-air field at all, so the card's 10 hPa
+    # panel is this product, read from here (init_info.WIND_SOURCE).
+    ps = [os.path.join(s, "u10_monthly.grib") for s in srcs]
+    if wind and all(os.path.exists(p) for p in ps):
+        concat_grib(os.path.join(d, "u10_monthly.grib"), ps)
+        log("u10_monthly: the two systems' upper air in one file")
 
     # the ENSO plume
     ps = [os.path.join(s, "enso.json") for s in srcs]
@@ -221,7 +231,7 @@ def main():
 
     # THE ARCHIVE'S POOLED PAIR - the multi-model mean's ECCC member.
     d = os.path.join(MDIR, DST)
-    members = build_into(d, srcs)
+    members = build_into(d, srcs, wind=True)
     log("%s: the two systems' members in one file" % DST)
 
     # THE CARD.  Until ECCC's own release can be fetched, the card keeps
@@ -231,11 +241,32 @@ def main():
     card = os.path.join(MDIR, CARD)
     own = os.path.join(card, "snowfall_monthly.npz")
     if os.path.exists(own):
-        log("the card carries ECCC's own release - it is left alone")
+        log("the card carries ECCC's own release - its snowfall is left alone")
+        # THE ARCHIVE'S GRIB GOES.  The renderer reads the GRIB in
+        # preference to the card's own npz, so a card still holding the
+        # pooled GRIB would draw the ARCHIVE's snowfall while claiming
+        # ECCC's own init - the drift this site keeps fixing.
+        for stale in ("snowfall_monthly.grib", "snowfall_hindcast.grib"):
+            p = os.path.join(card, stale)
+            if os.path.exists(p):
+                os.remove(p)
+                log("removed the card's stale %s - the archive's copy" % stale)
     else:
-        build_into(card, srcs)
+        build_into(card, srcs, wind=False)
         log("the card keeps the archive's pooled product until ECCC's own "
             "release can be fetched")
+
+    # THE CARD'S PLUME.  ECCC's own product carries no Nino indices of
+    # its own, so the card's plume is the ARCHIVE's release - and it is
+    # read from the pooled member (init_info.ENSO_SOURCE), so there is
+    # one copy of it.  A copy left in the card's own directory would be
+    # the archive's data sitting beside the card's own snowfall, and the
+    # audit reads two inits on one card as a fault.
+    stale_enso = os.path.join(card, "enso.json")
+    if os.path.exists(stale_enso):
+        os.remove(stale_enso)
+        log("removed the card's copy of the plume - it is the archive's, and "
+            "it is read from the pooled member")
 
     # register it
     sp = os.path.join(HERE, "data", "models_fetched.json")
@@ -254,6 +285,12 @@ def main():
     }
     if not os.path.exists(own):
         st[CARD] = dict(st[DST])
+        st[CARD]["note"] = ("until ECCC's own release can be fetched the card "
+                            "carries the archive's pooled product - the two "
+                            "systems as the C3S serves them. ECCC's own "
+                            "release is issued on the 1st of the month, and "
+                            "its 10 hPa panel and its ENSO plume are the "
+                            "archive's release either way.")
     json.dump(st, open(sp, "w"), indent=1, sort_keys=True)
     log("registered %s with %d members" % (DST, members))
 

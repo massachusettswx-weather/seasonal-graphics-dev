@@ -66,7 +66,7 @@ ARCHIVE = os.path.join(OUT, "maps")
 ARCHIVE_INDEX = os.path.join(OUT, "maps_index.json")
 
 # the models whose own panels are not published (they are pooled)
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
+POOLED_INTO = init_info.POOLED_INTO
 
 # the C3S systems that go into the multi-model mean (the ECCC counts ONCE,
 # as the pooled canSIPS)
@@ -294,6 +294,12 @@ def write_index(tags, state):
         tag = fn[len("snowmap_"):-len(".json")]
         if tag in keep:
             continue
+        # A MEMBER OF THE MULTI-MODEL MEAN is not a card.  Its rasters can
+        # be on disk from a run before the split, and the rule above keeps
+        # whatever is on disk - but the picker must not offer a second
+        # ECCC entry, so the member is dropped here as well.
+        if tag in init_info.MEMBER_ONLY:
+            continue
         # it counts only if its rasters are there too - a manifest with no
         # PNGs is a broken entry in the picker
         man = os.path.join(OUT, fn)
@@ -462,6 +468,11 @@ def main():
 
     for tag, meta in sorted(state.items()):
         if tag in POOLED_INTO:
+            continue
+        if tag in init_info.MEMBER_ONLY:
+            # a member of the multi-model mean, not a card: the map page
+            # picks its models from the index below, and a member of the
+            # mean there would be a second ECCC entry
             continue
         d = os.path.join(MDIR, tag)
         # the map is the WHOLE WORLD.  The centres that serve a global

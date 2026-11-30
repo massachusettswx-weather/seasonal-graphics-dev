@@ -8,6 +8,8 @@ Run after any re-render:  python3 build_registry.py
 """
 import os, re, json, shutil, time
 
+import init_info
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
 SITE = os.path.join(HERE, "docs")
@@ -69,11 +71,12 @@ MODELS = {
                         "CanESM5.1p1bc and GEM5.2-NEMO, twenty members "
                         "each. Both systems run on the same grid and the same "
                         "lead months, so every panel on this card is the mean "
-                        "over all forty members. ECCC publishes no upper-air "
-                        "field, so this card has snowfall panels and the ENSO "
-                        "plume but no zonal-wind panel; the wind chart of the "
-                        "C3S multi-model mean is drawn from the archive's own "
-                        "release of the same two systems."),
+                        "over all forty members. ECCC's own product carries "
+                        "no upper-air field and no Nino indices of its own, so "
+                        "this card's 10 hPa wind and its ENSO plume are the "
+                        "C3S archive's release of the same two systems \u2014 "
+                        "the one of the 10th \u2014 while the snowfall "
+                        "follows ECCC's own release on the 1st."),
     "cmcc-sps4":       ("CMCC SPS4",
                         "CMCC SPS4 \u00b7 ensemble \u00b7 init 1 Oct 2026"),
     "dwd-gcfs2":       ("DWD GCFS2.2",
@@ -145,8 +148,15 @@ MODELS = {
 
 # The two ECCC systems are pooled into the official canSIPS ensemble, so
 # they are one card on the site, not two.  Their own panels are not
-# published and their assets are cleared away.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
+# published and their assets are cleared away.  The list is written down
+# once, in init_info, so the membership cannot drift between the
+# renderers - it used to be copied into five of them.
+POOLED_INTO = init_info.POOLED_INTO
+# A MEMBER OF THE MULTI-MODEL MEAN is not a card either.  The mean needs
+# it in the fetch state, and every renderer that walks that state file
+# used to publish it as a card of its own - a second ECCC card, with its
+# own panels, beside the real one.
+MEMBER_ONLY = init_info.MEMBER_ONLY
 
 # the month label for each rendered file, written by plot_snow_models.py
 def count_members(tag):
@@ -210,6 +220,36 @@ MANIFEST = {}
 def copy(src, dst):
     shutil.copyfile(src, dst)
     return os.path.relpath(dst, SITE)
+
+
+def clear_assets(tag):
+    """Take a model's own panels off the site and out of the published files.
+
+    A model that is not a card - the two systems the canSIPS is pooled
+    from, or the pooled member itself - must leave nothing behind: the
+    panels it rendered once, and the copies of them in the published
+    asset folders, are a second card on the site that no one asked for.
+    """
+    n = 0
+    for fn in os.listdir(OUT):
+        if fn.startswith("snow_%s_" % tag) or \
+           fn.startswith("SNOW_%s_" % tag.upper()) or \
+           fn.startswith("SPV_%s_" % tag) or \
+           fn.startswith("ENSO_%s_" % tag.upper().replace("-", "_")):
+            os.remove(os.path.join(OUT, fn))
+            n += 1
+    for fn in os.listdir(MAPDIR):
+        if fn.startswith("snow_%s_" % tag) or \
+           fn.startswith("SNOW_%s_" % tag.upper()):
+            os.remove(os.path.join(MAPDIR, fn))
+    for d, pref in ((SPVDIR, "SPV_%s_" % tag),
+                    (ENSODIR, "ENSO_%s_" % tag.upper().replace("-", "_"))):
+        if os.path.isdir(d):
+            for fn in os.listdir(d):
+                if fn.startswith(pref):
+                    os.remove(os.path.join(d, fn))
+    if n:
+        print("   %s: %d panel(s) cleared away - it is not a card" % (tag, n))
 
 
 def main():
@@ -323,24 +363,9 @@ def main():
         MODELS[tag] = (MODELS[tag][0], note)
 
     for tag in sorted(snow.keys()):
-        if tag in POOLED_INTO:
+        if tag in POOLED_INTO or tag in MEMBER_ONLY:
             # and its panels are not left behind in the published assets
-            for fn in os.listdir(OUT):
-                if fn.startswith("snow_%s_" % tag) or \
-                   fn.startswith("SNOW_%s_" % tag.upper()) or \
-                   fn.startswith("SPV_%s_" % tag) or \
-                   fn.startswith("ENSO_%s_" % tag.upper().replace("-", "_")):
-                    os.remove(os.path.join(OUT, fn))
-            for fn in os.listdir(MAPDIR):
-                if fn.startswith("snow_%s_" % tag) or \
-                   fn.startswith("SNOW_%s_" % tag.upper()):
-                    os.remove(os.path.join(MAPDIR, fn))
-            for d, pref in ((SPVDIR, "SPV_%s_" % tag),
-                            (ENSODIR, "ENSO_%s_" % tag.upper().replace("-", "_"))):
-                if os.path.isdir(d):
-                    for fn in os.listdir(d):
-                        if fn.startswith(pref):
-                            os.remove(os.path.join(d, fn))
+            clear_assets(tag)
             continue
         d = snow[tag]
         name, note = MODELS.get(tag, (tag.replace("-", " ").title(), ""))
@@ -425,6 +450,12 @@ def main():
             continue
         if tag in POOLED_INTO:
             continue           # pooled into the canSIPS card
+        if tag in MEMBER_ONLY:
+            # a member of the multi-model mean: the ECCC's plume is
+            # published on the card, and a plume of its own would be the
+            # same chart twice
+            clear_assets(tag)
+            continue
         name, note = MODELS.get(tag, (tag.replace("-", " ").title(), ""))
         st = fstate.get(tag, {})
         reg["models"].append({

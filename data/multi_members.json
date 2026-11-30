@@ -13,7 +13,7 @@
    "name": "DWD GCFS2.2"
   },
   {
-   "tag": "eccc-cansips",
+   "tag": "eccc-cansips-c3s",
    "name": "ECCC canSIPS"
   },
   {
@@ -30,7 +30,7 @@
   "ecmwf-seas5",
   "ukmo-gloseas6",
   "meteo-france-s9",
-  "eccc-cansips",
+  "eccc-cansips-c3s",
   "cmcc-sps4",
   "dwd-gcfs2"
  ],

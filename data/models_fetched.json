@@ -145,7 +145,7 @@
    "eccc-gem5"
   ],
   "name": "ECCC canSIPS",
-  "note": "the archive's two ECCC systems, pooled - the multi-model mean's ECCC member. The card itself follows ECCC's own release, issued on the 1st of the month.",
+  "note": "until ECCC's own release can be fetched the card carries the archive's pooled product - the two systems as the C3S serves them. ECCC's own release is issued on the 1st of the month, and its 10 hPa panel and its ENSO plume are the archive's release either way.",
   "system": "cansips"
  },
  "eccc-cansips-c3s": {

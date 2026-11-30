@@ -2555,3 +2555,56 @@ NOAA's S3 - and ECCC's own documentation on GitHub Pages - are
 reachable ✓.  So the route is written and wired but **it has never been
 exercised against the real datamart** ✓, and the card will not move
 until the route is opened.
+
+## The ECCC split: ONE card, and the wind panel that goes with it (30 Nov 2026, 22:40 UTC)
+
+* **THE SPLIT PUT A SECOND ECCC CARD ON THE SITE.**  The card is
+  `eccc-cansips` and the mean's ECCC member is `eccc-cansips-c3s`, and
+  **the member is in the fetch state** - the mean needs it there.  Every
+  renderer walks that state file, and five of them carried their own
+  copy of a `POOLED_INTO` list that named only the two SOURCE systems
+  (`eccc-canesm5`, `eccc-gem5`) and not the pooled member.  So the member
+  was published as a card of its own: `build_registry.py` printed
+  "registry: 15 model(s)" with `eccc-cansips-c3s` beside
+  `eccc-cansips`, `plot_snow_models.py` wrote
+  `snow_eccc-cansips-c3s_month01..05_in.png` and
+  `snow_eccc-cansips-c3s_total_run_in.png`, and the registry copied both
+  the `SNOW_ECCC-CANSIPS-C3S_*` and the `snow_eccc-cansips-c3s_*` files
+  into `docs/assets/maps/`.
+* **THE MEMBERSHIP IS NOW WRITTEN DOWN ONCE**, in `init_info.py`:
+  `POOLED_SOURCES`, `POOLED_MEMBER`, `POOLED_INTO`, `MEMBER_ONLY` (the
+  tags that live only inside the mean), `WIND_SOURCE` and `ENSO_SOURCE`
+  (the model whose data a panel is drawn from).  The five renderers read
+  it; **none of them carries a copy of the list any more**, and the test
+  (`tools/test_seasonal_watch.py`, now **88 checks**) fails if one does.
+* **ONE ECCC SPV PANEL, ON THE ARCHIVE'S RELEASE.**  ECCC's own product
+  carries no upper-air field - the datamart's levels are `Sfc` and
+  `AGL-2m` only - so the card's 10 hPa panel **is** the archive's release
+  of the same two systems: the pooled member's `u10_monthly.grib`, which
+  `build_cansips.py` now pools (it used to be dropped, so the card's
+  panel had been a stale picture from 17 November).  It is published
+  **under the card's own tag**, `SPV_eccc-cansips_60N.png`, so there is
+  one ECCC panel and not two, and the graphic says where its wind comes
+  from - the subtitle carries "the C3S archive's release" and the footer
+  the full sentence.
+* **THE PLUME IS THE ARCHIVE'S TOO, AND IT IS READ, NOT COPIED.**  ECCC
+  publishes no Nino indices of its own, so the card's plume is read from
+  the pooled member (`init_info.ENSO_SOURCE`).  It used to be copied into
+  the card's directory, and a copy of the archive's plume sitting beside
+  the card's own snowfall is **two inits on one card** - which is
+  exactly what `audit_inits.py` exists to catch.  The card's directory
+  now holds only what ECCC published.
+* **THE CARD'S SNOWFALL IS THE CARD'S OWN, ON THE 1st.**  When ECCC's own
+  release lands, the archive's pooled GRIB files are removed from the
+  card's directory (`fetch_eccc_cansips.py`): the renderer reads the GRIB
+  **before** the npz, so a leftover GRIB would draw the ARCHIVE's
+  snowfall under the card's own init date.
+* **THE VERDICT.**  `build_registry.py` prints **"registry: 14 model(s)"**
+  - the same fourteen the live site has - with `eccc-cansips` carrying
+  `frames=6 months=7 total=True spv=['60']` and the pooled member
+  **nowhere**.  `audit_inits.py --gate` says **COHERENT**; the mean's six
+  are all on 2026-11; the 22 stray panels of the member were cleared away
+  from `output/` and `docs/assets/maps/`.
+* **STILL TRUE.**  The datamart is unreachable from here, so the card
+  still carries the archive's pooled product and behaves exactly as it
+  did.  The card moves on its own the day the route is opened.
