@@ -318,12 +318,12 @@
   "source": "NOAA NODD"
  },
  "synthetic-test": {
-  "centre": "test",
-  "init": "2026-11",
-  "leads": 3,
-  "members": 7,
   "name": "SYNTHETIC TEST",
-  "system": "1"
+  "init": "2026-11",
+  "members": 7,
+  "centre": "test",
+  "system": "1",
+  "leads": 3
  },
  "ukmo-gloseas6": {
   "centre": "ukmo",

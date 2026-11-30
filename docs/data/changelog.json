@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261130184630",
-  "sha": "3243bd9",
+  "version": "20261130185533",
+  "sha": "ab02aaa",
   "date": "2026-11-30"
  },
  "entries": [
+  {
+   "version": "20261130184703",
+   "date": "2026-11-30",
+   "sha": "4448f86",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ab02aaa6ffb24d5020c7742a4d9d34b25ac0d708",
+     "date": "2026-11-30",
+     "subject": "The state: the EC46's map, the source/copy trap, and the two new pages",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261130184656",
+   "date": "2026-11-30",
+   "sha": "3545abd",
+   "subject": "The EC46 on the interactive maps, the update log and the traffic dashboard",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261130183244",
    "date": "2026-11-30",
