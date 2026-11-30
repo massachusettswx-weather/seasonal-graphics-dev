@@ -629,6 +629,19 @@ def publish_body(src, target, args, is_operational):
             if os.path.realpath(rel) != os.path.realpath(d_path):
                 shutil.copyfile(rel, d_path)
             written.append(os.path.relpath(rel, src))
+        # THE PICKER'S LABEL.  The maps page's model picker is built from
+        # docs/data/maps_index.json, and the EC46's export brings its own
+        # label there.  Without this the picker kept naming the run
+        # BEFORE the one the map was drawn from - the map and its section
+        # a day apart.  It goes to the development copy only, with the
+        # rest of the maps.
+        idx = os.path.join(src, "docs", "data", "maps_index.json")
+        if os.path.exists(idx):
+            d_path = os.path.join(target, "docs", "data", "maps_index.json")
+            os.makedirs(os.path.dirname(d_path), exist_ok=True)
+            if os.path.realpath(idx) != os.path.realpath(d_path):
+                shutil.copyfile(idx, d_path)
+            written.append("docs/data/maps_index.json")
     json.dump(newreg, open(regp, "w"), indent=1)
     written.append(os.path.join("docs", "data", "models.json"))
     if newpub is not None:
