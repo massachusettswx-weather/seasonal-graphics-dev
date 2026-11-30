@@ -1,10 +1,31 @@
 {
  "current": {
-  "version": "20261130185533",
-  "sha": "ab02aaa",
+  "version": "20261130191527",
+  "sha": "01414f8",
   "date": "2026-11-30"
  },
  "entries": [
+  {
+   "version": "20261130185600",
+   "date": "2026-11-30",
+   "sha": "57b2967",
+   "subject": "The update log, the traffic dashboard and the EC46's windows",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "198246fbaa18d8bb2058b8023a4eb2cff5472232",
+     "date": "2026-11-30",
+     "subject": "The EC46's map and its section on the SAME run",
+     "detail": "The map was drawn for the 2026-11-25 run while the site's EC46 section was on 2026-11-27: the two halves of the same product were two days apart. The snowfall fetcher read the run from the jobs state, and the jobs state keeps every run it ever touched - so the FIRST entry in it is the OLDEST run the site ever had. It reads the polar SERIES now, the file the charts are drawn from, and only when the series is whole."
+    },
+    {
+     "sha": "01414f8d0ecc69380eed711394ca3ce93822c591",
+     "date": "2026-11-30",
+     "subject": "The house check: the EC46's map and its section are the SAME run",
+     "detail": "A regression test for the run the map is drawn from: it comes from the polar series, and only when the series is whole. A test for a run that is cut short - the name alone says nothing - and for the run's own parser, which takes a bare date, a Z-cycle and a colon-cycle alike."
+    }
+   ]
+  },
   {
    "version": "20261130184703",
    "date": "2026-11-30",

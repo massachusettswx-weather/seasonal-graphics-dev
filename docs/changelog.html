@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Update log &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
 <link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html">
-<link rel="stylesheet" href="assets/css/style.css?v=20261130185533"><link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/css/style.css?v=20261130191527"><link rel="icon" href="favicon.ico">
 
 <script>
 /* the theme is read back before anything is drawn, so a dark screen never
@@ -20,7 +20,7 @@
   <span class="sub">ECMWF SEAS5 &amp; C3S seasonal systems &middot; December 2026 &amp; November 2026 inits &middot; <strong>DEVELOPMENT COPY</strong></span>
   <span class="spacer"></span>
   <button class="themebtn" id="themebtn" type="button">Dark</button>
-  <a href="https://github.com/massachusettswx-weather/seasonal-graphics-dev" target="_blank"
+  <a href="https://github.com/massachusettswx-weather/seasonal-graphics-dev.git" target="_blank"
      rel="noopener">GitHub</a>
 </header>
 <nav class="tabs"><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/">Home</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/model.html">Model</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/snow.html">Snowfall</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/spv.html">Stratosphere</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/enso.html">ENSO</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/maps.html">Maps</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html" class="active">Update log</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/traffic.html">Traffic</a></nav>
@@ -33,11 +33,16 @@
   <p class="lead">Every published version of this site and what changed in it.
   The versions are the site's own builds and the commits that carried them; the
   notes are the repository's, so what the log says is what was done.</p>
-  <div class="logmeta">This build: <strong>20261130185533</strong> &middot; 2026-11-30 &middot;
-    commit <span class="logsha">ab02aaa</span> &middot; 358 version(s) in the log</div>
+  <div class="logmeta">This build: <strong>20261130191527</strong> &middot; 2026-11-30 &middot;
+    commit <span class="logsha">01414f8</span> &middot; 359 version(s) in the log</div>
 </div>
 <div class="card" id="loglist">
 <div class="logentry">
+  <div class="loghead"><span class="logver">20261130185600</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">57b2967</span></div>
+  <h3>The update log, the traffic dashboard and the EC46's windows</h3><ul class='logchanges'><li><span class='logsha'>198246f</span> The EC46's map and its section on the SAME run &mdash; The map was drawn for the 2026-11-25 run while the site's EC46 section was on 2026-11-27: the two halves of the same product were two days apart. The snowfall fetcher read the run from the jobs state, and the jobs state keeps every run it ever touched - so the FIRST entry in it is the OLDEST run the site ever had. It reads the polar SERIES now, the file the charts are drawn from, and only when the series is whole.</li><li><span class='logsha'>01414f8</span> The house check: the EC46's map and its section are the SAME run &mdash; A regression test for the run the map is drawn from: it comes from the polar series, and only when the series is whole. A test for a run that is cut short - the name alone says nothing - and for the run's own parser, which takes a bare date, a Z-cycle and a colon-cycle alike.</li></ul>
+</div><div class="logentry">
   <div class="loghead"><span class="logver">20261130184703</span>
     <span class="logdate">30 November 2026</span>
     <span class="logsha">4448f86</span></div>
