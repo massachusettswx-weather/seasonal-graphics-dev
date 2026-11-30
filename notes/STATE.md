@@ -2298,3 +2298,125 @@ copy of the registry, and every field the publisher's entry carries has
 to be brought forward - or the page ends up saying one thing and showing
 another.  The whole class of bug is invisible in the chart and obvious
 in the label beside it.
+
+## THE SEASONAL WATCHER: THE RELEASE CALENDAR ON THE CLOCK (30 Nov 2026, 21:30 UTC)
+
+**THE OWNER'S WORD:** *"we don't have schedules for the seasonals.. we have
+to see when each seasonal comes in per time then create watchers off of
+that"*.
+
+### 1. THE CALENDAR IS A DAY **AND AN HOUR**
+
+Copernicus's own documentation for the seasonal forecast service (the
+"Summary of available data", ECMWF's knowledge base, and the Copernicus
+catalogue for `seasonal-original-single-levels`):
+
+> "Release dates: ECMWF: on the 6th of each month at 12UTC.  All other
+> forecast systems: on the 10th of each month at 12UTC."
+
+So the ECMWF's new seasonal init is released on the 6th at **12:00 UTC** and
+every other centre's on the 10th at **12:00 UTC**.  `init_info.py` holds it:
+`RELEASE_DAY`, `RELEASE_HOUR_UTC`, `release_when()`, `next_release()`,
+`due()`, and a `newest_init()` that moves at the release HOUR and not at
+midnight.
+
+**BEFORE THE RELEASE HOUR A CENTRE IS NOT LATE - IT HAS NOT BEEN
+RELEASED**, and the archive refuses the date ("Restricted access to current
+C3S seasonal forecast non-ECMWF contribution").  Nothing is asked of it
+until its own moment.
+
+### 2. THE OLD WATCHER ASKED FOUR HOURS TOO EARLY
+
+It fired at **08:00 UTC** on the 6th and the 10th - four hours BEFORE the
+release - and gave up after an hour of retries.  Measured against the
+November 2026 release, every centre was **10 to 33 hours late**:
+
+| centre | first seen | delay |
+|---|---|---|
+| ecmwf-seas5 | 7 Nov 20:52Z | +32.9 h |
+| ukmo-gloseas6 | 10 Nov 22:33Z | +10.5 h |
+| cmcc-sps4 | 10 Nov 22:33Z | +10.5 h |
+| dwd-gcfs2 | 10 Nov 22:33Z | +10.5 h |
+| meteo-france-s9 | 10 Nov 22:33Z | +10.5 h |
+| jma-jra3 | 11 Nov 15:59Z | +28.0 h |
+| bom-access-s2 | 11 Nov 15:59Z | +28.0 h |
+| eccc-canesm5 | 11 Nov 17:27Z | +29.5 h |
+| eccc-gem5 | 11 Nov 17:27Z | +29.5 h |
+
+Every one of them arrived between **15:59 and 22:33 UTC**.  The release is
+the moment the data is **promised**, not the moment it **arrives**.
+
+### 3. THE SCHEDULE
+
+`seasonal-c3s-release` is now **`0 12,14,16,18,20,22 6-13 * *`** (UTC):
+every two hours from the 6th to the 13th, in the 12:00-23:00 UTC band.
+Anything that arrives overnight is picked up by that day's 12:00 run.  It is
+still the SAME job - the cloud cron limit is five and all five are in use,
+so the watcher had to fit in a slot that was already there.
+
+### 4. WHAT THE WATCHER DOES
+
+`tools/seasonal_disseminate.sh` is the watcher.  It:
+
+1. takes an **exclusive lock** (`/workspace/.seasonal-watch.lock`, `flock`),
+   so two copies never run at once;
+2. puts the tree back and the toolchain back;
+3. points the daily pulls at the init the calendar says they are on;
+4. waits for the centres whose own release moment has passed;
+5. **records when each centre's new init actually turned up** - the calendar
+   is nominal, the measurement is what next month is planned against
+   (`tools/seasonal_release_times.py`, `data/seasonal_release_times.json`);
+6. fetches the daily series of the centres that moved, rebuilds the panels,
+   the registry and the site, puts the init audit in front of the publish as
+   a gate, and publishes.
+
+**IF NOTHING IS DUE IT DOES NOTHING**, and says so.  That is what makes it
+safe to run six times a day through the window.
+
+### 5. ONE SUBMITTER FOR THE ARCHIVE
+
+`run_nov_queue.py` **is** the single submitter for the C3S seasonal
+rebuild - its own header says so.  So:
+
+* while the pool is **ALIVE** the watcher submits **nothing**: it waits for
+  the centres to move and then publishes;
+* while the pool is **DEAD** (and it is dead most of the time - the sandbox
+  is rebuilt every hour and takes every background process with it) the
+  watcher **is** the submitter, one request at a time, and only for the
+  centres that are due.
+
+The daily 10 hPa wind belongs to the pool (it pulls it in 72-day chunks);
+the daily **snowfall** is the watcher's own - the pool does not pull it.
+
+### 6. TWO BUGS FOUND WHILE MAKING IT
+
+* **A NEW INIT WAS BEING ADDED TO THE OLD ONE.**  `fetch_snow_daily.py`
+  merges the chunks of ONE init into the file on disk (the daily series is
+  pulled in 72-day chunks) and it did not check WHICH init the file
+  belonged to, so a new init's accumulation was **added** to the old init's:
+  the same lead month carried the sum of two forecasts.  The file is now
+  only merged into when it belongs to the same init, and is **replaced**
+  when it does not.  The pool's own cleanup takes the daily snowfall with
+  it when a centre moves, so the two paths agree.
+* **THE PULL FILES WERE BEING REBUILT.**  `seasonal_init_plan.py` wrote
+  both centre files from a hard-coded list - and that list was **stale**:
+  it would have DROPPED the JMA and the BOM from the wind pulls (they are
+  in the wind pulls and not in the snowfall pulls, and that is a decision).
+  The init is now edited **where it is**, so the membership and the layout
+  of the two hand-kept files survive.
+
+### 7. THE TEST
+
+`tools/test_seasonal_watch.py` - 42 checks: the calendar, the release hour,
+`due()`, the next release, the due list, the recorder, the pull files, and
+the replace-not-merge rule.
+
+### A LESSON WORTH KEEPING
+
+**THE RELEASE IS A MOMENT, NOT A DAY, AND THE DATA ARRIVES WHEN IT
+ARRIVES.**  A schedule built on the day alone is a schedule that asks for
+a date the archive does not have yet; a schedule built on the nominal hour
+alone is a schedule that gives up before the data lands.  The watcher has
+to be timed off the release hour AND has to keep coming back afterwards -
+and it has to MEASURE what it got, because the next month's schedule is
+only as good as the last month's measurements.
