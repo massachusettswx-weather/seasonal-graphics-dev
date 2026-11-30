@@ -87,7 +87,11 @@ SECTOR_CHART = "polar_sectors_eps.png"
 EXPECTED_DAYS = 15
 # the pages that carry the main registry (the snowfall page reads the
 # registry out of models.json, so it follows the registry)
-REGISTRY_PAGES = ("model.html", "spv.html")
+# the pages that carry the main registry.  The SNOWFALL page carries
+# it too - the entry is in its inlined registry as well - and it was
+# left out, so its copy went stale while the others were brought
+# forward.
+REGISTRY_PAGES = ("model.html", "snow.html", "spv.html")
 # the page that carries the polar section's own registry and its picker
 POLAR_PAGE = "spv.html"
 # the page that carries the model's card
