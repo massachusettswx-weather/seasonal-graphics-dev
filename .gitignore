@@ -11,6 +11,11 @@ data/arco_chunks/
 # the per-year checkpoints of the global ERA5 climatology pull - working
 # data, re-fetchable with fetch_era5_snow_arco.py
 data/era5_clim_ckpt/
+# the per-year checkpoints of the ERA5 DAILY climatology pull - working
+# data, re-fetchable with fetch_era5_snow_daily.py
+data/era5_daily_ckpt/
+# the browser probes' own scratch files
+.probe_globe.json
 data/seas5_*_snow.npz
 *.grib
 

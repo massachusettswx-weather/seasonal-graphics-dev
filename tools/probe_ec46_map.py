@@ -112,21 +112,18 @@ async def main():
         out["legend_anom"] = await pg.evaluate(
             "() => document.getElementById('maplegend') ? "
             "document.getElementById('maplegend').innerText : null")
-        # does the map actually have paint on it?
-        out["canvas"] = await pg.evaluate("""() => {
-          var c = document.getElementById('mapcanvas');
-          if (!c) { return null; }
-          var g = c.getContext('2d');
-          var d = g.getImageData(0, 0, c.width, c.height).data;
-          var seen = {};
-          var n = 0;
-          for (var i = 0; i < d.length; i += 4 * 97) {
-            var k = d[i] + ',' + d[i+1] + ',' + d[i+2];
-            seen[k] = 1; n++;
-          }
-          return {colours: Object.keys(seen).length, sampled: n,
-                  width: c.width, height: c.height};
-        }""")
+        # does the map actually have paint on it?  The map is drawn on a
+        # WebGL canvas, so the picture is read from a screenshot.
+        shot = await pg.screenshot()
+        try:
+            from PIL import Image
+            import io
+            im = Image.open(io.BytesIO(shot)).convert("RGB")
+            colours = im.getcolors(maxcolors=1000000)
+            out["canvas"] = {"distinct_colours": len(colours) if colours else None,
+                             "size": list(im.size)}
+        except Exception as e:
+            out["canvas"] = {"error": str(e)[:120]}
         out["console"] = errs
         await br.close()
     print(json.dumps(out, indent=1))

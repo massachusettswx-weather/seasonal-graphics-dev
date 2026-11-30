@@ -130,7 +130,11 @@ def main():
         % (meta.get("init"), len(days), nlat, nlon, meta.get("members")))
 
     # THE HOUSE'S UNITS: inches of snow depth, the 10:1 ratio.
-    depth = vals * 1000.0 / 25.4 * PSM.SNOW_RATIO
+    # A DAY'S SHARE IS A DIFFERENCE OF TWO CUMULATIVE VALUES, and the
+    # store packs its numbers, so a difference can come out a hair below
+    # zero (about a hundredth of a millimetre).  Snowfall is not
+    # negative, so it is clipped.
+    depth = np.clip(vals * 1000.0 / 25.4 * PSM.SNOW_RATIO, 0.0, None)
 
     # ---- the baseline ----
     c = np.load(CLIM, allow_pickle=True)
@@ -218,8 +222,8 @@ def main():
                 "label": "%s - %s" % (day_label(days[a]), day_label(days[b - 1])),
                 "start": days[a], "end": days[b - 1], "days": b - a,
                 "total": ft, "anom": fa,
-                "max": float(np.nanmax(fin)) if fin.size else None,
-                "min": float(np.nanmin(fin)) if fin.size else None,
+                "max": float(np.nanmax(fin)) + 0.0 if fin.size else None,
+                "min": float(np.nanmin(fin)) + 0.0 if fin.size else None,
             })
         files[str(length)] = entries
 
@@ -234,8 +238,8 @@ def main():
     ESM.write_png(os.path.join(OUT, fa), ESM.quantise_anom(av, scale))
     fin = tot_all[np.isfinite(tot_all)]
     total = {"total": ft, "anom": fa,
-             "max": float(np.nanmax(fin)) if fin.size else None,
-             "min": float(np.nanmin(fin)) if fin.size else None,
+             "max": float(np.nanmax(fin)) + 0.0 if fin.size else None,
+             "min": float(np.nanmin(fin)) + 0.0 if fin.size else None,
              "label": "%s - %s" % (day_label(days[0]), day_label(days[-1]))}
 
     out = {

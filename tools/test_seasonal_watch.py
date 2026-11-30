@@ -459,6 +459,21 @@ def test_the_ec46_map():
     check("the page has no window of its own any more",
           "state.win3" in js, False)
 
+    # THE MAP SCRIPT HAS A SOURCE AND A COPY.  The build copies
+    # assets/js/maps.js into the site, so the source has to carry the
+    # changes - and it did not: the source was the version from before
+    # the tooltip fix and before the tilt slider, so every build put the
+    # old script back and undid the work.
+    src = open(os.path.join(ROOT, "assets", "js", "maps.js")).read()
+    check("the map script's source carries the EC46's windows",
+          'man.kind === "windows"' in src, True)
+    check("the map script's source carries the tooltip's own rule",
+          "byteIsOver" in src, True)
+    check("the map script's source has the tilt slider",
+          "updateTiltLabel" in src, True)
+    check("the map script's source and the site's copy are the same",
+          src == js, True)
+
     p = os.path.join(ROOT, "docs", "data", "snowmap_ec46.json")
     # THE CHUNK BOUNDARY.  The run is pulled a week at a time, and the
     # store's accumulation at the step before a chunk's first day is in
