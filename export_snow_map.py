@@ -669,6 +669,16 @@ def main():
             fn_3a = "snowmap_%s_m%02d_avg3_anom.png" % (tag, k + 1)
             entry = {"ym": "%04d-%02d" % yms[k], "label": lab,
                      "total": fn_t, "anom": fn_a}
+            # THE FIELD'S OWN RANGE.  The legend's ladder is the published
+            # 0-300 in scale, and a single month of snow never comes near
+            # the top of it - so the legend used to quote a scale the
+            # picture never reached, and the reader's own numbers and the
+            # graphic beside them disagreed.  The range is written here so
+            # the legend can say what is actually on the map.
+            fin = monthly_in[k][np.isfinite(monthly_in[k])]
+            if fin.size:
+                entry["max"] = float(np.nanmax(fin))
+                entry["min"] = float(np.nanmin(fin))
             if win3[k] is not None:
                 write_png(os.path.join(OUT, fn_3t),
                           quantise_total(win3[k]["total"], levels))
@@ -677,6 +687,10 @@ def main():
                 write_png(os.path.join(OUT, fn_3a), quantise_anom(a3, scale))
                 entry["avg3_total"] = fn_3t
                 entry["avg3_anom"] = fn_3a
+                fin3 = win3[k]["total"][np.isfinite(win3[k]["total"])]
+                if fin3.size:
+                    entry["avg3_max"] = float(np.nanmax(fin3))
+                    entry["avg3_min"] = float(np.nanmin(fin3))
                 entry["avg3_label"] = win3[k]["label"]
                 entry["avg3_months"] = win3[k]["months"]
             # THIS lead month's own key - the outer loop's ym is the LAST
@@ -691,6 +705,12 @@ def main():
         write_png(os.path.join(OUT, fn_a), quantise_anom(ta, scale))
 
         init = meta.get("init") or ""
+        # the run total's own range, for the legend
+        total_range = {}
+        fint = total_in[np.isfinite(total_in)]
+        if fint.size:
+            total_range = {"max": float(np.nanmax(fint)),
+                           "min": float(np.nanmin(fint))}
         out = {
             "tag": tag,
             "name": meta.get("name", tag),
@@ -716,7 +736,7 @@ def main():
             "anom_scale": float(scale),
             "anom_available": bool(has_clim),
             "months": files,
-            "total": {"total": fn_t, "anom": fn_a},
+            "total": dict({"total": fn_t, "anom": fn_a}, **total_range),
         }
         path = os.path.join(OUT, "snowmap_%s.json" % tag)
         with open(path, "w") as f:

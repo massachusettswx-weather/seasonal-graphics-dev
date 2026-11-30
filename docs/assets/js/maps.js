@@ -51,7 +51,7 @@
                   The owner asked for the tilt alone (22 Nov 2026) - the
                   flat map pans, it does not turn on the screen.  The
                   angle is in degrees here and radians in the projection. */
-               tilt: 0, tiltMode: false,
+               tilt: 0,
                drag: null, zoom: 1,
                pan: [0, 0], field: "total", month: -1, tag: null,
                manifest: null, raster: null, index: null,
@@ -217,13 +217,33 @@
       var s = man.anom_scale || 10;
       return (byte / 254 * 2 - 1) * s;
     }
+    /* THE TOTALS: THE BYTE IS A POSITION ON THE LOG LADDER.
+       The exporter's own table is built like this:
+
+           t = b / 254
+           v = 10 ** (log10(lo) + t * (log10(hi) - log10(lo)))
+           colour = the bucket of v
+
+       so the byte is the position on the ladder BETWEEN THE TWO ENDS, and
+       not the index of a level in the middle.  The two are not the same
+       thing - the ladder's levels are bunched up at the bottom - and
+       reading the byte as an index is what made the tooltip say "131.3
+       in" over a cell the colour table holds at 78.6 in: the label was
+       off by two thirds, and it was wrong by fifty times over at the
+       bottom of the scale, where a month of snow actually lives.  The
+       rule below is the exporter's rule, inverted. */
     var levels = man.levels;
-    var t = Math.min(byte, 254) / 254 * (levels.length - 1);
-    var i = Math.floor(t), f = t - i;
-    var lo = levels[Math.min(i, levels.length - 1)];
-    var hi = levels[Math.min(i + 1, levels.length - 1)];
-    if (hi <= lo) { return lo; }
+    var lo = levels[0], hi = levels[levels.length - 1];
+    var f = Math.min(byte, 254) / 254;
     return Math.pow(lo, 1 - f) * Math.pow(hi, f);
+  }
+
+  /* THE TOP OF THE LADDER.  A cell at 255 is over the top of the scale -
+     the exporter's "over" colour - so the tooltip has to say so rather
+     than quote the ladder's top as if the value were exactly it. */
+  function byteIsOver(byte) {
+    if (state.diff || state.field === "anom") { return false; }
+    return byte >= 255;
   }
 
   /* ---------------------------------------------------------------- */
@@ -258,16 +278,7 @@
       .on("drag", function (ev) {
         var p = d3.pointer(ev, this);
         var dx = p[0] - state.drag[0], dy = p[1] - state.drag[1];
-        if (state.tiltMode && state.view === "globe") {
-          /* THE GLOBE IS TIPPED OVER: the north pole leans toward the
-             viewer.  The horizontal part of the drag still spins the
-             globe, so the earth can be turned on its side AND round its
-             axis.  The flat map is not turned - it pans, and it always
-             has. */
-          state.tilt = Math.max(-75, Math.min(75,
-              state.tilt + dy * DRAG_GAIN.globe / state.zoom));
-          state.rot[0] += dx * DRAG_GAIN.globe / state.zoom;
-        } else if (state.view === "flat") {
+        if (state.view === "flat") {
           state.pan[0] += dx * DRAG_GAIN.flat;
           state.pan[1] += dy * DRAG_GAIN.flat;
         } else {
@@ -287,16 +298,14 @@
   }
 
   function viewNote() {
-    var tilt = (state.tiltMode && state.view === "globe")
-      ? " The tilt is on: drag down to tip the globe over, sideways to " +
-        "spin it." : "";
     if (state.view === "flat") {
       note("The whole world on an equirectangular grid. Drag it to pan, " +
            "scroll or use the buttons to zoom. The equirectangular " +
            "projection squeezes the polar regions.");
     } else {
       note("The same world on an orthographic globe - drag it to spin, scroll " +
-           "or use the buttons to zoom." + tilt);
+           "or use the buttons to zoom, and use the tilt slider under the " +
+           "map to tip the earth over on its side.");
     }
   }
 
@@ -351,6 +360,7 @@
     state.rot = GLOBE_ROT.slice();
     /* the earth goes back the way it was: no tilt */
     state.tilt = 0;
+    updateTiltLabel();
     requestDraw();
   }
 
@@ -363,8 +373,6 @@
       '<button type="button" data-z="out" title="zoom out">−</button>' +
       '<span class="zlabel">100%</span>' +
       '<button type="button" data-z="in" title="zoom in">+</button>' +
-      '<button type="button" data-z="tilt" title="tip the globe over: drag ' +
-      'down to tip it, sideways to spin it">↻</button>' +
       '<button type="button" data-z="reset" title="reset the view">⟲</button>';
     box.appendChild(c);
     c.addEventListener("click", function (ev) {
@@ -375,18 +383,52 @@
       var z = b.getAttribute("data-z");
       if (z === "in") { setZoom(state.zoom * ZOOM_STEP); }
       else if (z === "out") { setZoom(state.zoom / ZOOM_STEP); }
-      else if (z === "tilt") {
-        state.tiltMode = !state.tiltMode;
-        b.classList.toggle("on", state.tiltMode);
-        viewNote();
-      }
       else { resetView(); }
     });
     c.addEventListener("wheel", function (ev) { ev.stopPropagation(); },
                       {passive: true});
-    /* the tilt is the globe's: the button is not offered on the flat map */
-    var tb = c.querySelector("[data-z='tilt']");
-    if (tb) { tb.style.display = state.view === "globe" ? "" : "none"; }
+
+    /* THE TILT: THE EARTH'S AXIS, TIPPED OVER.
+       It was a MODE - a button that had to be pressed before a drag would
+       tip the globe - and a reader who did not know that could not change
+       the angle of the globe at all (the owner's complaint, 30 November
+       2026).  It is a slider now: it is always there, it says what angle
+       it is at, and the up and down arrows do the same thing. */
+    var t = document.createElement("div");
+    t.className = "maptilt";
+    t.innerHTML = '<label for="tiltslider">tilt</label>' +
+      '<input type="range" id="tiltslider" min="-75" max="75" step="1" value="0" ' +
+      'title="tip the earth over: the angle of the globe\'s axis">' +
+      '<span class="tlabel" id="tiltlabel">0&deg;</span>';
+    box.appendChild(t);
+    var sl = t.querySelector("#tiltslider");
+    sl.addEventListener("input", function () {
+      state.tilt = Number(sl.value);
+      updateTiltLabel();
+      requestDraw();
+    });
+    /* the pointer on the slider must not start a drag of the map */
+    sl.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    sl.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+    t.addEventListener("wheel", function (ev) { ev.stopPropagation(); },
+                      {passive: true});
+  }
+
+  function updateTiltLabel() {
+    var l = document.getElementById("tiltlabel");
+    if (!l) { return; }
+    var a = Math.round(state.tilt);
+    var txt = (a > 0 ? "+" : "") + a + "°";
+    if (l.textContent !== txt) { l.textContent = txt; }
+    var sl = document.getElementById("tiltslider");
+    if (sl && Number(sl.value) !== a) { sl.value = a; }
+  }
+
+  /* the tilt belongs to the globe: the control is not offered on the flat
+     map, and the globe's own angle goes back to zero on the reset */
+  function updateTiltControl() {
+    var t = document.querySelector(".maptilt");
+    if (t) { t.style.display = state.view === "globe" ? "" : "none"; }
   }
 
   function updateZoomLabel() {
@@ -430,6 +472,30 @@
     if (!m) { return null; }
     if (!state.win3) { return null; }
     return m.avg3_label || null;
+  }
+
+  /* THE RANGE THE FIELD ON THE MAP ACTUALLY REACHES.
+     The legend's ladder is the published 0-300 in scale, and a single
+     month of snow never comes near the top of it - so the legend used to
+     quote a scale the picture never reached.  The exporter writes the
+     field's own maximum and minimum, and the legend says them, so the
+     labels describe the graphic that is on the screen. */
+  function fieldRange() {
+    var man = state.manifest;
+    if (!man || state.field === "anom" || state.diff) { return null; }
+    if (state.month < 0) {
+      var t = man.total || {};
+      if (t.max === undefined || t.max === null) { return null; }
+      return {max: t.max, min: t.min};
+    }
+    var m = man.months[state.month];
+    if (!m) { return null; }
+    if (state.win3) {
+      if (m.avg3_max === undefined || m.avg3_max === null) { return null; }
+      return {max: m.avg3_max, min: m.avg3_min};
+    }
+    if (m.max === undefined || m.max === null) { return null; }
+    return {max: m.max, min: m.min};
   }
 
   /* the months that carry a three-month window: the house's own four
@@ -903,27 +969,39 @@
          The bar used to be 32 fixed-width blocks in a full-width row, so
          it stopped half way across and the keys sat on nothing. */
       var lv = man.levels || [];
-      var nseg = Math.max(1, lv.length - 1);
-      (man.colors || []).slice(0, nseg).forEach(function (c) {
+      var ncol = (man.colors || []).length;
+      /* THE BAR CARRIES EVERY COLOUR THE MAP PAINTS, INCLUDING THE ONE
+         OVER THE TOP OF THE LADDER.  The map paints the cells above the
+         ladder's top with the last colour of the table, and the bar used
+         to stop one block short of it - so the top of the legend was a
+         colour the map never used, and the ladder's top was labelled as
+         if the values stopped there. */
+      (man.colors || []).forEach(function (c) {
         var i = document.createElement("i");
         i.style.background = c;
         bar.appendChild(i);
       });
       lo.textContent = man.levels[0] + " in";
-      hi.textContent = man.levels[man.levels.length - 1] + " in";
+      hi.textContent = "over " + man.levels[man.levels.length - 1] + " in";
+      var rng = fieldRange();
       cap.textContent = "Accumulated snowfall, inches (" +
         man.name + ", " + man.members + " members" +
         (man.init ? ", " + man.init + " init" : "") +
-        ") on the published 0-300 in scale" +
+        ") on the published 0-" + man.levels[man.levels.length - 1] + " in scale" +
+        (rng ? " - this map runs " + rng.min.toFixed(1) + " to " +
+               rng.max.toFixed(1) + " in" : "") +
         (windowLabel() ? " - " + windowLabel() + ", 3-month total" : "");
       /* THE KEYS: the ladder's own levels, every other one - the same set
-         the static panels' colour bar carries, on the same boundaries. */
+         the static panels' colour bar carries, on the same boundaries.
+         The boundary of level j is the start of the j-th block, and
+         there is one block per level now (the last one is over the
+         top), so the key sits at j/len and not at j/(len-1). */
       var keys = document.createElement("div");
       keys.className = "keys";
       for (var j = 0; j < lv.length; j += 2) {
         var sp = document.createElement("span");
         sp.textContent = (lv[j] < 1 && lv[j] !== 0.25 ? lv[j] : Math.round(lv[j]));
-        sp.style.left = (j * 100 / nseg) + "%";
+        sp.style.left = (j * 100 / ncol) + "%";
         if (j === 0) { sp.className = "first"; }
         keys.appendChild(sp);
       }
@@ -1192,6 +1270,8 @@
         txt = (val === null) ? "no snow expected here"
           : ((val >= 0 ? "+" : "") + val.toFixed(1) +
              " in vs the model's own climate");
+      } else if (byteIsOver(v)) {
+        txt = "over " + (state.manifest.levels[state.manifest.levels.length - 1]) + " in";
       } else {
         txt = (v < 0.5) ? "no snow" : (val.toFixed(1) + " in");
       }
@@ -1254,17 +1334,13 @@
     state.pan = [0, 0];
     /* the tilt belongs to the globe it was made in */
     state.tilt = 0;
-    state.tiltMode = false;
     state.hover = -1;
     var btns = document.querySelectorAll("#mapviews button");
     Array.prototype.forEach.call(btns, function (b) {
       b.classList.toggle("active", b.dataset.view === v);
     });
-    var tb = document.querySelector(".mapctl [data-z='tilt']");
-    if (tb) {
-      tb.style.display = v === "globe" ? "" : "none";
-      tb.classList.remove("on");
-    }
+    updateTiltControl();
+    updateTiltLabel();
     var box = el("mapbox");
     if (box) { box.className = "mapbox " + v; }
     var svg = d3.select("#mapsvg");
@@ -1405,6 +1481,16 @@
           setZoom(state.zoom / 1.25); ev.preventDefault();
         } else if (ev.key === "0") {
           resetView(); ev.preventDefault();
+        } else if (state.view === "globe" &&
+                   (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+          /* THE TILT FROM THE KEYBOARD: the up and down arrows tip the
+             earth over, so the angle of the globe can be changed without
+             touching the slider. */
+          var step = (ev.key === "ArrowUp" ? 5 : -5);
+          state.tilt = Math.max(-75, Math.min(75, state.tilt + step));
+          updateTiltLabel();
+          requestDraw();
+          ev.preventDefault();
         }
       }
     });
