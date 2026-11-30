@@ -23,6 +23,15 @@ For each system, at its own init:
 One request at a time: the CDS queue limit is account-wide.
 
 usage:  python3 fetch_models.py [--include-late]
+        python3 fetch_models.py --only ecmwf-seas5 ukmo-gloseas6
+
+`--only` fetches just those tags.  THE WATCHER USES IT: the archive's
+queue is account-wide and holds about two jobs, so a watcher that asks
+for a centre which has not been released yet spends a queue slot on a
+request the archive refuses ("Restricted access to current C3S seasonal
+forecast non-ECMWF contribution") and delays the centres that ARE
+ready.  Only the centres whose own release moment has passed are asked
+for.
 """
 import os, sys, json, time
 import requests
@@ -53,12 +62,22 @@ SYSTEMS = [
     # from NOAA itself - so it is not fetched.
 ]
 
-# probe newest first: Nov 2026, then Oct, Sep, ... back a year
+# probe newest first: this month, then last month, ... back a year.
+#
+# THE LIST IS BUILT FROM THE CLOCK, not written down.  It used to stop at
+# December 2026, which meant the January 2027 init could not have been
+# found at all - and the watcher has to work on its own, month after
+# month, without somebody editing a constant.
+import datetime as _dt
+
 MONTHS = []
-for yr in (2026, 2025):
-    for mo in range(12, 0, -1):
-        MONTHS.append((str(yr), "%02d" % mo))
-MONTHS = MONTHS[:14]
+_now = _dt.datetime.now(_dt.timezone.utc)
+_y, _m = _now.year, _now.month
+for _k in range(14):
+    MONTHS.append((str(_y), "%02d" % _m))
+    _m -= 1
+    if _m == 0:
+        _y, _m = _y - 1, 12
 
 GC = "grib"
 
@@ -200,7 +219,18 @@ def main():
     p = os.path.join(DATA, "models_fetched.json")
     state = json.load(open(p)) if os.path.exists(p) else {}
 
+    only = []
+    args = sys.argv[1:]
+    if "--only" in args:
+        i = args.index("--only")
+        # everything after --only belongs to it, until the next flag
+        only = [a for a in args[i + 1:] if not a.startswith("--")]
+    if only:
+        print("== only these centres: %s" % ", ".join(only), flush=True)
+
     for tag, name, centre, system, leads in SYSTEMS:
+        if only and tag not in only:
+            continue
         d = os.path.join(MDIR, tag)
         os.makedirs(d, exist_ok=True)
         rec = state.get(tag, {})

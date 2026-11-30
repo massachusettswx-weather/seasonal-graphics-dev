@@ -1,0 +1,92 @@
+{
+ "calendar": {
+  "day": {
+   "ecmwf": 6
+  },
+  "default_day": 10,
+  "hour_utc": 12
+ },
+ "measured": {
+  "bom-access-s2": {
+   "2026-11": {
+    "delay_hours": 28.01,
+    "first_checked": "2026-11-11T16:00:28Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-11T16:00:28Z"
+   }
+  },
+  "cmcc-sps4": {
+   "2026-11": {
+    "delay_hours": 10.55,
+    "first_checked": "2026-11-10T22:33:11Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-10T22:33:11Z"
+   }
+  },
+  "dwd-gcfs2": {
+   "2026-11": {
+    "delay_hours": 10.55,
+    "first_checked": "2026-11-10T22:33:11Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-10T22:33:11Z"
+   }
+  },
+  "eccc-canesm5": {
+   "2026-11": {
+    "delay_hours": 29.45,
+    "first_checked": "2026-11-11T17:27:03Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-11T17:27:03Z"
+   }
+  },
+  "eccc-gem5": {
+   "2026-11": {
+    "delay_hours": 29.45,
+    "first_checked": "2026-11-11T17:27:03Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-11T17:27:03Z"
+   }
+  },
+  "ecmwf-seas5": {
+   "2026-11": {
+    "delay_hours": 32.87,
+    "first_checked": "2026-11-07T20:52:16Z",
+    "nominal": "2026-11-06T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-07T20:52:16Z"
+   }
+  },
+  "jma-jra3": {
+   "2026-11": {
+    "delay_hours": 28.01,
+    "first_checked": "2026-11-11T16:00:28Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-11T16:00:28Z"
+   }
+  },
+  "meteo-france-s9": {
+   "2026-11": {
+    "delay_hours": 10.55,
+    "first_checked": "2026-11-10T22:33:11Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-10T22:33:11Z"
+   }
+  },
+  "ukmo-gloseas6": {
+   "2026-11": {
+    "delay_hours": 10.55,
+    "first_checked": "2026-11-10T22:33:11Z",
+    "nominal": "2026-11-10T12:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-10T22:33:11Z"
+   }
+  }
+ }
+}

@@ -1,35 +1,65 @@
 #!/usr/bin/env bash
-# The SEASONAL's own DISSEMINATION - the C3S release calendar.
+# THE SEASONAL WATCHER - the C3S release calendar, on the clock.
 #
-# THE OWNER'S WORD (27 November 2026): "we really need to start working on
-# getting ready to receive the December seasonals whenever the first
-# seasonal comes in to December 10th... we can enact schedules for
-# whenever is the nominal dissemination time of seasonal guidance".
+# THE OWNER'S WORD (30 November 2026): "we don't have schedules for the
+# seasonals.. we have to see when each seasonal comes in per time then
+# create watchers off of that".
 #
-# THE NOMINAL DISSEMINATION TIMES ARE THE RELEASE CALENDAR.  The C3S
-# seasonal archive publishes a new init every month: the ECMWF on the 6th
-# and every other centre on the 10th.  A centre is therefore on this
-# month's init from its release day and on last month's before it, and
-# init_info holds that rule - so this script has no month in it and the
+# THE CALENDAR IS NOT JUST DAYS.  Copernicus's own documentation for the
+# seasonal forecast service (the "Summary of available data", ECMWF's
+# knowledge base, and the Copernicus catalogue for the seasonal
+# datasets):
+#
+#     "Release dates: ECMWF: on the 6th of each month at 12UTC.  All
+#      other forecast systems: on the 10th of each month at 12UTC."
+#
+# So a centre is on this month's init from its release MOMENT, and before
+# that moment it is on last month's.  init_info holds the rule, so the
 # December rollover is a one-step move.
+#
+# THE WATCHER RUNS OFTEN AND ASKS ONLY FOR WHAT IS OUT.  The old watcher
+# fired once, at 08:00 UTC on the 6th and the 10th - FOUR HOURS BEFORE
+# the release - and gave up after an hour of retries.  Measured against
+# the November 2026 release it was 10 to 33 hours late for every centre:
+#
+#     ecmwf-seas5        7 Nov 20:52Z    (+32.9 h)
+#     ukmo-gloseas6     10 Nov 22:33Z   (+10.5 h)
+#     cmcc-sps4         10 Nov 22:33Z   (+10.5 h)
+#     dwd-gcfs2         10 Nov 22:33Z   (+10.5 h)
+#     meteo-france-s9   10 Nov 22:33Z   (+10.5 h)
+#     jma-jra3          11 Nov 15:59Z   (+28.0 h)
+#     bom-access-s2     11 Nov 15:59Z   (+28.0 h)
+#     eccc-canesm5      11 Nov 17:27Z   (+29.5 h)
+#     eccc-gem5         11 Nov 17:27Z   (+29.5 h)
+#
+# The release is the moment the data is PROMISED, not the moment it
+# ARRIVES.  So the watcher comes back every two hours through the
+# release window, and each centre has its own clock inside the code: a
+# centre whose release moment has not passed is not asked for at all,
+# because the archive refuses the date and a refused request spends a
+# queue slot the account does not have to spare.
 #
 #     ./tools/seasonal_disseminate.sh
 #
 # ONE job, ONE window.  It:
 #
-#   1. puts the tree back (a sandbox rebuild takes the working tree with
+#   1. takes the watcher lock (two copies must never run at once);
+#   2. puts the tree back (a sandbox rebuild takes the working tree with
 #      it; the credentials come back from the environment);
-#   2. points the daily pulls at the init the calendar says they are on;
-#   3. if any centre has actually moved, fetches what the new init
-#      carries - the monthly fields, then the daily series, then the
-#      polar-cap series for the seasonal systems;
-#   4. rebuilds the panels, the registry and the site, puts the init
-#      audit in front of the publish as a gate, and publishes; and
-#   5. STOPS.
+#   3. points the daily pulls at the init the calendar says they are on;
+#   4. asks the archive only for the centres whose own release moment
+#      has passed and whose new init is not on the disk yet;
+#   5. records WHEN each centre's new init actually turned up - the
+#      calendar is nominal, the measurement is what the next month is
+#      planned against;
+#   6. fetches the daily series of the centres that moved, rebuilds the
+#      panels, the registry and the site, puts the init audit in front of
+#      the publish as a gate, and publishes; and
+#   7. STOPS.
 #
-# IF NOTHING HAS MOVED IT DOES NOTHING, and says so.  That is what makes
-# it safe to run it every day of the month: the release day is when the
-# data arrives, and the job runs then.
+# IF NOTHING IS DUE IT DOES NOTHING, and says so.  That is what makes it
+# safe to run it every two hours through the window: the release day is
+# when the data arrives, and the job runs then.
 #
 # THE QUEUE IS SHARED.  The archive gives the account only a couple of
 # slots and two submitters simply fight over them, so this script runs
@@ -38,6 +68,7 @@ set -u
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 export HOME="${HOME:-/workspace/.home}"
 export PYTHONPATH="${PYTHONPATH:-/workspace/.home/.local/lib/python3.11/site-packages}"
@@ -49,7 +80,37 @@ DEV=/workspace/devrepo
 DEV_REPO="https://github.com/massachusettswx-weather/seasonal-graphics-dev.git"
 
 # ------------------------------------------------------------------
-# 0. the tree
+# 0. THE LOCK - ONE WATCHER AT A TIME
+#
+# The watcher runs every two hours and a fetch can take longer than
+# that, so two copies can be alive at once.  They would fight over the
+# archive's queue and over the same tree.
+#
+# The lock is a file BESIDE the tree, not inside it, so it is never
+# committed.  flock(1) is used because the lock has to be held across a
+# whole shell script - the same pattern the publishers use for the
+# publish lock.
+#
+# THE INNER SCRIPT NEVER EXITS 1, so a 1 from flock means the lock was
+# not taken within the wait: another watcher has it, and this run steps
+# aside (exit 3).
+LOCKFILE=/workspace/.seasonal-watch.lock
+if [ "${SEASONAL_WATCH_LOCK_HELD:-}" != "1" ]; then
+    export SEASONAL_WATCH_LOCK_HELD=1
+    say ">> waiting for the watcher lock: $LOCKFILE"
+    flock -w 1800 "$LOCKFILE" "$SCRIPT_DIR/$(basename "$0")" "$@"
+    rc=$?
+    case "$rc" in
+        0) exit 0 ;;
+        1) say ">> another watcher holds the lock - this run does nothing"
+           exit 3 ;;
+        *) say ">> the watcher ended with rc=$rc"
+           exit "$rc" ;;
+    esac
+fi
+
+# ------------------------------------------------------------------
+# 0a. the tree
 if [ ! -d "$DEV/.git" ]; then
     say "the tree $DEV is not there - cloning it"
     rm -rf "$DEV"
@@ -87,24 +148,24 @@ if ! python3 -c "import requests, eccodes, xarray, cdsapi, netCDF4, scipy" \
 fi
 
 # ------------------------------------------------------------------
-# 1. the plan: which init is each centre on, and has it moved?
+# 1. the plan: which init is each centre on, and which are DUE?
 say "the release calendar"
 python3 -u tools/seasonal_init_plan.py --apply 2>&1 | tee -a "$LOG"
-MOVED=$(python3 - <<'PY' >>"$LOG" 2>&1
-import sys
-sys.path.insert(0, ".")
-import init_info
-moved = []
-for tag in init_info.CENTRES:
-    if init_info.recorded_init(tag) != init_info.newest_init(tag):
-        moved.append(tag)
-print(" ".join(moved))
-PY
-)
-say "   the centres that have moved: ${MOVED:-none}"
 
-if [ -z "${MOVED// /}" ]; then
-    say "nothing has moved - the site is already on the newest init."
+DUE=$(python3 -u tools/seasonal_init_plan.py --due 2>>"$LOG")
+DUE="${DUE:-}"
+say "   due now (released, and not on the disk yet): ${DUE:-none}"
+
+# ------------------------------------------------------------------
+# 1b. THE MEASUREMENT.  Even when nothing is due the watcher records
+# what it found, so the ARRIVAL times are measured and the next month
+# is planned against the real thing and not against the calendar.
+if [ -n "${DUE// /}" ]; then
+    python3 -u tools/seasonal_release_times.py --check $DUE 2>&1 | tee -a "$LOG"
+fi
+
+if [ -z "${DUE// /}" ]; then
+    say "nothing is due - every centre that has been released is on the disk."
     say "Nothing is fetched and nothing is published."
     exit 0
 fi
@@ -112,52 +173,62 @@ fi
 # ------------------------------------------------------------------
 # 2. the fetch.  ONE SUBMITTER AT A TIME: the archive's queue is shared
 # with every other user and the account holds only a couple of slots.
-say "the monthly fields"
+# ONLY THE DUE CENTRES ARE ASKED FOR: a centre that has not been
+# released yet would be refused, and the refusal spends a queue slot.
+say "the monthly fields for: $DUE"
 python3 -u wipe_changed_inits.py snapshot >>"$LOG" 2>&1
-# THE MONTHLY FETCH IS TRIED AGAIN.  The release day is the day the
-# archive serves the new init, but the hour it appears in is not written
-# down anywhere, so the fetch is tried a few times over the day.  It is
-# safe to repeat: a centre already at the freshest init is skipped.
 FETCH_RC=1
-for attempt in 1 2 3 4 5 6; do
-    python3 -u fetch_models.py >>"logs_fetch_models.log" 2>&1
+for attempt in 1 2 3; do
+    python3 -u fetch_models.py --only $DUE >>"logs_fetch_models.log" 2>&1
     FETCH_RC=$?
-    LEFT=$(python3 - <<'PY'
-import sys
-sys.path.insert(0, ".")
-import init_info
-left = [t for t in init_info.CENTRES
-        if init_info.recorded_init(t) != init_info.newest_init(t)]
-print(len(left))
-PY
-)
-    say "   attempt $attempt: the fetch rc=$FETCH_RC, $LEFT centre(s) still on the old init"
-    if [ "${LEFT:-1}" = "0" ]; then
+    LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
+    say "   attempt $attempt: the fetch rc=$FETCH_RC, still missing: ${LEFT:-none}"
+    if [ -z "${LEFT// /}" ]; then
         break
     fi
-    [ "$attempt" = "6" ] || sleep 600
+    [ "$attempt" = "3" ] || sleep 480
 done
 python3 -u wipe_changed_inits.py wipe >>"$LOG" 2>&1
 
-say "the daily snowfall series"
-python3 -u fetch_snow_daily.py --auto >>"logs_fetch_snow_daily.log" 2>&1
-SNOW_RC=$?
+# ------------------------------------------------------------------
+# 2b. WHAT ACTUALLY MOVED.  Only these centres need their daily
+# series pulled again - the wipe above dropped their old jobs.
+MOVED=$(python3 -u tools/seasonal_init_plan.py --moved 2>/dev/null | paste -sd, -)
+say "   the centres that moved: ${MOVED:-none}"
 
-say "the daily 10 hPa wind series"
-python3 -u fetch_models_daily.py --auto >>"logs_fetch_models_daily.log" 2>&1
-WIND_RC=$?
+if [ -n "$MOVED" ]; then
+    say "the daily snowfall series for: $MOVED"
+    python3 -u fetch_snow_daily.py --auto --only "$MOVED" \
+        >>"logs_fetch_snow_daily.log" 2>&1
+    SNOW_RC=$?
 
-say "the polar-cap series of the seasonal systems"
-python3 -u fetch_polar_models.py >>"data/polar_models.log" 2>&1 || true
+    say "the daily 10 hPa wind series for: $MOVED"
+    python3 -u fetch_models_daily.py --auto --only "$MOVED" \
+        >>"logs_fetch_models_daily.log" 2>&1
+    WIND_RC=$?
+
+    say "the polar-cap series of the seasonal systems"
+    python3 -u fetch_polar_models.py >>"data/polar_models.log" 2>&1 || true
+else
+    SNOW_RC=0
+    WIND_RC=0
+fi
 
 # ------------------------------------------------------------------
-# 3. the rebuild and the publish, with the init audit as the gate
+# 3. THE MEASUREMENT, AGAIN.  This is the moment the new init is
+# actually on the disk, so this is the arrival time.
+python3 -u tools/seasonal_release_times.py --check $DUE 2>&1 | tee -a "$LOG"
+
+# ------------------------------------------------------------------
+# 4. the rebuild and the publish, with the init audit as the gate
 say "the rebuild and the publish"
 ./refresh_site.sh "" "the seasonal: the $(date -u +%B) init" >>"$LOG" 2>&1
 PUB_RC=$?
 
 # ------------------------------------------------------------------
-# 4. one line
+# 5. one line
+LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
 say "done: the monthly fetch rc=$FETCH_RC, the daily snowfall rc=$SNOW_RC,"
 say "the daily wind rc=$WIND_RC, the publish rc=$PUB_RC (0 = published,"
-say "2 = the init audit said no)"
+say "2 = the init audit said no); still missing: ${LEFT:-none}"
+exit "$PUB_RC"
