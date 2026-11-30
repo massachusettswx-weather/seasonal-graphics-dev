@@ -67,6 +67,34 @@ need the conversation.
   `docs/assets/js/maps.js` (the page reads the windows), and
   `tools/probe_ec46_map.py` (a browser probe that says what a reader
   actually gets).
+* **THE MAP SCRIPT HAS A SOURCE AND A COPY, AND THE SOURCE WAS THE OLD
+  ONE.**  `build_site.py` copies `assets/js/maps.js` into the site, so
+  the source has to carry the changes.  It did not: the source was still
+  the version from before the tooltip fix and before the tilt slider,
+  so every build put the old script back into the site and undid the
+  work - and the EC46's own changes were overwritten the moment the
+  site was built.  The two are the same file now and the test proves
+  it.  **THE SAME TRAP WITH THE STYLESHEET**: the CSS is written by
+  `build_site.py` from its own `CSS` constant, so a rule added only to
+  `docs/assets/css/style.css` is lost on the next build (the globe's
+  tilt styles were).  Edit the source, never the copy.
+* **THE FIELDS CAME OUT WITH A SPIKE EVERY SEVENTH DAY** - the 15th,
+  22nd, 29th, 36th and 43rd - which is every chunk.  The run is pulled
+  a week at a time, and the store's accumulation at the step before a
+  chunk's FIRST day is in the chunk before: that day's share had
+  nothing to subtract from and carried the whole accumulation since the
+  start of the run instead.  The run's total came to three times the
+  climate's.  The chunk now carries its predecessor's value, and the
+  test proves it.
+* **CHECKED IN A BROWSER** (live dev site, 30 November 2026): the EC46
+  is in the maps picker; its window buttons are "5-day" and "7-day"
+  and the Month and 3-month ones go away; the timeline follows the
+  window that is chosen (nine 5-day windows, six 7-day ones, and the
+  run's total); the legend says the field's own range ("this map runs
+  0.0 to 231.5 in") and what the anomaly is measured against; the
+  field paints on the globe; nothing throws.  The seasonal models are
+  unchanged (the legend still carries 32 colours and the tooltip still
+  reads 8.8 in over the cell that holds it).
 
 ## The site's own two pages (30 Nov 2026)
 
