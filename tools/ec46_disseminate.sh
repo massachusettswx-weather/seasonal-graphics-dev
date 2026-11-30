@@ -61,7 +61,16 @@ LIVE_REPO="https://github.com/massachusettswx-weather/seasonal-graphics.git"
 # The pull is cheap when there is nothing new: the fetch does not ask the
 # archive for a run that is already on disk, and the publisher refuses a
 # target that already carries the section.
-EC46_DAYS="${EC46_DAYS:-1 2 3 4 5 6 7}"
+# THE OWNER'S DAYS FOR THE EC46 (30 November 2026): MONDAY, TUESDAY,
+# WEDNESDAY, THURSDAY and SATURDAY - not Friday and not Sunday.
+# date +%u: 1 = Monday ... 6 = Saturday, 7 = Sunday.
+#
+# This supersedes the widening of 29 November 2026, when the gate was set
+# to all seven days because the archive turned out to hold a run every day.
+# The archive holding a run every day is not the same thing as the SITE
+# showing one every day: the owner's word is "our EC46 is supposed to be
+# only showing Monday-Thursday and Saturday updates".
+EC46_DAYS="${EC46_DAYS:-1 2 3 4 6}"
 EC46_TZ="${EC46_TZ:-America/New_York}"
 
 # ------------------------------------------------------------------

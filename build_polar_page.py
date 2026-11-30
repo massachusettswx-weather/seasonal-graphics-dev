@@ -121,7 +121,7 @@ def long_stamp(s):
     return "%s, %s UTC" % (long_date(d.date().isoformat()), d.strftime("%H:%M"))
 
 
-def ec46_note(reg=None):
+def ec46_note(reg=None, status=None, carried=None):
     """The EC46's status line, or "" when there is nothing to say.
 
     THE ARCHIVE IS SLOWER THAN THE SITE.  ECMWF's S2T archive gets a run
@@ -132,23 +132,39 @@ def ec46_note(reg=None):
     The run the page carries comes from the registry; the run the archive
     holds comes from the last probe, with the time it was made.  Both are
     said, so the two are never confused.
+
+    THE CALLER MAY PASS THE STATUS, THE CARRIED RUN AND THE REGISTRY, so
+    that the note can be made for a TARGET tree with the SOURCE tree's
+    fresh probe - a narrow publisher does not rebuild the page, so without
+    this the note kept saying what was true when the page was built: "the
+    run of 27 November is not there yet" while the chart beside it
+    carried that very run.
+
+    A STALE PROBE SAYS NOTHING ABOUT WHAT IS MISSING.  If the last probe
+    is more than a day and a half old the archive has almost certainly
+    moved on, so the note says when it was last checked instead of
+    claiming that a run is not there yet.
     """
-    if not os.path.exists(STATUS):
-        return ""
-    try:
-        st = json.load(open(STATUS))
-        if reg is None:
+    if status is None:
+        if not os.path.exists(STATUS):
+            return ""
+        try:
+            status = json.load(open(STATUS))
+        except (OSError, ValueError):
+            return ""
+    if reg is None:
+        try:
             reg = json.load(open(os.path.join(SITE, "data", "models.json")))
-    except (OSError, ValueError):
-        return ""
-    newest = str(st.get("newest_in_store") or "")
-    checked = str(st.get("checked") or "")
+        except (OSError, ValueError):
+            return ""
+    newest = str(status.get("newest_in_store") or "")
+    checked = str(status.get("checked") or "")
     if not newest:
         return ""
-    carried = ""
-    for m in reg.get("models", []):
-        if m.get("id") == "ec46":
-            carried = str(m.get("init") or "")
+    if carried is None:
+        for m in reg.get("models", []):
+            if m.get("id") == "ec46":
+                carried = str(m.get("init") or "")
     if not carried:
         carried = newest
     try:
@@ -157,19 +173,37 @@ def ec46_note(reg=None):
     except (TypeError, ValueError):
         return ""
     today = datetime.date.today()
+    # HOW OLD IS THE PROBE?  Two ways it can be no good: the clock says
+    # it was made long ago, and the probe itself is BEHIND the run the
+    # page carries - which is what happened on 30 November 2026 (the probe
+    # of 28 November still said the archive's newest was the 26 November
+    # run, while the page carried the 27 November one).  A probe that is
+    # behind says nothing about what is missing.
+    stale = bool(carried and carried > newest)
+    try:
+        when = datetime.datetime.strptime(checked, "%Y-%m-%d %H:%M UTC")
+        if (datetime.datetime.utcnow() - when) > datetime.timedelta(hours=36):
+            stale = True
+    except (TypeError, ValueError):
+        stale = True
     s = []
     if carried and carried < newest:
         s.append("The chart carries the run of %s (00Z).  ECMWF's archive "
                  "already has the run of %s - it is pulled the moment it "
                  "lands." % (long_date(carried), long_date(newest)))
+    elif stale:
+        s.append("The chart carries the run of %s (00Z)." % long_date(carried))
     else:
         s.append("The chart carries the run of %s (00Z), which is the newest "
                  "in ECMWF's archive." % long_date(carried))
-    if pending <= today:
+    if stale:
+        s.append("The last check of the archive was on %s."
+                 % long_stamp(checked))
+    elif pending <= today:
         s.append("The run of %s is not there yet - it is pulled the moment "
                  "it lands." % long_date(pending))
-    if checked:
-        s.append("(Checked %s.)" % long_stamp(checked))
+        if checked:
+            s.append("(Checked %s.)" % long_stamp(checked))
     return html.escape(" ".join(s))
 
 

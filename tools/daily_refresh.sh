@@ -103,15 +103,22 @@ if [ -f fetch_polar_core_3hourly.py ]; then
     sleep 1
 fi
 
-# THE EC46 IS PULLED ON THREE DAYS A WEEK, NOT SEVEN.  The owner's days
-# (22 Nov 2026) are Monday, Thursday and Saturday.  The reason is the
-# queue, not the product: the extended range runs EVERY day (measured 22
-# Nov 2026 - the Saturdays and the Sundays carry the 46 days too), and
-# each pull asks the store for nine chunks, and the account may hold two
-# jobs at once, and the seasonal requests want those slots in December.
+# THE EC46 IS PULLED ON THE OWNER'S DAYS: MONDAY, TUESDAY, WEDNESDAY,
+# THURSDAY and SATURDAY (30 November 2026).  Not Friday, not Sunday.
+# The owner's earlier days were Monday, Thursday and Saturday (22 Nov
+# 2026); they are now the five above, and this gate has to match
+# tools/ec46_disseminate.sh exactly - a pull that happens on a day the
+# publish does not is a wasted download, and a publish on a day the pull
+# does not is a night that finds nothing new.
+#
+# The reason the pull is gated at all is the queue, not the product: the
+# extended range runs EVERY day (measured 22 Nov 2026 - the Saturdays and
+# the Sundays carry the 46 days too), and each pull asks the store for
+# nine chunks, and the account may hold two jobs at once, and the
+# seasonal requests want those slots in December.
 # The run is the NEWEST one the store has, found by probing for the 46-day
 # window, and a run that is already on disk is not asked for again.
-EC46_DAYS="${EC46_DAYS:-1 4 6}"     # date +%u: 1 = Monday ... 6 = Saturday
+EC46_DAYS="${EC46_DAYS:-1 2 3 4 6}"     # date +%u: 1 = Monday ... 6 = Saturday
 # THE OWNER'S OWN WEEKDAYS, NOT UTC's.  The nightly job runs at 03:00 UTC,
 # which is the PREVIOUS EVENING where the owner is, so a UTC weekday test
 # skipped the owner's Thursday entirely (26 November 2026: the job ran at

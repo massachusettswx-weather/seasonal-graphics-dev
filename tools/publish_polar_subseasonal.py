@@ -68,6 +68,9 @@ TARGET_DEFAULT = "/workspace/repo"
 
 # the one product.  A constant, not a record of the last run.
 MODEL_ID = "gefsv12"
+# the page that carries the model's card on the front page.  It is static
+# HTML - no inlined registry - so the card is patched on its own.
+HOME_PAGE = "index.html"
 LABEL = "NOAA GEFSv12"
 # the two pictures that make up the product
 CHARTS = ("polar_cap_gefsv12.png", "polar_sectors_gefsv12.png")
@@ -258,6 +261,55 @@ def patch_inline(text, init, version):
                 entry["file"] = "assets/polar/%s?v=%s" % (fn, version)
         out = out[:start] + json.dumps(obj) + out[end:]
     return out
+
+
+def build_card(entry, model_id, name=""):
+    """The home page's card for a polar product, in the house format.
+
+    The home page carries NO inlined registry - its model list is static
+    HTML - so a card is built from the registry entry and put into the
+    page.  The card is what a reader sees on the front page, so it has to
+    follow the entry: the GEFSv12's card on the development copy said
+    "init 2026-11-27" while the registry said 2026-11-28, because this
+    publisher patched the pages' registries but never the card.
+    """
+    tags = ['<span class="tag no">Snowfall</span>',
+            '<span class="tag no">10 hPa wind</span>']
+    if entry.get("members") not in (None, "?"):
+        tags.append('<span class="tag">%s members</span>' % entry["members"])
+    if entry.get("init"):
+        tags.append('<span class="tag">init %s</span>' % entry["init"])
+    return ('<a class="model" href="model.html?m=%s">\n'
+            '  <h3>%s</h3>\n'
+            '  <div class="meta">%s</div>\n'
+            '  <div class="tags">%s</div>\n'
+            '</a>' % (model_id, entry.get("name") or name,
+                      entry.get("note") or "", "".join(tags)))
+
+
+def add_model_card(text, card, model_id, before_id=None):
+    """The home page's model list gets this product's card.
+
+    A card that is ALREADY on the page is REPLACED, not left alone: the
+    card is built from the registry entry, and when the entry's wording
+    or its init changes the card must follow it.
+    """
+    i = text.find('href="model.html?m=%s"' % model_id)
+    if i >= 0:
+        start = text.rfind('<a class="model"', 0, i)
+        end = text.find("</a>", i)
+        if start >= 0 and end >= 0:
+            return text[:start] + card + text[end + 4:]
+        return text
+    if not card or not before_id:
+        return None
+    i = text.find('href="model.html?m=%s"' % before_id)
+    if i < 0:
+        return None
+    start = text.rfind('<a class="model"', 0, i)
+    if start < 0:
+        return None
+    return text[:start] + card + text[start:]
 
 
 def set_polar_default(text):
@@ -862,6 +914,28 @@ def publish_body(src, target, args, is_operational):
             say("     docs/%-22s %s" % (f, what))
             open(p, "w", encoding="utf-8").write(t2)
 
+        # 4b. THE HOME PAGE'S CARD.  It is static HTML - the home page
+        # carries no inlined registry - and it is built from the registry
+        # entry, so when the entry's init moves the card has to move with
+        # it.  Without this the card kept the init the page was BUILT with
+        # while the registry beside it moved on.
+        hp = os.path.join(docs, HOME_PAGE)
+        if os.path.exists(hp):
+            t = open(hp, encoding="utf-8").read()
+            card = build_card(entry_of(new_reg) or {}, MODEL_ID)
+            t2 = add_model_card(t, card, MODEL_ID)
+            if t2 is None:
+                say("   the home page's card could not be written -")
+                say("   NOTHING IS CHANGED.")
+                return 2
+            if t2 != t:
+                say("     docs/%-22s the model's card" % HOME_PAGE)
+                open(hp, "w", encoding="utf-8").write(t2)
+                written.append(hp)
+            else:
+                say("     docs/%-22s the model's card is already right"
+                    % HOME_PAGE)
+
         # 5. check what was written
         back = json.load(open(regp))
         bentry = entry_of(back)
@@ -888,6 +962,18 @@ def publish_body(src, target, args, is_operational):
         say("   written and checked: init=%s, both charts byte for byte,"
             % series["init"])
         say("   and the pages carry the same cycle.")
+        # and the front page's card says the same init
+        if os.path.exists(os.path.join(docs, HOME_PAGE)):
+            t = open(os.path.join(docs, HOME_PAGE), encoding="utf-8").read()
+            i = t.find('href="model.html?m=%s"' % MODEL_ID)
+            assert i >= 0, "the front page lost the model's card"
+            j = t.find("init ", i)
+            assert j >= 0, "the front page's card carries no init"
+            k = t.find("<", j)
+            got = t[j + 5:k].strip()
+            assert got == series["init"], (
+                "the front page's card says init %s, the registry says %s"
+                % (got, series["init"]))
 
         # 6. commit - ONLY the files this script wrote.  The development
         # copy's tree is busy all the time, and a `git add -A` there would

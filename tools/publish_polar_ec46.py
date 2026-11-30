@@ -276,6 +276,48 @@ def lead_sentence(text):
 
 
 # --------------------------------------------------------------------------
+def refresh_note(text, src, reg):
+    """The EC46's status line under the chart, made again for this publish.
+
+    The note is written into the page when the page is built; a narrow
+    publisher does not rebuild the page, so without this the note said
+    what was true when the page was built - and contradicted the chart
+    beside it.  The probe comes from the SOURCE tree (it is fresh there)
+    and the carried run comes from the TARGET's registry (that is what
+    the target's page carries).
+    """
+    st = os.path.join(src, "data", "polar_ec46_status.json")
+    if not os.path.exists(st):
+        return None
+    try:
+        status = json.load(open(st))
+    except (OSError, ValueError):
+        return None
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))))          # the repo root: build_polar_page
+    try:
+        import build_polar_page as B
+    finally:
+        sys.path.pop(0)
+        sys.path.pop(0)
+    try:
+        note = B.ec46_note(reg=reg, status=status)
+    except Exception as e:                       # never break the publish
+        say("   the status line could not be made (%r) - it is left alone" % (e,))
+        return None
+    if not note:
+        return None
+    m = re.search(r'(<p class="note" id="polarNote"[^>]*>)(.*?)(</p>)',
+                  text, re.S)
+    if not m:
+        return None
+    if m.group(2) == note:
+        return None
+    say("     the status line under the chart is brought up to date")
+    return text[:m.start(2)] + note + text[m.end(2):]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--src", default=SRC_DEFAULT,
@@ -504,6 +546,21 @@ def publish_body(src, target, args, is_operational):
         if t2 is not None:
             t3, changed = lead_sentence(t2)
             pages[HOME_PAGE] = t3
+
+    # THE EC46's STATUS LINE UNDER THE CHART.  It is written into the page
+    # when the page is BUILT, and a narrow publisher does not rebuild the
+    # page - so the note kept saying what was true when the page was
+    # built.  On 30 November 2026 it said "the run of 27 November 2026 is
+    # not there yet - it is pulled the moment it lands" while the chart
+    # beside it carried that very run: the note contradicted itself and
+    # the chart.
+    #
+    # So the note is made again here, with the SOURCE tree's fresh probe
+    # and the TARGET's registry - what the target's page actually carries.
+    if POLAR_PAGE in pages:
+        t2 = refresh_note(pages[POLAR_PAGE], src, newreg)
+        if t2 is not None:
+            pages[POLAR_PAGE] = t2
 
     # ---- the check, before anything is written
     for f, t2 in pages.items():

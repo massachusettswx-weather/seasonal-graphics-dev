@@ -192,6 +192,19 @@ def add_inline(text, name, entry, version):
         e = copy.deepcopy(cur)
         if entry.get("init"):
             e["init"] = entry["init"]
+        # THE RUN AND THE CYCLE BELONG TO THE ENTRY TOO.  They were left
+        # out of this patch, and the page then kept the run of the cycle
+        # it was BUILT with beside the picture of the new one: on the
+        # development copy the inline registry said "20261128 12Z" while
+        # the chart beside it was the 29 November 12Z run - the page said
+        # one thing and showed another, and the page is what the reader
+        # reads.  (The operational site was right, because it is rebuilt
+        # from the registry rather than patched; only the patched copies
+        # drifted.)
+        if entry.get("cycle"):
+            e["cycle"] = list(entry["cycle"])
+        if entry.get("run"):
+            e["run"] = entry["run"]
         if entry.get("members"):
             e["members"] = entry["members"]
         if entry.get("note"):
