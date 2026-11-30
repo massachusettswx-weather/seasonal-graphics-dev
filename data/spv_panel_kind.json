@@ -4,7 +4,7 @@
  "dwd-gcfs2": "monthly",
  "ukmo-gloseas6": "daily",
  "meteo-france-s9": "daily",
- "eccc-cansips": "daily",
+ "eccc-cansips": "monthly",
  "bom-access-s2": "monthly",
  "jma-jra3": "monthly"
 }
