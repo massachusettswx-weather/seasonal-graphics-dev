@@ -2420,3 +2420,75 @@ alone is a schedule that gives up before the data lands.  The watcher has
 to be timed off the release hour AND has to keep coming back afterwards -
 and it has to MEASURE what it got, because the next month's schedule is
 only as good as the last month's measurements.
+
+### THE OTHER SEASONALS HAVE THEIR OWN CLOCKS TOO (30 Nov 2026, 05:40 UTC)
+
+**THE OWNER'S WORD:** *"ECCC CanSIPS comes out today (November 30th) I
+believe and CFS, tomorrow on the 1st.. have to also factor in when SFS
+comes in too.. so ECCC and CFS don't have to run on the 10th given they
+come out earlier."*
+
+**THE C3S ARCHIVE IS NOT THE ONLY SOURCE ON THE SITE.**  Two of the
+seasonal products are read from NOAA and from NCEP's CPC, and each is
+released on its own date:
+
+| product | source | nominal | measured |
+|---|---|---|---|
+| the CFSv2 | NCEP CPC (the file is replaced in place) | the 1st | the **December 2026** init replaced the file on **29 Nov 2026 21:33:54 UTC** (its own Last-Modified; the CPC page updated 00:48 UTC on the 30th). The November init had landed on 11 Nov 13:33 UTC. |
+| the SFSv1 | NOAA's S3 (`beta3/forecast/<YYYYMM>/`) | the 6th (NOAA: *"delivering a 12-month forecast by the 6th day of the NRT month"*) | the November 2026 init was written into the store on **8 Nov 2026 19:21-19:25 UTC**; the December one is **not there yet** (checked 30 Nov 05:30 UTC) |
+
+**THE CFS's ARRIVAL DRIFTS BY DAYS** (the November one was 253 h after
+its 1st, the December one 26 h BEFORE its 1st), so its init comes out
+of the DATA - `fetch_cfsv2.py` reads it from the lead months - and never
+out of the calendar.  The recorder therefore measures the NOAA arrivals
+from the data and the clock is only the baseline they are measured
+against.
+
+**SO `init_info.py` NOW HOLDS A CLOCK FOR EVERY PRODUCT**: the C3S
+centres on the archive's calendar (the ECMWF on the 6th at 12 UTC, the
+rest on the 10th at 12 UTC) and the NOAA products on their own (the
+CFSv2 on the 1st, the SFSv1 on the 6th).  `release_when()`,
+`next_release()`, `due()` and `newest_init()` all read the tag's own
+clock.
+
+**THE NOAA PRODUCTS DO NOT WAIT FOR THE 10TH, AND THEY NEVER DID**: they
+are the daily refresh's business (`fetch_cfsv2.py` in the foreground,
+`fetch_sfs.py` in the background), and the publisher watches the model
+data every two minutes and publishes when it changes.  **The CFSv2 was
+already on the December 2026 init on the site** when this was checked -
+the state file, the registry and the audit all agree.  The daily refresh
+now also records the NOAA arrival times, so their record is measured
+like the C3S centres'.
+
+**AND THE RECORDER ONLY WRITES WHEN THE RECORD HAS CHANGED**, because the
+daily refresh runs every two minutes and a record that was rewritten
+every time would leave the working tree permanently dirty and put a
+change into every publish for no reason.
+
+### THE ECCC's canSIPS: A DECISION FOR THE OWNER
+
+**OUR canSIPS IS NOT ECCC's OWN PRODUCT.**  It is the two ECCC systems
+- CanESM5.1p1bc and GEM5.2-NEMO - **as served by the C3S archive**,
+pooled into one 40-member product by `build_cansips.py`.  The archive
+released them on **11 Nov 2026 17:27 UTC**, the 10th's cycle, +29.5 h.
+So the card moves on the 10th.
+
+**ECCC's OWN canSIPS** is a different route with the same two systems:
+it is **issued on the 1st of each month**, built from runs initialized
+on the **last day of the month** (members 1-20) and four days before
+that (members 21-40), on the ECCC datamart
+(`dd.weather.gc.ca/today/model_cansips/100km/forecast/YYYY/MM/`).  The
+owner's "November 30th" is ECCC's initialization; the data is published
+on the 1st.
+
+**TWO THINGS TO KNOW BEFORE SWITCHING:**
+
+1. **THE SIX C3S CENTRES ARE GATED TO ONE INIT** (`audit_inits.py`),
+   because the C3S multi-model mean counts the ECCC once.  An ECCC that
+   moved on the 1st would leave the six on two different inits until
+   the 10th, and **the site would refuse to publish for those nine
+   days**.
+2. **THE ECCC DATAMART IS NOT REACHABLE FROM THIS SANDBOX** - the TLS
+   gateway refuses `dd.weather.gc.ca` (the CPC and NOAA's S3 are fine).
+   The route has to be opened before the ECCC's own product can be
+   fetched or checked at all.
