@@ -312,7 +312,13 @@ def write_index(tags, state):
             for k in ("total", "anom"):
                 if lead.get(k):
                     files.append(lead[k])
-        files += list((m.get("total") or {}).values())
+        # the total's own entry carries the field's RANGE as well as the
+        # two file names, and a number is not a file - so only the names
+        # are collected
+        for k in ("total", "anom"):
+            v = (m.get("total") or {}).get(k)
+            if isinstance(v, str):
+                files.append(v)
         if not files or not all(os.path.exists(os.path.join(OUT, f))
                                 for f in files):
             continue

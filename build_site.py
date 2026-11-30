@@ -277,6 +277,54 @@ a{color:#1c4b8a}
 .mapctl button.on{background:rgba(120,170,220,.55); border-color:rgba(190,220,255,.55)}
 .mapctl .zlabel{font-size:11.5px; color:#e8eef5; min-width:44px; text-align:center;
   font-variant-numeric:tabular-nums}
+/* THE TILT: the earth's axis, tipped over.  It is a slider and not a
+   hidden mode, so the angle of the globe can always be changed - the
+   owner's complaint (30 Nov 2026) was that it could not be changed at
+   all.  It sits in the bottom left of the map, and it is the globe's
+   own control: the flat map hides it. */
+.maptilt{position:absolute; left:12px; bottom:10px; z-index:6;
+  display:flex; align-items:center; gap:7px;
+  background:rgba(8,12,20,.82); padding:5px 9px; border-radius:8px;
+  border:1px solid rgba(255,255,255,.18)}
+.maptilt label{font-size:11.5px; color:#e8eef5; letter-spacing:.02em}
+.maptilt .tlabel{font-size:11.5px; color:#e8eef5; min-width:30px;
+  text-align:right; font-variant-numeric:tabular-nums}
+.maptilt input[type=range]{width:118px; height:18px; cursor:pointer;
+  accent-color:#78aadc; background:transparent}
+/* the update log: a version, its date, and what changed in it */
+.logmeta{font-size:13px; color:var(--muted); margin:2px 0 0}
+.logentry{padding:13px 0; border-bottom:1px solid var(--line)}
+.logentry:last-child{border-bottom:0}
+.loghead{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  font-size:12.5px; color:var(--muted)}
+.logver{font-variant-numeric:tabular-nums; letter-spacing:.03em; color:var(--ink)}
+.logsha{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px;
+  color:var(--muted)}
+.logentry h3{margin:4px 0 6px; font-size:15.5px; line-height:1.35}
+.logdetail{margin:0 0 6px; font-size:13px; line-height:1.5; color:var(--muted)}
+.logchanges{margin:4px 0 0; padding-left:18px; font-size:13px; line-height:1.5}
+.logchanges li{margin:3px 0}
+.logchanges .logsha{margin-right:6px}
+/* the traffic dashboard: the counts, and the fortnight of days */
+.tstats{display:flex; gap:22px; flex-wrap:wrap; margin:8px 0 14px}
+.tstats div{display:flex; flex-direction:column}
+.tnum{font-size:26px; font-weight:600; line-height:1.1;
+  font-variant-numeric:tabular-nums}
+.tlab{font-size:12px; color:var(--muted)}
+.tbars{display:flex; align-items:flex-end; gap:4px; height:132px;
+  border-bottom:1px solid var(--line); padding:0 2px}
+.tbar{flex:1 1 0; display:flex; flex-direction:column; align-items:center;
+  justify-content:flex-end; height:100%; position:relative}
+.tbar .tfill{width:70%; min-height:2px; background:#78aadc; border-radius:2px 2px 0 0}
+.tbar .tcount{font-size:10.5px; color:var(--muted); line-height:1.3;
+  font-variant-numeric:tabular-nums}
+.tbar .tday{font-size:10px; color:var(--muted); line-height:1.3;
+  white-space:nowrap; transform:rotate(-45deg); transform-origin:center;
+  margin-top:3px}
+.ttable{width:100%; border-collapse:collapse; margin-top:14px; font-size:12.5px}
+.ttable th, .ttable td{text-align:right; padding:4px 6px; border-bottom:1px solid var(--line)}
+.ttable th:first-child, .ttable td:first-child{text-align:left}
+.ttable th{color:var(--muted); font-weight:600}
 /* the maps page: the sky is on a canvas of its own, the map (the earth
    and the snowfall field) on the canvas above it, and the SVG is only
    the sheet the pointer talks to */
@@ -364,6 +412,12 @@ def header(active):
     # not there.
     if not SKIP_MAPS:
         tabs.append(("maps.html", "Maps"))
+    # THE UPDATE LOG AND THE TRAFFIC DASHBOARD are the development copy's
+    # own pages: they are about the site itself, not about the weather,
+    # and they belong where the site is being worked on.
+    if SITE_DEV:
+        tabs.append(("changelog.html", "Update log"))
+        tabs.append(("traffic.html", "Traffic"))
     links = "".join(
         '<a href="%s"%s>%s</a>'
         % (SITE_URL if h == "index.html" else SITE_URL + h,
@@ -1197,6 +1251,188 @@ render();
     open(os.path.join(SITE, "spv.html"), "w").write(page("Stratosphere", "spv.html", body, VER))
 
 
+# --------------------------------------------------------------------------
+# the update log and the traffic dashboard (the development copy)
+# --------------------------------------------------------------------------
+def build_changelog_page(reg):
+    """The site's update log: every published version and what changed.
+
+    THE OWNER'S ASK (30 November 2026): "a site update log on the dev page
+    displaying each version and what changed."
+
+    The data is written by `tools/build_changelog.py`, which reads the
+    repository's own history - so the log cannot go stale, and it cannot
+    claim a change that was not made.  The page is written here, because
+    this is where the house style lives.
+    """
+    p = os.path.join(DATA, "changelog.json")
+    if not os.path.exists(p):
+        print("   no changelog.json - the update log page was not built")
+        return
+    try:
+        log = json.load(open(p))
+    except Exception as e:
+        print("   the changelog could not be read (%s)" % str(e)[:100])
+        return
+    entries = log.get("entries") or []
+    cur = log.get("current") or {}
+    import datetime
+    if not entries:
+        print("   the changelog is empty - the page was not built")
+        return
+    months = ["January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December"]
+    parts = []
+    for i, e in enumerate(entries):
+        try:
+            d = datetime.date(int(e["date"][:4]), int(e["date"][5:7]),
+                              int(e["date"][8:10]))
+            datestr = "%d %s %d" % (d.day, months[d.month - 1], d.year)
+        except Exception:
+            datestr = e.get("date", "")
+        changes = ""
+        if e.get("changes"):
+            items = []
+            for c in e["changes"]:
+                det = c.get("detail") or ""
+                if det:
+                    det = " &mdash; " + det
+                items.append("<li><span class='logsha'>%s</span> %s%s</li>"
+                             % (c.get("sha", "")[:7], c.get("subject", ""), det))
+            changes = "<ul class='logchanges'>%s</ul>" % "".join(items)
+        detail = ""
+        if e.get("detail"):
+            detail = "<p class='logdetail'>%s</p>" % e["detail"]
+        parts.append("""<div class="logentry">
+  <div class="loghead"><span class="logver">%s</span>
+    <span class="logdate">%s</span>
+    <span class="logsha">%s</span></div>
+  <h3>%s</h3>%s%s
+</div>""" % (e.get("version", ""), datestr, e.get("sha", ""),
+           e.get("subject", ""), detail, changes))
+    # the newest releases are on the page; the rest are one click away
+    shown = 25
+    body = """<div class="card">
+  <div class="crumb"><a href="__SITE__">&larr; All models</a> &middot;
+    <a href="changelog.html">Update log</a></div>
+  <h2 class="sec">Update log</h2>
+  <p class="lead">Every published version of this site and what changed in it.
+  The versions are the site's own builds and the commits that carried them; the
+  notes are the repository's, so what the log says is what was done.</p>
+  <div class="logmeta">This build: <strong>%s</strong> &middot; %s &middot;
+    commit <span class="logsha">%s</span> &middot; %d version(s) in the log</div>
+</div>
+<div class="card" id="loglist">
+%s
+</div>
+<div class="card"><button class="ctrl" id="logmore">Show the earlier versions</button></div>
+
+<script>
+(function(){
+  var list=document.getElementById('loglist');
+  var btn=document.getElementById('logmore');
+  if(!list||!btn){return;}
+  var all=list.querySelectorAll('.logentry');
+  var n=%d;
+  function show(k){
+    for(var i=0;i<all.length;i++){
+      all[i].style.display=(i<k)?'':'none';
+    }
+    btn.textContent=(k>=all.length)?'':'Show the earlier versions';
+  }
+  show(n);
+  btn.addEventListener('click',function(){
+    show(btn.textContent===''?0:all.length);
+  });
+})();
+</script>""" % (cur.get("version", "?"), cur.get("date", ""),
+                cur.get("sha", ""), len(entries), "".join(parts), shown)
+    open(os.path.join(SITE, "changelog.html"), "w").write(
+        page("Update log", "changelog.html", body, VER))
+    print("   the update log: %d version(s)" % len(entries))
+
+
+def build_traffic_page(reg):
+    """The view-count dashboard: how many people have looked at the site.
+
+    THE OWNER'S ASK (30 November 2026): "a dashboard to see how many users
+    viewed the site."
+
+    The numbers are GitHub's own traffic count for the two repositories,
+    fetched by `tools/fetch_traffic.py`.  GitHub keeps fourteen days of
+    it, so the dashboard is a fortnight and not a total - and it says so.
+    """
+    p = os.path.join(DATA, "traffic.json")
+    if not os.path.exists(p):
+        print("   no traffic.json - the traffic dashboard was not built")
+        return
+    try:
+        tr = json.load(open(p))
+    except Exception as e:
+        print("   the traffic data could not be read (%s)" % str(e)[:100])
+        return
+    repos = tr.get("repos") or []
+    import datetime
+    if not repos:
+        print("   the traffic data is empty - the dashboard was not built")
+        return
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    cards = []
+    for r in repos:
+        days = r.get("days") or []
+        peak = max([d.get("count") or 0 for d in days] + [1])
+        bars = []
+        for d in days:
+            n = d.get("count") or 0
+            h = int(round(100.0 * n / peak)) if peak else 0
+            try:
+                dt = datetime.date(int(d["date"][:4]), int(d["date"][5:7]),
+                                   int(d["date"][8:10]))
+                lab = "%d %s" % (dt.day, months[dt.month - 1])
+            except Exception:
+                lab = d.get("date", "")
+            bars.append("""<div class="tbar" title="%s: %d view(s), %d unique">
+  <div class="tfill" style="height:%d%%"></div>
+  <span class="tcount">%d</span>
+  <span class="tday">%s</span>
+</div>""" % (lab, n, d.get("uniques") or 0, h, n, lab))
+        rows = "".join(
+            "<tr><td>%s</td><td>%d</td><td>%d</td></tr>"
+            % (d.get("date", ""), d.get("count") or 0, d.get("uniques") or 0)
+            for d in reversed(days))
+        cards.append("""<div class="card tcard">
+  <h2 class="sec">%s</h2>
+  <div class="tstats">
+    <div><span class="tnum">%d</span><span class="tlab">views</span></div>
+    <div><span class="tnum">%d</span><span class="tlab">unique visitors</span></div>
+    <div><span class="tnum">%d</span><span class="tlab">days counted</span></div>
+  </div>
+  <div class="tbars">%s</div>
+  <table class="ttable">
+    <thead><tr><th>day</th><th>views</th><th>unique</th></tr></thead>
+    <tbody>%s</tbody>
+  </table>
+</div>""" % (r.get("repo", ""), r.get("views", 0), r.get("uniques", 0),
+             len(days), "".join(bars), rows))
+    body = """<div class="card">
+  <div class="crumb"><a href="__SITE__">&larr; All models</a> &middot;
+    <a href="traffic.html">Traffic</a></div>
+  <h2 class="sec">Traffic</h2>
+  <p class="lead">How many people have looked at the site.  The counts are
+  GitHub's own: it counts the visits to the pages it serves, and it keeps
+  fourteen days of them, so this is a fortnight and not a lifetime.  There
+  is no tracker on these pages and there never will be - the count is
+  GitHub's, and it counts visits, not people.</p>
+  <div class="logmeta">Fetched %s &middot; the numbers are the two
+  repositories' own, %d day(s) each</div>
+</div>
+%s""" % (tr.get("fetched", ""), tr.get("window_days", 14), "".join(cards))
+    open(os.path.join(SITE, "traffic.html"), "w").write(
+        page("Traffic", "traffic.html", body, VER))
+    print("   the traffic dashboard: %d repository/repositories" % len(repos))
+
+
 def copy_favicon():
     """The site icon, if the tree carries one.
 
@@ -1415,6 +1651,9 @@ def main():
     else:
         build_maps_page(reg)
         copy_map_assets()
+    if SITE_DEV:
+        build_changelog_page(reg)
+        build_traffic_page(reg)
     copy_polar_archive_script()
     if SITE_DEV and GATE_HASH:
         build_login_page()

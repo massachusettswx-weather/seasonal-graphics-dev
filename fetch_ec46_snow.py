@@ -1,0 +1,393 @@
+"""The EC46's SNOWFALL: the 46-day run, its 5-day and 7-day windows.
+
+THE OWNER'S ASK (30 November 2026): *"Out ahead of today's EC46, is create
+5 and 7d snowfall anomalies for the 0-46d run as well as regular
+snowfall, in the snowfall section, but only utilizing the interactive
+maps."*
+
+WHERE THE DATA COMES FROM.  The same store the polar-cap section already
+uses: ECMWF's own Data Store (the ECDS service), the `s2s-forecasts`
+process, the 46-day system.  The request is the same shape with the
+surface fields instead of the pressure levels:
+
+    POST https://ecds.ecmwf.int/api/retrieve/v1/processes/s2s-forecasts/execute
+    {
+      "inputs": {
+        "origin": "ecmwf",
+        "year": "2026", "month": "11", "day": "25", "time": "00:00",
+        "level_type": "single_level",
+        "variable": ["total_precipitation"],
+        "forecast_type": ["control_forecast", "perturbed_forecast"],
+        "leadtime_hour": ["24", "48", "72", ...],
+        "area": [-90, -180, 90, 180], "data_format": "grib"
+      }
+    }
+
+MEASURED (30 November 2026, the store's own answers):
+
+  * The store serves the sub-seasonal system on a **240 x 121** grid -
+    1.5 degrees, the same grid the site's ERA5 climatology is built on.
+  * `total_precipitation` at a single step is the accumulation **since
+    the start of the forecast**: the value at 24 h is the first day's
+    rain and snow, the value at 48 h is the first two days together
+    (measured: 1.44141 mm at 24 h and 2.30859 mm at 48 h, the same
+    numbers as the six-hourly pull).  The day's own accumulation is
+    therefore the DIFFERENCE between one step and the one before it.
+  * `2_m_temperature` comes as the **daily average** over a 24-hour
+    range: the range "24_48" is the average from 24 h to 48 h after the
+    initialisation, and "0_24" is the first day.  A six-hourly request
+    for the temperature returns only the FIRST day's average, so the
+    temperature is asked for in 24-hour ranges, one per day.
+  * One request for two variables comes back with two assets, one file
+    each, and both have to be fetched.
+
+THE SNOWFALL IS DERIVED, the way every other route on this site derives
+it: the day's precipitation times the fraction of the day cold enough to
+snow, from the model's **own** 2 m temperature:
+
+    snow(day) = precip(day) x clip(0.5 - T_day / 2, 0, 1)
+
+The fraction is one for a day whose mean temperature is at or below
+-1 degC, half at 0 degC and none at or above +1 degC - the same rule
+the ERA5 baseline is built with (`fetch_era5_snow_daily.py`), so the
+model's snowfall and the climate it is measured against are made the
+same way.
+
+THE ANOMALY'S BASELINE is ERA5's own daily snowfall climatology for
+1991-2020 - a DECLARED APPROXIMATION, because the EC46 has no hindcast
+of its own to normalise against (every other model on this site is
+normalised by its own hindcast).  The windows and the anomalies are
+built from both by `export_ec46_map.py`, which is the script that puts
+the EC46 on the interactive map.
+
+WHAT IS WRITTEN.  `data/models/ec46/snowfall_daily.npz`: the ENSEMBLE
+MEAN's daily snowfall as the water equivalent in METRES, on the model's
+own grid - the site's convention - with the latitudes descending and the
+longitudes ascending.
+
+Run:  python3 fetch_ec46_snow.py [--run YYYY-MM-DD] [--days N]
+"""
+import datetime
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+DATA = os.path.join(HERE, "data")
+MDIR = os.path.join(DATA, "models")
+TAG = "ec46"
+OUT = os.path.join(MDIR, TAG)
+CACHE = os.path.join(DATA, "ec46_snow_cache")
+
+# the run's length, in days
+NDAYS = 46
+# how many days one request asks for.  A week of the ensemble is about
+# eighty megabytes, which the store serves happily, and the queue holds
+# two jobs at a time.
+CHUNK_DAYS = 7
+# the model's own grid, measured off the store's own answer
+NI, NJ = 240, 121
+T0 = 273.15
+# the fraction of a day that is cold enough to snow, from the day's mean
+# temperature: one at or below -1 degC, half at 0 degC, none at or above
+# +1 degC.  The ERA5 baseline is built with the SAME rule.
+SNOW_BAND = 2.0
+
+
+def log(msg):
+    print("   %s" % msg, flush=True)
+
+
+def site_run():
+    """The run the site's EC46 section is on, read from the polar
+    section's own state - the two halves of the site must be on the same
+    init, or the charts and the map disagree about what day it is."""
+    p = os.path.join(DATA, "polar_ec46_jobs.json")
+    if not os.path.exists(p):
+        return None
+    try:
+        st = json.load(open(p))
+    except Exception:
+        return None
+    for job in st.get("jobs", []):
+        run = job.get("run")
+        if run:
+            d, t = run.split()
+            # THE POLAR SECTION'S STATE WRITES THE CYCLE AS "00Z"; THE
+            # STORE WANTS "00:00", and a request with the wrong form of
+            # the time is ACCEPTED and then FAILS - so the cycle is put
+            # into the store's own shape here.
+            if t.endswith("Z"):
+                t = t[:-1] + ":00"
+            return datetime.date(int(d[:4]), int(d[5:7]), int(d[8:10])), t
+    return None
+
+
+def day_steps(k0, n):
+    """The lead steps of the days k0 .. k0+n-1 of the run.
+
+    The step of day k is 24*k hours after the initialisation, so the
+    first day is the step 24 and the fortysixth is the step 1104.
+    """
+    return ["%d" % (24 * (k + 1)) for k in range(k0, k0 + n)]
+
+
+def day_ranges(k0, n):
+    """The 24-hour ranges of the days k0 .. k0+n-1 of the run.
+
+    The range of day k is "24(k-1)_24k", so the first day is "0_24".
+    """
+    return ["%d_%d" % (24 * k, 24 * (k + 1)) for k in range(k0, k0 + n)]
+
+
+def submit(s, run_date, run_time, variable, leadtimes):
+    """-> the job id of the request."""
+    import fetch_polar_ec46 as FP
+    req = {"origin": "ecmwf",
+           "year": "%04d" % run_date.year, "month": "%02d" % run_date.month,
+           "day": "%02d" % run_date.day, "time": run_time,
+           "level_type": "single_level",
+           "variable": [variable],
+           "forecast_type": ["control_forecast", "perturbed_forecast"],
+           "leadtime_hour": list(leadtimes),
+           "area": [-90.0, -180.0, 90.0, 180.0],
+           "data_format": "grib"}
+    r = s.post(FP.EXEC, json={"inputs": req,
+                              "outputs": {"asset": {"value": {"type": "file"}}}},
+               timeout=900)
+    if r.status_code == 403:
+        raise SystemExit(FP.licence_refusal(r))
+    if r.status_code >= 400:
+        raise RuntimeError("submit failed HTTP %d: %s" % (r.status_code, r.text[:300]))
+    j = r.json()
+    return j.get("jobID") or j.get("processID")
+
+
+def download_all(s, jid, out_dir):
+    """Every asset of a job, one file each.
+
+    THE STORE MAKES ONE ASSET PER VARIABLE.  The polar script only ever
+    asked for one variable, so it took the first link; a request for two
+    variables comes back with two, and the second one has to be fetched as
+    well or the precipitation is missing.
+    """
+    import fetch_polar_ec46 as FP
+    os.makedirs(out_dir, exist_ok=True)
+    r = s.get("%s/retrieve/v1/jobs/%s/results" % (FP.ECDS, jid), timeout=120)
+    res = r.json()
+    asset = res.get("asset") or {}
+    value = asset.get("value") or {}
+    links = []
+    if "href" in value:
+        links.append(value["href"])
+    for extra in (asset.get("additional") or []):
+        v = extra.get("value") or {}
+        if "href" in v:
+            links.append(v["href"])
+    paths = []
+    for i, link in enumerate(links):
+        p = os.path.join(out_dir, "chunk_%02d.grib" % i)
+        with s.get(link, stream=True, timeout=1800) as dr:
+            with open(p + ".part", "wb") as fh:
+                for chunk in dr.iter_content(4 * 1024 * 1024):
+                    if chunk:
+                        fh.write(chunk)
+        os.replace(p + ".part", p)
+        paths.append(p)
+    return paths
+
+
+def decode(paths):
+    """-> the messages of a chunk, grouped by variable and lead time.
+
+    `tp` is keyed by the step (the accumulation since the start of the
+    forecast) and `2t` by the range's end (the daily average); both are
+    keyed by the member number.
+    """
+    import eccodes
+    tp = {}
+    t2 = {}
+    members = set()
+    lat = lon = None
+    for p in paths:
+        with open(p, "rb") as f:
+            while True:
+                try:
+                    gid = eccodes.codes_grib_new_from_file(f)
+                except Exception:
+                    break
+                if gid is None:
+                    break
+                try:
+                    var = eccodes.codes_get(gid, "shortName")
+                    step = str(eccodes.codes_get(gid, "step"))
+                    num = int(eccodes.codes_get(gid, "number"))
+                    vals = np.asarray(eccodes.codes_get_array(gid, "values"),
+                                      np.float32)
+                    if lat is None:
+                        la = np.asarray(eccodes.codes_get_array(gid, "latitudes"),
+                                        float)
+                        lo = np.asarray(eccodes.codes_get_array(gid, "longitudes"),
+                                        float)
+                        lat, lon = la, lo
+                    members.add(num)
+                    if var == "tp":
+                        tp.setdefault(int(step), {})[num] = vals
+                    elif var == "2t":
+                        # the step of a daily average is written "24-48"
+                        end = int(step.split("-")[-1])
+                        t2.setdefault(end, {})[num] = vals
+                except Exception:
+                    pass
+                eccodes.codes_release(gid)
+    return tp, t2, members, lat, lon
+
+
+def daily_snowfall(tp, t2, k0, n):
+    """-> the ensemble mean's daily snowfall, in mm w.e.
+
+    The precipitation of a day is the difference between the step that
+    ends the day and the step that ended the day before; the fraction
+    that falls as snow comes from the day's own mean temperature.
+    """
+    out = np.zeros((n, NJ, NI), np.float64)
+    for k in range(k0, k0 + n):
+        h = 24 * (k + 1)
+        cum = tp.get(h)
+        prev = tp.get(h - 24)
+        temp = t2.get(h)
+        if cum is None or temp is None:
+            raise RuntimeError("day %d: the store sent no %s"
+                               % (k + 1, "precipitation" if cum is None
+                                  else "temperature"))
+        nums = sorted(set(cum) & set(temp))
+        if not nums:
+            raise RuntimeError("day %d: no member has both" % (k + 1))
+        acc = np.zeros((NJ, NI), np.float64)
+        for num in nums:
+            inc = cum[num].astype(np.float64)
+            if prev is not None and num in prev:
+                inc = inc - prev[num].astype(np.float64)
+            # the fraction of the day cold enough to snow
+            frac = np.clip(0.5 - (temp[num].astype(np.float64) - T0) / SNOW_BAND,
+                           0.0, 1.0)
+            acc += inc * frac
+        out[k - k0] = acc / len(nums)
+    return out
+
+
+def main():
+    import fetch_polar_ec46 as FP
+    run_date = None
+    run_time = "00:00"
+    if "--run" in sys.argv:
+        v = sys.argv[sys.argv.index("--run") + 1]
+        run_date = datetime.date(int(v[:4]), int(v[5:7]), int(v[8:10]))
+    ndays = NDAYS
+    if "--days" in sys.argv:
+        ndays = int(sys.argv[sys.argv.index("--days") + 1])
+
+    s = FP.session()
+    if run_date is None:
+        found = site_run()
+        if found is None:
+            d, t, _ = FP.latest_run(s)
+            if d is None:
+                print("   the store has no EC46 run that serves the window")
+                return 1
+            run_date, run_time = d, t
+        else:
+            run_date, run_time = found
+    log("the run: %s %s" % (run_date, run_time))
+
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(CACHE, exist_ok=True)
+
+    all_days = []
+    all_snow = []
+    lat = lon = None
+    for k0 in range(0, ndays, CHUNK_DAYS):
+        n = min(CHUNK_DAYS, ndays - k0)
+        cdir = os.path.join(CACHE, "%s_%02d" % (run_date, k0))
+        paths = sorted([os.path.join(cdir, f) for f in os.listdir(cdir)
+                        if f.endswith(".grib")]) if os.path.isdir(cdir) else []
+        if len(paths) < 2:
+            # THE STORE FAILS A JOB NOW AND THEN (measured 30 November
+            # 2026: the very same request failed three times in a row and
+            # then served the next minute), so a failure is a reason to
+            # ask again, not to give up.
+            ok = False
+            for attempt in range(6):
+                jid = submit(s, run_date, run_time, "total_precipitation",
+                             day_steps(k0, n))
+                log("submitted the precipitation for days %d-%d (job %s)"
+                    % (k0 + 1, k0 + n, jid[:8]))
+                what = FP.wait(s, jid)
+                if what == "done":
+                    paths = download_all(s, jid, cdir)
+                    ok = True
+                    break
+                log("   the store answered '%s' - asking again" % what)
+                FP.wait_for_queue(s, 1, tries=60)
+            if not ok:
+                log("   the store would not serve the precipitation for days"
+                    " %d-%d" % (k0 + 1, k0 + n))
+                return 1
+            jid = None
+            for attempt in range(6):
+                jid = submit(s, run_date, run_time, "2_m_temperature",
+                             day_ranges(k0, n))
+                log("submitted the temperature for days %d-%d (job %s)"
+                    % (k0 + 1, k0 + n, jid[:8]))
+                what = FP.wait(s, jid)
+                if what == "done":
+                    paths = paths + download_all(s, jid, cdir)
+                    break
+                log("   the store answered '%s' for the temperature"
+                    " - asking again" % what)
+                FP.wait_for_queue(s, 1, tries=60)
+            else:
+                log("   the store would not serve the temperature for days"
+                    " %d-%d" % (k0 + 1, k0 + n))
+                return 1
+        tp, t2, members, la, lo = decode(paths)
+        lat, lon = la, lo
+        snow = daily_snowfall(tp, t2, k0, n)
+        all_snow.append(snow)
+        all_days += [(run_date + datetime.timedelta(days=k + 1)).isoformat()
+                     for k in range(k0, k0 + n)]
+        for p in paths:
+            os.remove(p)
+        log("days %d-%d: %d member(s), max %.1f mm w.e."
+            % (k0 + 1, k0 + n, len(members), float(np.nanmax(snow))))
+
+    snow = np.concatenate(all_snow, axis=0)
+    # the water equivalent in METRES, the site's convention
+    np.savez_compressed(
+        os.path.join(OUT, "snowfall_daily.npz"),
+        days=np.array(all_days),
+        lat=np.asarray(lat, float),
+        lon=np.asarray(lon, float),
+        values=(snow / 1000.0)[None, :, :, :].astype(np.float32),
+        meta=np.array(json.dumps(dict(
+            tag=TAG, name="ECMWF EC46", init=run_date.isoformat(),
+            members=len(members), source="ECMWF's own store (the ECDS "
+                                        "s2s-forecasts process), the 46-day "
+                                        "system",
+            note="the ensemble mean's daily snowfall: the day's "
+                 "precipitation times the fraction of the day cold enough "
+                 "to snow, from the model's own 2 m temperature"))))
+    log("wrote %s" % os.path.join(OUT, "snowfall_daily.npz"))
+    with open(os.path.join(OUT, "snowfall_daily.json"), "w") as fh:
+        json.dump({"run": run_date.isoformat(), "days": len(all_days),
+                   "first": all_days[0] if all_days else None,
+                   "last": all_days[-1] if all_days else None,
+                   "members": len(members)}, fh, indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
