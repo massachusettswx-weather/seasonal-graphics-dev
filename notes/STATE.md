@@ -2132,19 +2132,36 @@ with it.
 
 ### 1. THE PAGES DEPLOY (the one the owner saw) - FIXED AND PROVEN
 
-**THE CAUSE WAS A RACE, NOT A BROKEN BUILD.** The upload succeeds and the
-deploy then lists the run's artifacts **once**, a fraction of a second
-later; the list is simply late, and the failures lose the coin toss.
-All five recent failures were that one step and nothing else.
+**THE CAUSE WAS A RACE, NOT A BROKEN BUILD - BUT THE DEPLOY READS A
+DIFFERENT LIST THAN THE REST API.** All five recent failures were that
+one step and nothing else. The upload succeeds, and the deploy then asks
+the **actions results service** for the run's artifacts - the internal
+twirp endpoint
+`/twirp/github.actions.results.api.v1.ArtifactService/ListArtifacts` -
+and that service has not registered the artifact yet, so its list comes
+back empty. The REST API (`/repos/.../actions/runs/{id}/artifacts`) is
+a DIFFERENT service and is much quicker: the artifact is in the REST
+list within a second.
 
-**THE FIX** (`a312d56`, `b4dbafc`): the workflow waits for the artifact to
-become visible (it polls the API), the deploy is run again if it still
-cannot see it, and a deploy that still fails alarms only when the charts
-are published.
+**THE FIRST FIX POLLED THE WRONG LIST** (`a312d56`, `b4dbafc`): it waited
+for the artifact to appear in the REST list. On run 46335460927 the wait
+said "the artifact is visible (after 1 tries)" and the deploy still
+found an empty list - twice - so that run did not deploy the site at
+all; the job stayed green only because a failed deploy is tolerated
+while the charts are unpublished.
+
+**THE FIX THAT WORKS IS ROOM, NOT A POLL** (`8a76563`): the deploy is
+tried three times with a growing wait between the tries - 30 s after the
+upload, then 60 s later, then 90 s later. The REST poll is kept as a
+diagnostic (it confirms the UPLOAD landed). A deploy that still fails
+alarms only when the charts are published.
 
 **PROVEN LIVE:** `a312d56` (finished 01:27Z) and `b4dbafc` (finished
-01:30Z) are both green, and in both the wait succeeded and the deploy
-succeeded on the first attempt - the retry was skipped.
+01:30Z) are both green; the corrected workflow is verified on run
+46336212661.
+
+**THE LESSON:** two services, two lists - check which service the
+consumer actually reads before you poll one of them.
 
 ### 2. THE DECEMBER CLIMATOLOGY TIME BOMB (found on 30 November 2026)
 
