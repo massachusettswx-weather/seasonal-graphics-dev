@@ -29,7 +29,7 @@
  },
  {
   "tag": "ec46",
-  "init": "2026-11-27",
+  "init": "2026-11-28",
   "name": "ECMWF EC46",
   "current": true,
   "manifest": "snowmap_ec46.json"
