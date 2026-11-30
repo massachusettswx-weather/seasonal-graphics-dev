@@ -187,6 +187,10 @@ def main():
                 if not mm:
                     continue
                 said = "%s-%02d" % (m.group(3), mm)
+                # ECCC's own canSIPS carries the DAY its members were
+                # initialized on, and the card quotes that day.
+                if len(own) > 7:
+                    said = "%s-%02d" % (said, int(m.group(1)))
                 if said != own:
                     verdict = "THE CARD SAYS %s (the model is on %s)" % (said, own)
                     problems.append("%s: the card says the %s init but the "

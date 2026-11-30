@@ -45,7 +45,10 @@ def init_text(init):
     """'1 Nov 2026' for an init like '2026-11'.
 
     A seasonal run starts on the first of its month, so that is the date
-    the cards quote.
+    the cards quote.  ECCC's own canSIPS is the exception: its members
+    are initialized on the LAST day of the month before the forecast
+    starts, and it carries that day ('2026-11-30'), so the card quotes
+    '30 Nov 2026'.
     """
     if not init or len(init) < 7:
         return ""
@@ -55,8 +58,13 @@ def init_text(init):
         return ""
     if not 1 <= m <= 12:
         return ""
+    day = 1
+    # '2026-11-30': the month ends at the seventh character and the day
+    # is the last two.
+    if len(init) >= 10 and init[7] == "-" and init[8:10].isdigit():
+        day = int(init[8:10])
     abbr = [k for k, v in MONTH_ABBR.items() if v == FULLMONTHS[m - 1]]
-    return "1 %s %s" % (abbr[0] if abbr else FULLMONTHS[m - 1], init[:4])
+    return "%d %s %s" % (day, abbr[0] if abbr else FULLMONTHS[m - 1], init[:4])
 
 # the model registry: id -> display info
 MODELS = {
@@ -67,7 +75,11 @@ MODELS = {
     "eccc-cansips":    ("ECCC canSIPS",
                         "Environment Canada canSIPS \u00b7 40-member "
                         "multi-model ensemble \u00b7 ECCC's own release, "
-                        "issued on the 1st of the month \u00b7 "
+                        "init 1 Nov 2026 \u00b7 written on the last day of "
+                        "the month before the forecast starts (measured: the "
+                        "December product was written on 30 November 2026 at "
+                        "12:36 UTC) and ten days before the C3S archive "
+                        "releases the same two systems on the 10th \u00b7 "
                         "CanESM5.1p1bc and GEM5.2-NEMO, twenty members "
                         "each. Both systems run on the same grid and the same "
                         "lead months, so every panel on this card is the mean "
@@ -76,7 +88,7 @@ MODELS = {
                         "this card's 10 hPa wind and its ENSO plume are the "
                         "C3S archive's release of the same two systems \u2014 "
                         "the one of the 10th \u2014 while the snowfall "
-                        "follows ECCC's own release on the 1st."),
+                        "follows ECCC's own release."),
     "cmcc-sps4":       ("CMCC SPS4",
                         "CMCC SPS4 \u00b7 ensemble \u00b7 init 1 Oct 2026"),
     "dwd-gcfs2":       ("DWD GCFS2.2",
@@ -387,11 +399,31 @@ def main():
             # the window the panels actually cover (init -> the end of the
             # last lead month)
             init = st.get("init", "")
-            idate = ("%02d/01/%s" % (int(init[-2:]), init[:4])) if init else ""
+            idate = ""
             edate = ""
             mlabels = [info_of_file(fn)["label"]
                        for k, fn in sorted(d.get("months", []))]
+
+            def month_start(lab):
+                """The first of the month a panel's label names."""
+                parts = (lab or "").split()
+                if not parts:
+                    return ""
+                mm = None
+                for i, (k, v) in enumerate(MONTH_ABBR.items(), start=1):
+                    if v.lower() == parts[0].lower():
+                        mm = i
+                if not mm:
+                    return ""
+                return "%02d/01/%s" % (mm, parts[-1])
+
+            # THE WINDOW IS THE PANELS' OWN, NOT THE INIT'S.  The panels
+            # start in the forecast's first month, and for ECCC's own
+            # canSIPS that is a month AFTER its init: the members are
+            # initialized on the 30th of November and the forecast starts
+            # in December.  The caption has to say what the panels cover.
             if mlabels:
+                idate = month_start(mlabels[0])
                 lab = mlabels[-1]                      # e.g. "June 2027"
                 parts = lab.split()
                 if not parts:

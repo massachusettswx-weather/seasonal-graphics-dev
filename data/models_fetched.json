@@ -137,16 +137,13 @@
  },
  "eccc-cansips": {
   "centre": "eccc",
-  "init": "2026-11",
-  "leads": 7,
+  "init": "2026-12",
+  "leads": 8,
   "members": 40,
-  "merged_from": [
-   "eccc-canesm5",
-   "eccc-gem5"
-  ],
   "name": "ECCC canSIPS",
-  "note": "until ECCC's own release can be fetched the card carries the archive's pooled product - the two systems as the C3S serves them. ECCC's own release is issued on the 1st of the month, and its 10 hPa panel and its ENSO plume are the archive's release either way.",
-  "system": "cansips"
+  "note": "ECCC's own release, initialized on the last day of the month before the forecast starts (measured: the December product was written on 30 November 2026 at 12:36 UTC), ten days before the C3S archive releases the same two systems on the 10th.  No upper-air field of its own: the card's 10 hPa wind chart is the C3S archive's release of the same two systems.",
+  "source": "ECCC's own canSIPS (the MSC Datamart)",
+  "system": "cansips-msc"
  },
  "eccc-cansips-c3s": {
   "centre": "eccc",

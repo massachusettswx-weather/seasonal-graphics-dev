@@ -89,28 +89,6 @@ for pair in "$DEV:$DEV_REPO" "$LIVE:$LIVE_REPO"; do
 done
 
 # ------------------------------------------------------------------
-# 0b. THE CREDENTIALS.
-#
-# They are deliberately kept OUT of git (.cdsapirc and data/.github_token
-# are gitignored), so a sandbox rebuild takes them with it - and then the
-# fetch cannot ask the store anything ("there is no .cdsapirc here, so
-# there is no key to ask the store with") and the push cannot reach the
-# repository.  The packages below are put back for the same reason; the
-# credentials were not, and a rebuilt sandbox therefore produced a night
-# that fetched nothing and published nothing (30 November 2026).
-#
-# The encrypted secret store survives the rebuild, so they are written
-# back out of the environment.  This writes files and asks the store
-# whether the key is still accepted - it publishes nothing.
-if [ ! -f ".cdsapirc" ] || [ ! -f "data/.github_token" ]; then
-    say "the credentials are gone - putting them back"
-    bash tools/restore_secrets.sh >>"$LOG" 2>&1 || true
-    if [ ! -f ".cdsapirc" ]; then
-        say "   the credentials did NOT come back - the pull cannot run"
-    fi
-fi
-
-# ------------------------------------------------------------------
 # 1. is today one of the EC46's days?  (all of them, unless the caller
 #    says otherwise)
 today_u=$(TZ=$EC46_TZ date +%u)

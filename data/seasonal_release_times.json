@@ -59,6 +59,22 @@
     "seen_at": "2026-11-11T17:27:03Z"
    }
   },
+  "eccc-cansips": {
+   "2026-11-30": {
+    "delay_hours": 23.83,
+    "first_checked": "2026-11-30T23:49:39Z",
+    "nominal": "2026-11-30T00:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-30T23:49:39Z"
+   },
+   "2026-12": {
+    "delay_hours": -0.15,
+    "first_checked": "2026-11-30T23:50:58Z",
+    "nominal": "2026-12-01T00:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-30T23:50:58Z"
+   }
+  },
   "eccc-gem5": {
    "2026-11": {
     "delay_hours": 29.45,

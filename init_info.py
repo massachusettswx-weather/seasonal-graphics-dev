@@ -143,10 +143,15 @@ NOAA_PRODUCTS = ("cfsv2", "sfsv1")
 #
 #   cfsv2          - the 1st of the month, at 00:00 UTC
 #   sfsv1          - the 6th of the month, at 00:00 UTC
-#   eccc-cansips   - ECCC's OWN canSIPS, issued on the 1st of the month
-#                    (its members are initialised on the last day of the
-#                    month and four days before that, which is what the
-#                    owner remembered as "November 30th")
+#   eccc-cansips   - ECCC's OWN canSIPS.  The clock is the fallback and
+#                    the DATA is the authority (see DATA_DRIVEN below),
+#                    because the product does not arrive on the 1st: it
+#                    is written on the LAST DAY of the month before the
+#                    forecast starts - measured on 30 November 2026, the
+#                    December product was written at 12:36:38 GMT on the
+#                    30th of November, and the November one at 13:38 on
+#                    the 31st of October - and it carries that day as its
+#                    init (the "November 30th" the owner remembered).
 #   eccc-cansips-c3s - the same two systems as the C3S archive serves
 #                    them, which the archive releases on the 10th at
 #                    12:00 UTC - this is the multi-model mean's ECCC

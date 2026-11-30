@@ -139,10 +139,9 @@ def check(d, tags, init=None):
         if want != init_info.newest_init(tag, at):
             # an init that is not the newest one any more - its release
             # was in an earlier month
-            y, mth = want.split("-")
-            day, hour = init_info.clock_of(tag)
-            nominal = datetime.datetime(int(y), int(mth), day, hour,
-                                        tzinfo=datetime.timezone.utc)
+            nominal = nominal_for(tag, want)
+            if nominal is None:
+                nominal = init_info.release_when(tag, at)
         m["nominal"] = stamp(nominal)
         m.setdefault("first_checked", stamp(at))
         have = init_info.recorded_init(tag)
@@ -158,6 +157,29 @@ def check(d, tags, init=None):
     return d
 
 
+def nominal_for(tag, init):
+    """The moment the init was due.
+
+    The init is usually a month ("2026-11") and the centre's clock says
+    which day of it and at what hour.  ECCC's own canSIPS is the one
+    that carries a DAY ("2026-11-30"): its members are initialized on
+    the last day of the month before the forecast starts, and the
+    product is written a little after midday UTC (measured: the
+    December product at 12:36:38 GMT on 30 November 2026).  So for that
+    init the nominal moment is the init's own day - the delay is then
+    measured against the truth and not against a promise of the 1st.
+    """
+    parts = (init or "").split("-")
+    day, hour = init_info.clock_of(tag)
+    if len(parts) >= 3 and parts[2].isdigit():
+        return datetime.datetime(int(parts[0]), int(parts[1]), int(parts[2]),
+                                 hour, tzinfo=datetime.timezone.utc)
+    if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        return None
+    return datetime.datetime(int(parts[0]), int(parts[1]), day, hour,
+                             tzinfo=datetime.timezone.utc)
+
+
 def check_noaa(d, tag, at):
     """Record the arrival of a product whose init comes out of the data.
 
@@ -170,10 +192,9 @@ def check_noaa(d, tag, at):
     measured = d.setdefault("measured", {}).setdefault(tag, {})
     if have in measured and measured[have].get("seen_at"):
         return                      # already recorded
-    y, mth = have.split("-")
-    day, hour = init_info.clock_of(tag)
-    nominal = datetime.datetime(int(y), int(mth), day, hour,
-                                tzinfo=datetime.timezone.utc)
+    nominal = nominal_for(tag, have)
+    if nominal is None:
+        return
     m = entry(d, tag, have)
     m["nominal"] = stamp(nominal)
     m["seen_at"] = stamp(at)
@@ -208,10 +229,9 @@ def seed(d, pairs):
         t = parse(when)
         init = (init.strip() or init_info.newest_init(tag, t))
         m = entry(d, tag, init)
-        y, mth = init.split("-")
-        day, hour = init_info.clock_of(tag)
-        nominal = datetime.datetime(int(y), int(mth), day, hour,
-                                    tzinfo=datetime.timezone.utc)
+        nominal = nominal_for(tag, init)
+        if nominal is None:
+            continue
         m["nominal"] = stamp(nominal)
         m["seen_at"] = stamp(t)
         m["first_checked"] = stamp(t)

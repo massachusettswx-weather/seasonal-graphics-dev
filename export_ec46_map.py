@@ -67,48 +67,6 @@ def log(msg):
     print("   %s" % msg, flush=True)
 
 
-def bring_index_forward(init):
-    """Put the EC46's label in the maps index on the run just written.
-
-    THE MAPS PAGE'S PICKER is built from docs/data/maps_index.json, and
-    only export_snow_map.py writes that file.  So when the EC46's own
-    export draws a new run, the picker kept showing the OLD run: the
-    map and its section a day apart, which is the thing this house
-    checks for.  The label is taken from the manifest - the run the map
-    is drawn from - and this is the same entry write_index() would
-    write, so the file is the same either way.
-
-    The other models' entries are left exactly as they are: this file
-    is not the EC46's to rewrite.
-    """
-    p = os.path.join(OUT, "maps_index.json")
-    if not os.path.exists(p):
-        log("there is no maps index at %s - the label is left alone"
-            % os.path.relpath(p, HERE))
-        return
-    try:
-        index = json.load(open(p))
-    except Exception as e:
-        log("the maps index could not be read (%s) - the label is left alone"
-            % e)
-        return
-    if not isinstance(index, list):
-        log("the maps index is not a list - the label is left alone")
-        return
-    hits = 0
-    for e in index:
-        if isinstance(e, dict) and e.get("tag") == TAG:
-            if e.get("init") != init:
-                e["init"] = init
-                hits += 1
-    if not hits:
-        log("the maps index has no %s entry to bring forward" % TAG)
-        return
-    with open(p, "w") as f:
-        json.dump(index, f, indent=1)
-    log("the maps index: the %s label is now the %s run" % (TAG, init))
-
-
 def align_clim(clim, nlat, nlon):
     """The ERA5 daily climatology on the model's grid.
 
@@ -318,7 +276,6 @@ def main():
     log("wrote %s: %d five-day window(s), %d seven-day window(s), the run's"
         " total and the run's anomaly"
         % (os.path.relpath(path, HERE), len(files["5"]), len(files["7"])))
-    bring_index_forward(out["init"])
     return 0
 
 

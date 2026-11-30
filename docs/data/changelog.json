@@ -1,10 +1,47 @@
 {
  "current": {
-  "version": "20261130191527",
-  "sha": "01414f8",
+  "version": "20261130235917",
+  "sha": "2ca41ac",
   "date": "2026-11-30"
  },
  "entries": [
+  {
+   "version": "20261130235634",
+   "date": "2026-11-30",
+   "sha": "2ca41ac",
+   "subject": "ECCC's own canSIPS on the card: the 2026-12 product",
+   "detail": "The card now carries ECCC's own release - the forty members, the seven lead months from December 2026 - and the multi-model mean's ECCC member keeps the archive's pooled pair, which arrives on the 10th. The panels are drawn, the map is exported, the registry carries the card's own init, and the audit says COHERENT: the card on 2026-12 and the mean's member on 2026-11.",
+   "changes": []
+  },
+  {
+   "version": "20261130191555",
+   "date": "2026-11-30",
+   "sha": "bca2599",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "71c9777aabaa61769d7fe27be09cf23f6be44c00",
+     "date": "2026-11-30",
+     "subject": "The state: the EC46's map and its section were two days apart",
+     "detail": "The measurement, the cause (the jobs state, whose first entry is the oldest run the site ever had), the polar fetch that could not finish a run that was cut short, the run's own parser and its ':0Z' cycle, the nightly job that published the map before the section and could hold the owner's window up, and the test that now holds the two halves of the product to the same run."
+    },
+    {
+     "sha": "eef0f73db7135c24aaa0c4cb43fd25db2bd6ebb2",
+     "date": "2026-11-30",
+     "subject": "ECCC's own canSIPS on the card, and the route to it",
+     "detail": "THE ROUTE WAS NOT DEAD, ONLY ONE HOST WAS. Every Government of Canada host that this sandbox names is refused by the TLS gateway - the handshake reads 0 bytes - but the collection's own host serves the same tree, and the December product was on it at 12:36:38 GMT on 30 November 2026: the same 1452 files as the November product, so it is whole. The fetch tries the canonical host first and falls back to the second."
+    }
+   ]
+  },
+  {
+   "version": "20261130191548",
+   "date": "2026-11-30",
+   "sha": "af660e2",
+   "subject": "The EC46's map on the 2026-11-27 run, the same run as its section",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261130185600",
    "date": "2026-11-30",

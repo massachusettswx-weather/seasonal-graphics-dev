@@ -71,7 +71,18 @@ MDIR = os.path.join(DATA, "models")
 TAG = "eccc-cansips"
 NAME = "ECCC canSIPS"
 
-BASE = "https://dd.weather.gc.ca/today/model_cansips/100km"
+# THE DATAMART'S OWN HOST, AND A SECOND ONE THAT SERVES THE SAME TREE.
+#
+# The canonical host is refused by this sandbox's TLS gateway - the
+# handshake reads 0 bytes - and the collection's own host serves the
+# same directory tree.  Measured on 30 November 2026: that host's
+# listing of forecast/2026/12 carried the same 1452 files as
+# forecast/2026/11 (the same inventory, so the product is whole), and
+# the files' own Last-Modified was 12:36:38 GMT on the 30th of
+# November - the December product, the day it was written.  So the
+# fetch tries the canonical host first and falls back to the second.
+BASES = ("https://dd.weather.gc.ca/today/model_cansips/100km",
+         "https://hpfx.collab.science.gc.ca/today/model_cansips/100km")
 CACHE = os.path.join(DATA, "cansips_msc")
 
 # the members' own structure, from ECCC's readme: members 1-10 and 21-30
@@ -91,6 +102,21 @@ MONTHLY_LEADS = 7
 
 def log(msg):
     print("   %s" % msg, flush=True)
+
+
+def init_of_product(y, m):
+    """The initialization date of ECCC's product for the month (y, m).
+
+    ECCC builds the product for the month M from runs initialized on the
+    LAST DAY of the month before (members 1-10 and 21-30) and four days
+    before that (members 11-20 and 31-40).  Measured: the product for
+    December 2026 was written at 12:36:38 GMT on the 30th of November
+    2026, and the product for November 2026 at 13:38 on the 31st of
+    October.  So the card's init is that day - the "November 30th" the
+    owner remembered - and not the month the forecast starts in.
+    """
+    py, pm = (y - 1, 12) if m == 1 else (y, m - 1)
+    return "%04d-%02d-%02d" % (py, pm, calendar.monthrange(py, pm)[1])
 
 
 def fetch_url(url, timeout=120):
@@ -154,8 +180,24 @@ def decode(path):
                 la = np.asarray(eccodes.codes_get_array(gid, "latitudes"), float)
                 lo = np.asarray(eccodes.codes_get_array(gid, "longitudes"), float)
                 vals = np.asarray(eccodes.codes_get_array(gid, "values"), float)
+                ni = int(eccodes.codes_get(gid, "Ni"))
+                nj = int(eccodes.codes_get(gid, "Nj"))
+                # THE VALUES COME BACK FLAT: one long array of the grid,
+                # row by row, with the LONGITUDE varying fastest.  The
+                # latitudes and the longitudes come back the same way -
+                # one value per grid point - so the grid's own edges are
+                # taken from the first row and the first column.
+                #
+                # The first run against the real datamart (30 November
+                # 2026) took the flat array for a field and handed the
+                # renderers a 64800-point "latitude".
+                vals = vals.reshape(nj, ni)
                 if lat is None:
-                    lat, lon = la, lo
+                    # THE LONGITUDE VARIES FASTEST: a row of the grid is
+                    # ni points long, so the distinct latitudes are every
+                    # ni-th value and the distinct longitudes are the
+                    # FIRST ROW.
+                    lat, lon = la[::ni][:nj], lo[:ni]
                 recs.append(((month.year, month.month), vals))
             except Exception:
                 pass
@@ -212,7 +254,14 @@ def era5_climatology(lon, lat, months):
     the NOAA CFSv2 card carries, and it is only used until the
     model's own hindcast has been downloaded.
     """
-    for name in ("era5_snow_clim_arco_conus.npz", "era5_snow_clim_arco.npz"):
+    # THE GLOBAL FILE FIRST.  There are three: a global one (1.5 deg),
+    # a CONUS one and a small sample, and the list used to start at the
+    # CONUS one - so a GLOBAL model's baseline was a corner of the world
+    # and most of the anomaly panels would have been the model's own
+    # snowfall wearing a baseline's name.
+    for name in ("era5_snow_clim_arco_global.npz",
+                 "era5_snow_clim_arco_conus.npz",
+                 "era5_snow_clim_arco.npz"):
         p = os.path.join(DATA, name)
         if os.path.exists(p):
             break
@@ -222,6 +271,11 @@ def era5_climatology(lon, lat, months):
     clat = np.asarray(d["lat"], float)
     clon = np.asarray(d["lon"], float)
     clon = np.where(clon > 180, clon - 360, clon)
+    # A BASELINE THAT DOES NOT COVER THE MODEL'S OWN GRID IS NOT USED.
+    lat = np.asarray(lat, float)
+    if (float(clat.max()) < float(lat.max()) - 1.0
+            or float(clat.min()) > float(lat.min()) + 1.0):
+        return None
     clim = np.asarray(d["clim"], float)       # (nmonth, nlat, nlon) mm
     cmon = [int(x) for x in d["months"]]
     out = []
@@ -235,9 +289,22 @@ def era5_climatology(lon, lat, months):
 
 def interp(src, slat, slon, lat, lon):
     """The source field on the target grid - nearest in latitude, linear
-    in longitude (the same interpolation the CFSv2 route uses)."""
+    in longitude (the same interpolation the CFSv2 route uses).
+
+    THE LONGITUDES HAVE TO BE ON THE SAME FOOTING ON BOTH SIDES.  The
+    climatology's are wrapped to -180..180 and the model's own run from
+    0.5 to 359.5, so without this the eastern half of the model was
+    matched to the MIRROR of the climatology's western half.
+    """
+    lon = np.asarray(lon, float)
+    lon = np.where(lon > 180, lon - 360, lon)
+    # THE SOURCE INDEX FOR EVERY POINT OF THE TARGET GRID.  The
+    # difference matrix is (target, source), so the reduction is over the
+    # SOURCE axis - it was over the target axis, and the index it
+    # produced (358) pointed past the end of the source's own 240
+    # longitudes.  The first run against the real datamart died on it.
     i = np.abs(slat[None, :] - lat[:, None]).argmin(axis=1)
-    j = np.abs(slon[None, :] - lon[:, None]).argmin(axis=0)
+    j = np.abs(slon[None, :] - lon[:, None]).argmin(axis=1)
     return src[np.ix_(i, j)]
 
 
@@ -297,16 +364,19 @@ def fetch(init=None, do_hindcast=False):
     names = []
     url = ""
     init = None
-    for (y, m) in candidates:
-        u = "%s/forecast/%04d/%02d/" % (BASE, y, m)
-        log("the datamart: %s" % u)
-        try:
-            n = listing(u)
-        except Exception as e:
-            log("   not reachable (%s)" % str(e)[:90])
-            continue
-        if n:
-            names, url, init = n, u, (y, m)
+    for base in BASES:
+        for (y, m) in candidates:
+            u = "%s/forecast/%04d/%02d/" % (base, y, m)
+            log("the datamart: %s" % u)
+            try:
+                n = listing(u)
+            except Exception as e:
+                log("   not reachable (%s)" % str(e)[:90])
+                continue
+            if n:
+                names, url, init = n, u, (y, m)
+                break
+        if names:
             break
     if not names:
         log("THE ECCC's OWN RELEASE COULD NOT BE REACHED from here.")
@@ -314,7 +384,17 @@ def fetch(init=None, do_hindcast=False):
             "fetched from this machine")
         return 0
     y, m = init
-    log("the release: %04d-%02d" % init)
+    # THE INIT IS THE PRODUCT'S OWN MONTH - "2026-12" - because that is
+    # what ECCC calls it (the datamart's file names are 202612_...) and
+    # because it is the first month of the forecast, which is what every
+    # other card's init is too.  The members are initialized on the last
+    # day of the month BEFORE (and, for a second group of them, four days
+    # before that), and the product is written the same day - measured:
+    # the December product was written at 12:36:38 GMT on 30 November
+    # 2026.  So the card's note says that, and the card's init says the
+    # month the forecast starts in.
+    label = "%04d-%02d" % init
+    log("the release: %s, written on %s" % (label, init_of_product(y, m)))
 
     want = {}
     for n in names:
@@ -322,10 +402,30 @@ def fetch(init=None, do_hindcast=False):
         if not k:
             continue
         lead = int(k.group(1))
-        if lead > LEADS:
+        # THE LEADS THIS SITE DRAWS ARE P00M TO P07M.  The datamart
+        # carries the product out to P11M, and the test was "more than
+        # eight", which let P08M through and then asked for a list that
+        # has no ninth entry - the first run against the real datamart
+        # died on it.
+        if lead >= LEADS:
             continue
-        for var in ("PrecipRate", "AirTemp", "SeaSfcHeight-Geoid"):
-            if ("_MSC_CanSIPS_%s_" % var) in n and n not in want:
+        # THE LEVEL MATTERS, AND IT IS NOT A MATTER OF THE VARIABLE'S
+        # NAME.  ECCC publishes the 2 m temperature AND the 850 hPa
+        # temperature under the same variable name (AirTemp), and the
+        # release carries both: the first run against the real datamart
+        # (30 November 2026) took them both, and the snow fraction was
+        # then the MEAN of a surface and an upper-air temperature.  The
+        # snow falls where the SURFACE is cold, so the 2 m file is the
+        # one that counts, and the 850 hPa one is not wanted at all.
+        # THE SEA SURFACE TEMPERATURE CARRIES NO LEVEL SEGMENT: its name
+        # is "202612_MSC_CanSIPS_SeaSfcHeight-Geoid_LatLon1.0_P00M.grib2"
+        # and not "..._Sfc_...", so a level-qualified pattern finds
+        # nothing and the card's own SST is never fetched.
+        for var, pat in (("PrecipRate", "_MSC_CanSIPS_PrecipRate_Sfc_"),
+                         ("AirTemp", "_MSC_CanSIPS_AirTemp_AGL-2m_"),
+                         ("SeaSfcHeight-Geoid",
+                          "_MSC_CanSIPS_SeaSfcHeight-Geoid_")):
+            if pat in n and n not in want:
                 want[n] = (var, lead)
 
     d = os.path.join(MDIR, TAG)
@@ -377,7 +477,7 @@ def fetch(init=None, do_hindcast=False):
                         member_numbers=np.arange(1, MEMBERS + 1),
                         values=packed, lat=la, lon=lo,
                         meta=np.array(json.dumps(
-                            dict(tag=TAG, name=NAME, init="%04d-%02d" % init,
+                            dict(tag=TAG, name=NAME, init=label,
                                  members=MEMBERS,
                                  source="ECCC's own canSIPS, the MSC Datamart",
                                  note="the snowfall is derived: the "
@@ -400,7 +500,11 @@ def fetch(init=None, do_hindcast=False):
         np.savez_compressed(os.path.join(d, "snowfall_ext.npz"),
                             months=np.array(["%04d-%02d" % months[MONTHLY_LEADS]]),
                             lat=la2, lon=lo2,
-                            acc=ext[None, :, :, :].astype(np.float32),
+                            meta=np.array(json.dumps(dict(init=label))),
+                            # (members, months, lat, lon): the ensemble
+                            # mean is one member, and the extension is
+                            # one month.  The reader indexes it that way.
+                            acc=ext[None, None, :, :].astype(np.float32),
                             ndays=np.array([calendar.monthrange(
                                 *months[MONTHLY_LEADS])[1]]))
         log("the extension (the lead past the sixth) is in place")
@@ -441,7 +545,7 @@ def fetch(init=None, do_hindcast=False):
                             months=np.array(["%04d-%02d" % mm for mm in months]),
                             values=packed, lat=la, lon=lo,
                             meta=np.array(json.dumps(
-                                dict(init="%04d-%02d" % init, note=note))))
+                                dict(init=label, note=note))))
 
     # the sea surface temperature the ENSO plume is built on
     if sst:
@@ -458,15 +562,18 @@ def fetch(init=None, do_hindcast=False):
     sp = os.path.join(DATA, "models_fetched.json")
     st = json.load(open(sp)) if os.path.exists(sp) else {}
     st[TAG] = {"name": NAME, "centre": "eccc", "system": "cansips-msc",
-               "init": "%04d-%02d" % init, "members": MEMBERS,
+               "init": label, "members": MEMBERS,
                "source": "ECCC's own canSIPS (the MSC Datamart)",
                "leads": LEADS,
-               "note": "ECCC's own release, issued on the 1st of the month - "
-                       "nine days before the C3S archive's.  No upper-air "
+               "note": "ECCC's own release, initialized on the last day of "
+                       "the month before the forecast starts (measured: the "
+                       "December product was written on 30 November 2026 at "
+                       "12:36 UTC), ten days before the C3S archive releases "
+                       "the same two systems on the 10th.  No upper-air "
                        "field of its own: the card's 10 hPa wind chart is "
                        "the C3S archive's release of the same two systems."}
     json.dump(st, open(sp, "w"), indent=1, sort_keys=True)
-    log("registered %s on the %04d-%02d init" % (TAG, y, m))
+    log("registered %s on the %s init" % (TAG, label))
 
     # THE ARRIVAL TIME.  The recorder writes down when each new init
     # actually turned up, so the next month's schedule is planned
@@ -474,7 +581,7 @@ def fetch(init=None, do_hindcast=False):
     try:
         import tools.seasonal_release_times as rel
         d = rel.load()
-        rel.seed(d, ["%s=%04d-%02d@%s" % (TAG, y, m, rel.stamp())])
+        rel.seed(d, ["%s=%s@%s" % (TAG, label, rel.stamp())])
         rel.save(d)
         log("the arrival is recorded")
     except Exception as e:

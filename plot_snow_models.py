@@ -416,7 +416,11 @@ def main():
             continue
         name = meta.get("name", tag)
         init = meta.get("init") or init_info.recorded_init(tag)
-        iy, im = int(init[:4]), int(init[-2:])
+        # THE MONTH OF THE INIT IS ALWAYS THE FIFTH AND SIXTH CHARACTERS -
+        # "2026-11" and "2026-11-30" are both read the same way.  The last
+        # two characters are the DAY when the init carries one, and ECCC's
+        # own canSIPS does.
+        iy, im = int(init[:4]), int(init[5:7])
 
         by_step = read_snowfall(fg)
         if not by_step:
@@ -493,7 +497,14 @@ def main():
             anoms.append((m, y, k + 1, monthly_in[k] - cm_in, cm_in))
 
         # ---------------- draw ----------------
-        initlabel = "%s-%s-01 00Z" % (init[:4], init[5:7])
+        # THE INIT LABEL: the day the members were initialized on.  A
+        # seasonal run starts on the first of its month; ECCC's own canSIPS
+        # is initialized on the LAST day of the month before the forecast
+        # starts, and it carries that day.
+        if len(init) >= 10 and init[7] == "-" and init[8:10].isdigit():
+            initlabel = "%s-%s-%s 00Z" % (init[:4], init[5:7], init[8:10])
+        else:
+            initlabel = "%s-%s-01 00Z" % (init[:4], init[5:7])
         # the ECMWF's attribution, on its own systems' graphics
         credit = credit_for(tag)
         # the accumulation window covered by the run: 1st of the first lead
@@ -503,7 +514,10 @@ def main():
         # the run covers the init day up to the end of the last lead month,
         # and never past the hard 01 July 2027 end
         end_date = min(SNOW_END, month_end((y1, m1)) + timedelta(days=1))
-        init_date = date(iy, im, 1)
+        # THE WINDOW STARTS IN THE FIRST LEAD MONTH, not in the init's
+        # month: ECCC's own canSIPS is initialized on the 30th of
+        # November and its first lead month is December.
+        init_date = date(y0, m0, 1)
         window = "%d %s %d to %d %s %d" % (init_date.day, MONTH_NAMES[im - 1], iy,
                                           end_date.day, MONTH_NAMES[end_date.month - 1],
                                           end_date.year)
