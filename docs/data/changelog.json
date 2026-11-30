@@ -1,0 +1,4954 @@
+{
+ "current": {
+  "version": "20261130184630",
+  "sha": "3243bd9",
+  "date": "2026-11-30"
+ },
+ "entries": [
+  {
+   "version": "20261130183244",
+   "date": "2026-11-30",
+   "sha": "bfb24b0",
+   "subject": "The EC46's snowfall: the chunk boundary, and the day's own share",
+   "detail": "THE FIELDS CAME OUT WITH A SPIKE ON THE 15TH, 22ND, 29TH, 36TH AND 43RD DAY - every seventh day, which is every chunk. The run is pulled a week at a time, and the store's accumulation at the step before a chunk's FIRST day is in the chunk before: so that day's share - the difference between the step that ends the day and the step that ended the day before - had nothing to subtract from, and carried the whole accumulation since the start of the run instead. The run's total came to three times the ERA5 climate's, and the spikes were plainly wrong against the days around them.",
+   "changes": [
+    {
+     "sha": "3243bd90836bf847f00bf2b5e58304af8ad0a9f8",
+     "date": "2026-11-30",
+     "subject": "The map script's source, and the EC46's field",
+     "detail": "THE MAP SCRIPT HAS A SOURCE AND A COPY, AND THE SOURCE WAS THE OLD ONE. The build copies assets/js/maps.js into the site, so the source has to carry the changes - and it did not: assets/js/maps.js was still the version from before the tooltip fix and before the tilt slider, so every build put the old script back into the site and undid the work. The two are the same file now, and the test proves it: the source carries the EC46's windows, the tooltip's own rule and the tilt slider, and the source and the site's copy are identical."
+    }
+   ]
+  },
+  {
+   "version": "20261130171025",
+   "date": "2026-11-30",
+   "sha": "a679e2d",
+   "subject": "The map's labels: the tooltip was reading the byte as a level index",
+   "detail": "THE TOOLTIP SAID 131.3 IN OVER A CELL THE COLOUR TABLE HOLDS AT 78.6 IN. The exporter encodes a byte as a position on the LOG ladder between the two ends:",
+   "changes": [
+    {
+     "sha": "f225802544c06316fb2965ef5695ecaddf52f9f8",
+     "date": "2026-11-30",
+     "subject": "The EC46's route, and the site's own two pages",
+     "detail": "THE EC46 ON THE INTERACTIVE MAPS. The owner's ask (30 November 2026): \"create 5 and 7d snowfall anomalies for the 0-46d run as well as regular snowfall, in the snowfall section, but only utilizing the interactive maps\". Three pieces:"
+    }
+   ]
+  },
+  {
+   "version": "20261130163527",
+   "date": "2026-11-30",
+   "sha": "6085fe7",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "6085fe762487166343f4fe3e589a3f974c9e336f",
+     "date": "2026-11-30",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261130163521",
+   "date": "2026-11-30",
+   "sha": "5e9daa9",
+   "subject": "The ECCC canSIPS: one card, and the wind panel that goes with it",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261130083745",
+   "date": "2026-11-30",
+   "sha": "ffe46bd",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9d302b6a30c9432af3043365c23c6a5ea8b379ce",
+     "date": "2026-11-30",
+     "subject": "The ECCC's own canSIPS: the card on the 1st, the mean on the 10th",
+     "detail": "THE OWNER'S DECISION (30 November 2026): \"We would prefer having a singular CanSIPS model 9d earlier, C3S mean wouldn't update until the 10th using whatever guidance has been released before and during C3S\""
+    },
+    {
+     "sha": "0f339d24711348502b72e9e6a7869c71fb56b0e5",
+     "date": "2026-11-30",
+     "subject": "The ECCC split: one card, and the wind panel that goes with it",
+     "detail": "THE SPLIT HAD PUT A SECOND ECCC CARD ON THE SITE. The card is \"eccc-cansips\" and the mean's ECCC member is \"eccc-cansips-c3s\", and the member IS IN THE FETCH STATE - the mean needs it there. Every renderer walks that state file, and five of them carried their own copy of a POOLED_INTO list that named only the two SOURCE systems and not the pooled member. So the member was published as a card of its own: \"registry: 15 model(s)\" with eccc-cansips-c3s beside eccc-cansips, its own snowfall panels, its own plume and its own wind chart."
+    }
+   ]
+  },
+  {
+   "version": "20261130083724",
+   "date": "2026-11-30",
+   "sha": "fc5c8bf",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-30 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261130050050",
+   "date": "2026-11-30",
+   "sha": "81bf149",
+   "subject": "the pages' own copy of the registry: the EPS's run and cycle, and the snowfall page",
+   "detail": "The pages carry their own copy of the registry, and a narrow publisher patches it instead of rebuilding the page. Two things were left behind:",
+   "changes": [
+    {
+     "sha": "2228c15ab6d41dd8a4c81c41c75f81d0d7e5011d",
+     "date": "2026-11-30",
+     "subject": "the state: the EC46's days, and the pages that stopped following the registry",
+     "detail": ""
+    },
+    {
+     "sha": "cf572b41d90a4beb2ffde36029eddd43c6f828b0",
+     "date": "2026-11-30",
+     "subject": "The seasonal watcher: the release calendar on the clock",
+     "detail": "THE OWNER'S WORD (30 November 2026): \"we don't have schedules for the seasonals.. we have to see when each seasonal comes in per time then create watchers off of that\"."
+    },
+    {
+     "sha": "12b441d0a2083f5502690d70506f70680403ee22",
+     "date": "2026-11-30",
+     "subject": "The seasonal watcher: one submitter, and a new init that replaces",
+     "detail": "TWO THINGS THE WATCHER GOT WRONG, both found by reading what it would do rather than by watching it."
+    },
+    {
+     "sha": "0370541dcbc56fddb4b7f344aba621c9da0cf931",
+     "date": "2026-11-30",
+     "subject": "The state: the seasonal watcher on the release clock",
+     "detail": ""
+    },
+    {
+     "sha": "13d906f373e12f6572c50967166bd32efe6e32e3",
+     "date": "2026-11-30",
+     "subject": "Every seasonal product on its own release clock - the NOAA ones too",
+     "detail": "THE OWNER'S WORD (30 November 2026): \"ECCC CanSIPS comes out today (November 30th) I believe and CFS, tomorrow on the 1st.. have to also factor in when SFS comes in too.. so ECCC and CFS don't have to run on the 10th given they come out earlier.\""
+    },
+    {
+     "sha": "5cfed16eebd00230fd54d7edbe89d43b24833c3d",
+     "date": "2026-11-30",
+     "subject": "The state: the other seasonals' clocks, and the ECCC's own canSIPS",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261130050004",
+   "date": "2026-11-30",
+   "sha": "aa91202",
+   "subject": "the front page's GEFSv12 card: init 2026-11-29",
+   "detail": "The card is static HTML and the narrow publisher did not patch it, so it kept the init the page was built with while the registry beside it moved on. The publisher now patches it (tools/publish_polar_subseasonal.py), and this is the same patch, made by hand so the card is right now.",
+   "changes": []
+  },
+  {
+   "version": "20261130045940",
+   "date": "2026-11-30",
+   "sha": "a8a0d8e",
+   "subject": "Revert \"The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle\"",
+   "detail": "This reverts commit 31dfaa8545aad8092c27d9aab728d25aad5befd5.",
+   "changes": []
+  },
+  {
+   "version": "20261130045928",
+   "date": "2026-11-30",
+   "sha": "31dfaa8",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261130045837",
+   "date": "2026-11-30",
+   "sha": "349f68b",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261130042030",
+   "date": "2026-11-30",
+   "sha": "7dab2d5",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "82ab667ef5869dbdf38676a9f909223251a3a5d1",
+     "date": "2026-11-30",
+     "subject": "the pages say what the registry says, and the EC46 updates on the owner's days",
+     "detail": "THE EC46's DAYS (the owner's word, 30 November 2026): Monday, Tuesday, Wednesday, Thursday and Saturday - not Friday, not Sunday. The gate was widened to all seven days on 29 November because the archive turned out to hold a run every day; that is not the same thing as the site showing one every day. Both gates now agree on the five days: the pull (tools/daily_refresh.sh) and the publish (tools/ec46_disseminate.sh)."
+    }
+   ]
+  },
+  {
+   "version": "20261130041936",
+   "date": "2026-11-30",
+   "sha": "debcb65",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-29 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261130032209",
+   "date": "2026-11-30",
+   "sha": "bcd145c",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1748a54c2cf98be272cc14f2604518bb6dbcef3a",
+     "date": "2026-11-30",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261130021312",
+   "date": "2026-11-30",
+   "sha": "028d8b7",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129210846",
+   "date": "2026-11-29",
+   "sha": "a028063",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "286144a0128a7ae090100b991da0a798df873b2f",
+     "date": "2026-11-29",
+     "subject": "The nights kept failing: the EPS's wait for the cycle, and the push that is refused",
+     "detail": "TWO CAUSES, BOTH IN THE REPOSITORY NOW."
+    },
+    {
+     "sha": "7dd1ea169288426071cf1f8f2ab5dceefce67f7c",
+     "date": "2026-11-29",
+     "subject": "The publisher's helpers: one copy of remote_ref_for",
+     "detail": ""
+    },
+    {
+     "sha": "d3bfd9e72be2e1dd09524a4e26b816fc126df2e2",
+     "date": "2026-11-29",
+     "subject": "The state: the two EPS job prompts say the script waits for the cycle",
+     "detail": ""
+    },
+    {
+     "sha": "631d367364ad8ecb97901ebc5fb44d9a8d209127",
+     "date": "2026-11-29",
+     "subject": "The interactive maps are a development-copy feature: a SKIP_MAPS switch",
+     "detail": "The owner's word (29 November 2026): 'we need to push everything we've done except interactive maps to ops page'."
+    },
+    {
+     "sha": "a1bb6db15e9b20217f7f2a8c2fc5a656ca7cb846",
+     "date": "2026-11-29",
+     "subject": "The EPS is on the operational site: the refusal is gone, the job publishes to both",
+     "detail": "The owner's word (29 November 2026): 'we need to push everything we've done except interactive maps to ops page'. The EPS was the development copy only and tools/publish_polar_eps.py REFUSED to write into the operational clone - there was no flag for it."
+    },
+    {
+     "sha": "57e4c90bfc6ce3a406afb81a8544e75f14250e77",
+     "date": "2026-11-30",
+     "subject": "the general publisher repairs itself after a refused push",
+     "detail": "A refused push was permanent: the tree stayed behind the remote, every later push was refused the same way, and the site silently stopped updating - the December release goes through this publisher."
+    },
+    {
+     "sha": "9a50c68b46a65f3f1451d472cc2065e70482ce95",
+     "date": "2026-11-30",
+     "subject": "the state: the Forecast-charts deploy reads the results service, not the REST API",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129203845",
+   "date": "2026-11-29",
+   "sha": "527afc9",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129203828",
+   "date": "2026-11-29",
+   "sha": "2b8b400",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-29 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129203724",
+   "date": "2026-11-29",
+   "sha": "370dcf3",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129203724",
+   "date": "2026-11-29",
+   "sha": "76e76e6",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-29 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191700",
+   "date": "2026-11-29",
+   "sha": "39921f7",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-29 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9f352dd5733b3f952721b48dabedd09a8309ac50",
+     "date": "2026-11-29",
+     "subject": "The state: the graphics are tidied, and the shared cache is a trap",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129191658",
+   "date": "2026-11-29",
+   "sha": "d3b3e8a",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart, redrawn",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191656",
+   "date": "2026-11-29",
+   "sha": "3fc8470",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191653",
+   "date": "2026-11-29",
+   "sha": "7b350a3",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191646",
+   "date": "2026-11-29",
+   "sha": "3eaba1d",
+   "subject": "The charts, redrawn on the current runs: the GEFS on the 28 November cycle, the EPS on the 29 November one",
+   "detail": "The shared cache data/polar_model_z.json is UNTRACKED, so a rebuilt sandbox can leave it a run behind - and the GEFS's series lives in it. The fetch state that IS tracked (data/polar_gefs_jobs.json) holds every lead of the 28 November run with its values, so the cache record was rebuilt from it (fetch_polar_gefs.build_record + write_cache) rather than downloaded again.",
+   "changes": []
+  },
+  {
+   "version": "20261129191253",
+   "date": "2026-11-29",
+   "sha": "b5b8993",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-29 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191252",
+   "date": "2026-11-29",
+   "sha": "897c87e",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart, redrawn",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191252",
+   "date": "2026-11-29",
+   "sha": "b430a91",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191252",
+   "date": "2026-11-29",
+   "sha": "974e76f",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129191251",
+   "date": "2026-11-29",
+   "sha": "4a221c7",
+   "subject": "The graphics: less spacing, and a bigger panel",
+   "detail": "The owner's word (29 November 2026): 'let's tidy up the graphics.. there's too much spacing throughout'.",
+   "changes": []
+  },
+  {
+   "version": "20261129190601",
+   "date": "2026-11-29",
+   "sha": "233b267",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129083423",
+   "date": "2026-11-29",
+   "sha": "b933b38",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "720cfa49aa15e23e2b0f3b24ee9e054858583769",
+     "date": "2026-11-29",
+     "subject": "The state: the nightly path filed both suites of 28 November",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129083408",
+   "date": "2026-11-29",
+   "sha": "09b4d3a",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-29 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129062325",
+   "date": "2026-11-29",
+   "sha": "f5885ee",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7c45d0ee33de2350001184721add6fc270b0c9b3",
+     "date": "2026-11-29",
+     "subject": "The state: the EPS's 00Z runs are in the archive, and the push trap of this hour",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129062312",
+   "date": "2026-11-29",
+   "sha": "818259b",
+   "subject": "The archive: the EPS's 00Z runs are filed as runs of their own",
+   "detail": "The owner's word (29 November 2026): 'We do not see recent 00z EPS as part of this'.",
+   "changes": []
+  },
+  {
+   "version": "20261129045709",
+   "date": "2026-11-29",
+   "sha": "e71823b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129043646",
+   "date": "2026-11-29",
+   "sha": "0f6c91c",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5bc049d14c7ca09ab72e584462e5279596fa58ce",
+     "date": "2026-11-29",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "239d2dee9d5ee010d02d021f0d55bf8bf9686245",
+     "date": "2026-11-29",
+     "subject": "The state: the sites carry the 28 Nov cycle, the new scale",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129043449",
+   "date": "2026-11-29",
+   "sha": "e7b8ec6",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart, redrawn",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e7eab62cf4f1f6e958a630898aa4e58997343c15",
+     "date": "2026-11-29",
+     "subject": "The state: three publishers ship the chart from the source tree's published file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129043447",
+   "date": "2026-11-29",
+   "sha": "86d307c",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-28 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129043443",
+   "date": "2026-11-29",
+   "sha": "a191424",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129043439",
+   "date": "2026-11-29",
+   "sha": "7b2a516",
+   "subject": "The drawn charts: the house colour scale, for the EC46, the EPS and the SEAS5",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129043241",
+   "date": "2026-11-29",
+   "sha": "7c36df0",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-28 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "16f6427e4084df559556cc8f959f972c00aa21a8",
+     "date": "2026-11-29",
+     "subject": "The state: the colour scale is the house ramp, with 0.0-0.5 as the neutral band",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129043239",
+   "date": "2026-11-29",
+   "sha": "f027c26",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart, redrawn",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129043237",
+   "date": "2026-11-29",
+   "sha": "f5aacc3",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129043233",
+   "date": "2026-11-29",
+   "sha": "c5758b7",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129042524",
+   "date": "2026-11-29",
+   "sha": "c3f0987",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "44924cfa29b99a1468133b8fb7b12750f25578e2",
+     "date": "2026-11-29",
+     "subject": "The state: the colour scale, the reference's ramp and the 0.0-0.5 neutral band",
+     "detail": ""
+    },
+    {
+     "sha": "2b18cc2fc360816e121f8a6aebae68c19b5a5989",
+     "date": "2026-11-29",
+     "subject": "The colour scale: the house ramp, with 0.0-0.5 sigma as the neutral band",
+     "detail": "The owner's graphic (29 November 2026): the crop of our OWN chart, so the ramp to match is the house one - read back off the old chart's own colour bar band by band - and not the reference site's."
+    }
+   ]
+  },
+  {
+   "version": "20261129042443",
+   "date": "2026-11-29",
+   "sha": "5edb780",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-28 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129042441",
+   "date": "2026-11-29",
+   "sha": "31d3560",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart, redrawn",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129042439",
+   "date": "2026-11-29",
+   "sha": "08e6579",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129042432",
+   "date": "2026-11-29",
+   "sha": "12caa31",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129041218",
+   "date": "2026-11-29",
+   "sha": "29c74e0",
+   "subject": "The polar cap's charts, drawn with the model's own name in the title",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "4aff7d74ff4b41cf90b1e3dd5eea43589c31975f",
+     "date": "2026-11-29",
+     "subject": "The state: the polar cap's titles, and the archive that carries only what the site has",
+     "detail": ""
+    },
+    {
+     "sha": "a2870c4fdb4a263224f018fdf2279b6fa8f2b37c",
+     "date": "2026-11-29",
+     "subject": "The colour scale: the reference's own ramp, with 0.0-0.5 sigma as the neutral band",
+     "detail": "The owner's word (29 November 2026): 'change the colorscale to match the graphic.. ideally having 0.0-0.5 as the neutral anoms'."
+    }
+   ]
+  },
+  {
+   "version": "20261129040512",
+   "date": "2026-11-29",
+   "sha": "11e9baf",
+   "subject": "The polar cap's titles: analysis time, model, product",
+   "detail": "THE OWNER'S WORD (28 November 2026): \"we should honestly just simplify the titles of all polar cap height products so it only reads analysis time, model, what the product is, etc.\"",
+   "changes": [
+    {
+     "sha": "0ae31afd2e2570300ef13631b313f291d772301c",
+     "date": "2026-11-29",
+     "subject": "The archive carries only the models the site has",
+     "detail": "The EPS is on the development copy only - it is not approved for the operational site - and the archive publisher was carrying its archived run to the operational site all the same, because the archive is built from the development tree."
+    }
+   ]
+  },
+  {
+   "version": "20261129035253",
+   "date": "2026-11-29",
+   "sha": "a848810",
+   "subject": "The card's date comes from the model's OWN series file",
+   "detail": "THE SHARED SERIES CACHE IS A COPY, and the copy can be a run behind. The EC46 keeps its own series file - the one its fetcher writes and the one the plotter reads - and that file held the run of the 27th November, while the shared copy still held the 26th. build_registry.py read the shared copy FIRST, so a general build of the site put the EC46's card a day behind the chart beside it: the card said the 26th, the chart was the 27th.",
+   "changes": [
+    {
+     "sha": "3812f91e09c3f164520dfcee05130c8c1ada5714",
+     "date": "2026-11-29",
+     "subject": "The state: the polar cap's slider and loop, and the three traps of the evening",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261129035047",
+   "date": "2026-11-29",
+   "sha": "f8d62f6",
+   "subject": "The polar cap's runs: a slider and a loop",
+   "detail": "THE OWNER'S WORD (28 November 2026, 22:45 local): \"add a loop capability so users can slide between each run from archive to current\".",
+   "changes": []
+  },
+  {
+   "version": "20261129034116",
+   "date": "2026-11-29",
+   "sha": "26e8060",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129034052",
+   "date": "2026-11-29",
+   "sha": "9fbd5d4",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261129031908",
+   "date": "2026-11-29",
+   "sha": "ecdd284",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1d0852579979a379549a92bcb8c19f5178aadcd7",
+     "date": "2026-11-29",
+     "subject": "The shared cache: the puller keeps the other writers' keys",
+     "detail": "The polar cap's cache is shared: the GEFS fetcher writes the gefsv12 series into it and the EC46 fetcher writes ec46, while the seasonal puller runs. The puller held a snapshot of that file from the moment it started and wrote it back whole - so its snapshot carried no gefsv12 key at all and every save DELETED the GEFS series from the file."
+    }
+   ]
+  },
+  {
+   "version": "20261128211530",
+   "date": "2026-11-28",
+   "sha": "5d18e5b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b3666f43176ec652b636f9e3c84d573fce8ad681",
+     "date": "2026-11-28",
+     "subject": "the EC46's job: the script can be run again",
+     "detail": "Every other job script in tools/ is committed as executable; this one was not, so a fresh clone could not run it - './tools/ec46_disseminate.sh' answered 'Permission denied' and the nightly EC46 job died before it started. The mode bit only; nothing else is touched."
+    }
+   ]
+  },
+  {
+   "version": "20261128203355",
+   "date": "2026-11-28",
+   "sha": "bf9cb62",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128203224",
+   "date": "2026-11-28",
+   "sha": "6eb1ad1",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128203218",
+   "date": "2026-11-28",
+   "sha": "e499a38",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-28 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128194823",
+   "date": "2026-11-28",
+   "sha": "f236453",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1e2d08eb93149c083e4d9d9a9567b346ea072249",
+     "date": "2026-11-28",
+     "subject": "the EPS's state file: the mark and the write are one piece of work",
+     "detail": "The steps are fetched in threads and they all write the same state file. The lock kept two threads from writing it at once, but the mark was put in the dict BEFORE the lock was taken, so a thread could add a key while another one was dumping the dict - and the dump died with 'dictionary changed size during iteration'. It killed the 12Z cycle's fetch on 28 November 2026, after one step, and the series stayed as it was."
+    }
+   ]
+  },
+  {
+   "version": "20261128084005",
+   "date": "2026-11-28",
+   "sha": "0f7e180",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "992457b52551223c50065578ae9f4947117a11ec",
+     "date": "2026-11-28",
+     "subject": "The EPS publisher: a dirty development copy is not a refusal",
+     "detail": "The pull writes data/polar_model_analysis.json - the model's own analysis cache - so the tree was never clean when the EPS section was published, and the publisher refused its own job: the pull dirtying the file that the publication refuses is a deadlock, and the EPS could not be published at all."
+    }
+   ]
+  },
+  {
+   "version": "20261128083959",
+   "date": "2026-11-28",
+   "sha": "981626e",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-28 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128083812",
+   "date": "2026-11-28",
+   "sha": "e748d0d",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128083625",
+   "date": "2026-11-28",
+   "sha": "33880d1",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128070940",
+   "date": "2026-11-28",
+   "sha": "a7acbd0",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128070024",
+   "date": "2026-11-28",
+   "sha": "e593246",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7369ab9afc42226bd8157d714f3175bbcf4aaa7c",
+     "date": "2026-11-28",
+     "subject": "The EC46's status file: the archive was probed again at 07:00 UTC",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261128044721",
+   "date": "2026-11-28",
+   "sha": "7c0f561",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "93348b4ea60fdebacab231b185de7c3e46bbaa7c",
+     "date": "2026-11-28",
+     "subject": "The state: the EC46's status line is live, and three traps of this morning",
+     "detail": ""
+    },
+    {
+     "sha": "30f613cc9bcdcd18b212c03c4583f76d32a60ef3",
+     "date": "2026-11-28",
+     "subject": "The nightly jobs put their own toolchain back",
+     "detail": "THE SANDBOX RESETS ITS PYTHON PACKAGES every hour or so, and `requests` and `eccodes` go with them - which kills a fetch without saying why. Only the GEFSv12's job restored them (through tools/auto_run.sh). The EC46's, the EPS's and the seasonal's did not, and the 2 a.m. job of 28 November 2026 had to repair the environment BY HAND."
+    }
+   ]
+  },
+  {
+   "version": "20261128044611",
+   "date": "2026-11-28",
+   "sha": "483611c",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128044558",
+   "date": "2026-11-28",
+   "sha": "94aaf0c",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128043953",
+   "date": "2026-11-28",
+   "sha": "a1ea843",
+   "subject": "The EC46 is pulled EVERY NIGHT, not on three days a week",
+   "detail": "The owner's days were Monday, Thursday and Saturday, chosen because the extended range was thought to run on Mondays and Thursdays. It does not: measured 22 November 2026, every run from 10 to 21 November served the 46-day window, the Saturdays and the Sundays included. And the archive holds the run about 27 hours after its date, so a pull on three days a week left the site two to four days behind - the owner's word on 26 November 2026: \"why don't I see the newly updated EC46 from today\".",
+   "changes": [
+    {
+     "sha": "0ef710c391b88850a8f5ae85526e01f7133ad2ba",
+     "date": "2026-11-28",
+     "subject": "The EC46's page says which run is still on its way",
+     "detail": "THE OWNER'S ASK (27 November 2026, evening): there must be a sign of the 27 November EC46 on the development page. The chart carries the 26 November run and the run of 27 November is not in ECMWF's archive yet, so the page now SAYS SO, under the chart, where the reader is looking at it."
+    }
+   ]
+  },
+  {
+   "version": "20261128043609",
+   "date": "2026-11-28",
+   "sha": "03e6cd4",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128040955",
+   "date": "2026-11-28",
+   "sha": "1a25df1",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128040805",
+   "date": "2026-11-28",
+   "sha": "c009618",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "a6cfbff706864dd6b688a4868be55e5bc1760b62",
+     "date": "2026-11-28",
+     "subject": "The snow page's registry is found again: 'const MODELS =' with spaces",
+     "detail": "The narrow path looked for the literal 'const MODELS=' and the snow page was rebuilt with spaces around the '=' (the dark mode, 23 November 2026). The lookup then found nothing, the page was skipped, and the snow page's chart link stayed on the cycle of 22 November while model.html and spv.html moved on every night. The whitespace is now allowed."
+    }
+   ]
+  },
+  {
+   "version": "20261128040741",
+   "date": "2026-11-28",
+   "sha": "a284002",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128040702",
+   "date": "2026-11-28",
+   "sha": "cb3b9d2",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128031635",
+   "date": "2026-11-28",
+   "sha": "5f73a76",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "db2a67b4429ebdac33371401980c24cfe8051698",
+     "date": "2026-11-28",
+     "subject": "The daily GEFSv12 panel could not be published at all",
+     "detail": "When the daily series moved to f036 - so that the init day is the model's own analysis and the forecast begins the day after - the series became 34 daily values (f036 to f828) and no longer 35. The narrow path still asked for 35, so every publish was refused with 'the series is only 34 of 35 days' and the daily panel could not reach either site."
+    },
+    {
+     "sha": "dc4c0c0c82adc5fcb079bc8582438e11d50d7d86",
+     "date": "2026-11-28",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261128023821",
+   "date": "2026-11-28",
+   "sha": "04782d2",
+   "subject": "The CFSv2's ENSO plume: the December init",
+   "detail": "CPC has published the December run's Nino index file and the cached copy was never refreshed, so the CFSv2's own series was still the November one while its snowfall was already on the December init - the mixed state the publish gate refuses. With the cache refreshed the series is on the 2026-12 init, the charts are redrawn and the site is coherent.",
+   "changes": [
+    {
+     "sha": "20149409737200266dc7110e4805b6564acb2e0c",
+     "date": "2026-11-28",
+     "subject": "The previous cycle's own analysis: only for the models whose own analysis is one instant",
+     "detail": "The ECMWF's products carry the analysis of every day they cover, so their zone is the ECMWF's analysis from end to end, and they must never be given a day from another model."
+    },
+    {
+     "sha": "f9ae2c052401e7ef6b58b6fa47d4acd588974992",
+     "date": "2026-11-28",
+     "subject": "The state: the open questions of the owner, in one place",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261128014001",
+   "date": "2026-11-28",
+   "sha": "84c7858",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7f5912ea8da27598563f401c64e8d547665f5c35",
+     "date": "2026-11-28",
+     "subject": "The EC46's probe: it unpacks three values, not two",
+     "detail": "'--run-for-today' died on a ValueError, so the probe had never been run by hand - which is how the 27 November run was found to be absent from the archive."
+    },
+    {
+     "sha": "855a692de9bdda14cb4ba4aaaaf9a4151c9593a6",
+     "date": "2026-11-28",
+     "subject": "The state: the EC46's 26 November run is on both sites, and the 27th is not in the archive yet",
+     "detail": ""
+    },
+    {
+     "sha": "71fb2ea3495d3b57486c36b371c6bf54e30b6b8d",
+     "date": "2026-11-28",
+     "subject": "The narrow path: one publisher at a time on one tree",
+     "detail": "The GEFSv12's nightly cycle is published at 03:10 UTC and the EC46's run lands in the S2S archive at about the same hour, so the two narrow publishers were about to run beside each other - and they write into the same registry and the same pages. One of them would have overwritten the other's entry, and one of the two commits would have collided with the other."
+    },
+    {
+     "sha": "44275b06b265cbd3c4fe2706fad906235962b852",
+     "date": "2026-11-28",
+     "subject": "The GEFS's own analysis needs TWO days",
+     "detail": "The GEFS's own analysis is one instant - the f000 step, the state at the init - and NOAA's CORe reanalysis runs about three days behind, so the day between the reanalysis and the init would be a hole in the section. With the 27 November cycle the gap is two days, so the zone was refused and the chart would have shown two zones instead of three."
+    },
+    {
+     "sha": "ae8b0a78661aa910b73d0c45af4d0d7021304780",
+     "date": "2026-11-28",
+     "subject": "The CFSv2's Nino index: the cached file is refreshed",
+     "detail": "The cached copy of CPC's Nino index file was only downloaded when it was missing, so it still held the November run's file days after CPC had put the December run's out - and the CFSv2's seasonal init could not move to December, which is what the publish gate refuses."
+    }
+   ]
+  },
+  {
+   "version": "20261128013950",
+   "date": "2026-11-28",
+   "sha": "bbd1093",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-26 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261128013009",
+   "date": "2026-11-28",
+   "sha": "ef661bd",
+   "subject": "The white centre, and the archive on the development page",
+   "detail": "THE COLOUR LADDER'S CENTRE IS WHITE AGAIN (the owner's word, 27 November 2026: 'for the -0.2 to 0.2C needs to be white'). The +-0.2 sigma band was a very pale cool grey for a day; it is white now.",
+   "changes": [
+    {
+     "sha": "19ebc8bce04cb311e08876202e14c03009a2024e",
+     "date": "2026-11-28",
+     "subject": "The state: the white centre, the archive on the dev page, and the EC46's delay",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261127211943",
+   "date": "2026-11-27",
+   "sha": "7d56f92",
+   "subject": "The seam: the reanalysis, the model's own analysis, and the forecast",
+   "detail": "Every polar section is now drawn in three named zones - the CORe reanalysis, the model's OWN analysis, and the model's forecast - on the cap chart and on the by-sector chart.",
+   "changes": []
+  },
+  {
+   "version": "20261127203429",
+   "date": "2026-11-27",
+   "sha": "091f18d",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-27 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "3501f15cfa871ef21a50c2e958f26b9f4ef5bd62",
+     "date": "2026-11-27",
+     "subject": "The state: the EPS is on the 20261127 12Z run",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261127203239",
+   "date": "2026-11-27",
+   "sha": "4f23c1c",
+   "subject": "The owner's list of 27 November: the EPS's two windows, the chart, the archive, the seasonals, the maps page",
+   "detail": "The EPS now has a window of its own for each cycle - the 00Z between 07:00 and 08:30 UTC and the 12Z between 19:00 and 20:30 - and is pulled, drawn and published by tools/eps_disseminate.sh, one cycle at a time. The cycle's full fifteen days land about 8.5 hours after its init, so the pull waits for the steps that are not there yet.",
+   "changes": []
+  },
+  {
+   "version": "20261127202602",
+   "date": "2026-11-27",
+   "sha": "a6dc22b",
+   "subject": "the interactive maps page",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261127194656",
+   "date": "2026-11-27",
+   "sha": "396f5e1",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-26 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f36a60334df5249836a94bc88f15145a6114ad11",
+     "date": "2026-11-27",
+     "subject": "The window: the EPS is drawn and published before the EC46's pull",
+     "detail": "The EPS's pull is the bounded one - half an hour, no queue - and the EC46's asks the climate store, whose queue is shared with every other user and can hold a job for hours. So the EPS is published in the window whatever the store is doing, and the EC46 follows."
+    },
+    {
+     "sha": "40e4ada99be470e59aea0e9c35ba61508ed32376",
+     "date": "2026-11-27",
+     "subject": "The EPS: a half-pulled run does not replace a whole series",
+     "detail": "The open data publishes a run step at a time, so the newest run's pull is complete only half an hour after it starts. A four-day series must not put a four-day series where a fifteen-day one was: the file keeps the last complete series until the new one is whole."
+    },
+    {
+     "sha": "e9e6cd7ecfe41b007cc3aadd260a139a7ebfe98e",
+     "date": "2026-11-27",
+     "subject": "The state: the EPS is live on the development copy, and the operational site is untouched",
+     "detail": ""
+    },
+    {
+     "sha": "fd7ee5e49c33ee781f394ecf251fc9d9791f6d56",
+     "date": "2026-11-27",
+     "subject": "The narrow paths: the pipeline's own files are ours, and the first dirty line is read right",
+     "detail": "Two faults in the dirty-tree guard, both of which would have stopped the automation on its next new cycle:"
+    },
+    {
+     "sha": "bdb4affa81dc2111a981a3434e8f016a296b3c44",
+     "date": "2026-11-27",
+     "subject": "The EPS: a step the open data has not put up yet is not a failure",
+     "detail": "The open data publishes a run a file at a time - the index of a step arrives long before its data - so a step can be named and not be there. That is reported and skipped, and the series keeps the last whole one until the new one is whole."
+    },
+    {
+     "sha": "c047ca59902a6de07f4bda61a2d17a05c715c6b1",
+     "date": "2026-11-27",
+     "subject": "The EPS: a day is only in the series when BOTH cycles are in it",
+     "detail": "The chart says the two suites are pooled, and a day that carries only one of them is not pooled. The open data publishes a run a file at a time, so the 12Z cycle of the newest run can be half up for a while - and the days that are not whole are left out, and the last whole series stays until the new one is whole."
+    },
+    {
+     "sha": "82fdaa2c8b0e1274d19e8d48b3c4c46d41902a4a",
+     "date": "2026-11-27",
+     "subject": "The state: the two rules the open-data pull taught",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261127194514",
+   "date": "2026-11-27",
+   "sha": "1f763e3",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-26 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "daf56050d29e8508ca4a7e46e233c27bf415fb25",
+     "date": "2026-11-27",
+     "subject": "The EPS's publisher: the wording follows the builder",
+     "detail": "The narrow path used to keep an entry's note and name as they were the first time it published - so the page went on saying that the EPS was read from the climate store with a 48-hour delay, which is the EC46's route. The note and the name now follow the site builder's, and a card that is already on the page is replaced rather than left alone."
+    }
+   ]
+  },
+  {
+   "version": "20261127194327",
+   "date": "2026-11-27",
+   "sha": "403158f",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-11-26 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "961fa5923862df3102085e79f411e1afe76bb011",
+     "date": "2026-11-27",
+     "subject": "The EPS's publisher: the shared push gate asks for --prod and --approved",
+     "detail": "The gate is shared with the EC46's path and reads those two flags off the argument list, so the EPS's own script has to carry them - and refuse them: the EPS is the development copy only."
+    },
+    {
+     "sha": "6eafbffef712ef611ecd7f183d540c82a2627521",
+     "date": "2026-11-27",
+     "subject": "The EPS's card: what the product is, said right",
+     "detail": "The note still described the climate store and a 48-hour delay - that was the EC46's route, not the EPS's. The EPS is read from ECMWF's open data as it is published: 51 members (the control and the fifty perturbations), fifteen days, both cycles."
+    }
+   ]
+  },
+  {
+   "version": "20261127194323",
+   "date": "2026-11-27",
+   "sha": "7d92b11",
+   "subject": "The EPS's series and its two charts: the 2026-11-26 run, both cycles",
+   "detail": "Fifteen days, the 51 members of ECMWF's medium-range ensemble (the control and the fifty perturbations) at the 00Z and the 12Z cycle, pooled day by day, read from ECMWF's open data.",
+   "changes": []
+  },
+  {
+   "version": "20261127042048",
+   "date": "2026-11-27",
+   "sha": "0b0007c",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-26 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "a6ccf380bc2b13b81939342aa13a7b96ac20be5a",
+     "date": "2026-11-27",
+     "subject": "the GEFSv12 fetch commits its state while it fetches, so a rebuild does not lose the hour of downloading",
+     "detail": ""
+    },
+    {
+     "sha": "834282ecbeffe84cde949f678172228dc3e227d8",
+     "date": "2026-11-27",
+     "subject": "the state: the 20261126 cycle is live on both sites",
+     "detail": ""
+    },
+    {
+     "sha": "288e63f4d25daff0736f6dd6439af3e6e1c86c7f",
+     "date": "2026-11-27",
+     "subject": "The EC46's job gets its script back, and the chat that looped out is recovered",
+     "detail": ""
+    },
+    {
+     "sha": "6169b5dd8417ba76b0698caa50b96f6c26fcffc8",
+     "date": "2026-11-27",
+     "subject": "The ECMWF EPS: the medium-range ensemble, from ECMWF's own open data",
+     "detail": "The owner asked (27 November 2026) for an 'ECMWF EPS' in the by-sector area on the development copy, in our own style, with real data, and for the scheduler to watch for it in the EC46's window."
+    },
+    {
+     "sha": "01fb8636f95ee7414cbfddd74a1ac9273a52d10c",
+     "date": "2026-11-27",
+     "subject": "The state: how the EPS is fetched, and what the climate store would not serve",
+     "detail": ""
+    },
+    {
+     "sha": "22d8edfee5594d9af1fece58d10a20741f94e86a",
+     "date": "2026-11-27",
+     "subject": "The state: the traps in the open-data pull",
+     "detail": ""
+    },
+    {
+     "sha": "15bec42b6f9a64cc0fadf44dbb2b14969155f9f4",
+     "date": "2026-11-27",
+     "subject": "The EPS's fetch: the grid is read once, and a failed step says so",
+     "detail": "Three faults, all found by the run itself:"
+    }
+   ]
+  },
+  {
+   "version": "20261127021204",
+   "date": "2026-11-27",
+   "sha": "5b19927",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-25 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e9bdd2db393ebfe43644706a08dc5120f39bc0ab",
+     "date": "2026-11-27",
+     "subject": "the EC46's narrow path takes the init from the run itself, so the section can advance on its own",
+     "detail": ""
+    },
+    {
+     "sha": "eb56a8b5aec36721b1e81adc627ce0a9e6547290",
+     "date": "2026-11-27",
+     "subject": "the EC46's run probe starts at today, so a run that lands before the two-day delay is found",
+     "detail": ""
+    },
+    {
+     "sha": "0289a295a4ab319c6744db1679fb3ea158b9e221",
+     "date": "2026-11-27",
+     "subject": "the EC46's run probe waits for its own job, so a run that is only named in the catalogue is not mistaken for one that is there",
+     "detail": ""
+    },
+    {
+     "sha": "76f6466e4432656eea88edee1724e7464e310c4c",
+     "date": "2026-11-27",
+     "subject": "the two windows: the EC46 at 21:00Z on its three days, the GEFSv12 at 03:10Z",
+     "detail": ""
+    },
+    {
+     "sha": "526f8627f4d58ed24cd61f31615b71463036c61f",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "5d278afd161690d59a525ee91248a431b22db3e3",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "2353b6b1522a1ee16649caafbd94d082b5e9ffb1",
+     "date": "2026-11-27",
+     "subject": "the EC46's series and its job ids are tracked, so a rebuild does not pull the run again",
+     "detail": ""
+    },
+    {
+     "sha": "d0b9d22e063e500e866c17909e5c47685369be1c",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "fe84297b98592c531ff4d79668947ad8e20600d8",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "057e4316ceac56a79ae4b5aaa70cf9c108aefad0",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "a65b9dee8dc774b6d5cdf71aa97ddd2d539b3b7a",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "555b4b3682b73255ad975cad1be082510b26ec15",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261127015348",
+   "date": "2026-11-27",
+   "sha": "7a9bf4f",
+   "subject": "the polar cap: the EC46's 2026-11-25 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1d583f3fd59ae3fdccb85e04b394dfc6cf20c919",
+     "date": "2026-11-27",
+     "subject": "the EC46's narrow path can update a newer run",
+     "detail": ""
+    },
+    {
+     "sha": "3c9d70793404c998362940e299a502c9ac94f13a",
+     "date": "2026-11-27",
+     "subject": "the state: the EC46's narrow path could only publish once",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261127015135",
+   "date": "2026-11-27",
+   "sha": "a9cf9e0",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-25 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261125055837",
+   "date": "2026-11-25",
+   "sha": "eee653f",
+   "subject": "the polar cap: the archive control names the model",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "2ecadfd64dd0fe24b7a9862dbc0a44ab1606eac9",
+     "date": "2026-11-25",
+     "subject": "the state: the schedules are off and the archive belongs to the polar cap",
+     "detail": ""
+    },
+    {
+     "sha": "15f6803e947e0acb8eed656b52a0ad35199414ae",
+     "date": "2026-11-27",
+     "subject": "the polar cap: the EC46 is automated on both copies, and its day test is the owner's own",
+     "detail": ""
+    },
+    {
+     "sha": "d9862e147292c38943a60a6bf03011905010cd4f",
+     "date": "2026-11-27",
+     "subject": "the EC46's 2026-11-25 run and the GEFSv12's fetch state",
+     "detail": ""
+    },
+    {
+     "sha": "18af31075c776665181a8cc46e873f7c30db2a97",
+     "date": "2026-11-27",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261125055641",
+   "date": "2026-11-25",
+   "sha": "3438601",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261125055047",
+   "date": "2026-11-25",
+   "sha": "d68f752",
+   "subject": "the maps page: the archives are off (only the polar cap carries archived runs)",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261125034221",
+   "date": "2026-11-25",
+   "sha": "43a8000",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-24 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "d1524abb6dabb2792c8158672983d1bbf8f7f0d7",
+     "date": "2026-11-25",
+     "subject": "the state: the 20261124 cycle is live on both sites",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124220347",
+   "date": "2026-11-24",
+   "sha": "71432b5",
+   "subject": "the maps page: the ECMWF SEAS5's October 2026 run in the archive",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "70395296888987e7308919238682b17c1bcc944d",
+     "date": "2026-11-24",
+     "subject": "the state: four archived runs",
+     "detail": ""
+    },
+    {
+     "sha": "0805657de544a97fd85580a0f102368470ba87b2",
+     "date": "2026-11-24",
+     "subject": "the state: the ERA5 measured against the NOAA analyses",
+     "detail": ""
+    },
+    {
+     "sha": "4f273876b2cf2096858fd4bf47fc0a448d0c04d0",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "f811fe7d68af5ed9c12e3ca04d1abfba70892c59",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "e5467e7b771ae6a418e0eb3a83078592cee9ea4f",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "d93f8baa668ca48765ae724dba8a6799bf34db1f",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "25c2e2c76b3cac6f529a3d475e863c54250ad0d9",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "09c8a05c1e3d300612fefa29a651d919386795ba",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "87e6300004d3c99867e639e854b56772d5454bc4",
+     "date": "2026-11-25",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124211445",
+   "date": "2026-11-24",
+   "sha": "1ecfae8",
+   "subject": "the maps page: the DWD's October 2026 run in the archive",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "803a64f2de571e9865b5576ba58367543daeacd9",
+     "date": "2026-11-24",
+     "subject": "the state: three archived runs, and the SEAS5 on the operational site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124202249",
+   "date": "2026-11-24",
+   "sha": "cb07e40",
+   "subject": "the maps page: the CMCC's October 2026 run in the archive",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "45897aa578de34bb89452a7ba13e93ae2a447695",
+     "date": "2026-11-24",
+     "subject": "the state: one day per CDS request, and the two archived runs",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124192801",
+   "date": "2026-11-24",
+   "sha": "a17790e",
+   "subject": "the maps index: the test's synthetic model is out of it",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b7d85d3d0fc7b0335295d6fc5e1d5b087c494cdf",
+     "date": "2026-11-24",
+     "subject": "the state: the two CDS jobs are still queued",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124192035",
+   "date": "2026-11-24",
+   "sha": "ec11159",
+   "subject": "the polar cap: the EC46's by-sector chart, and the sector chart tidied",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "3ba4ca34804e796815ad3c40e348b28d4c98a429",
+     "date": "2026-11-24",
+     "subject": "the state of the by-sector charts",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124191949",
+   "date": "2026-11-24",
+   "sha": "fd0bae0",
+   "subject": "the polar cap: the sector chart tidied",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124191940",
+   "date": "2026-11-24",
+   "sha": "a879609",
+   "subject": "the polar cap: the EC46's by-sector chart, and the sector chart tidied",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124191932",
+   "date": "2026-11-24",
+   "sha": "432feaa",
+   "subject": "the polar cap: the sector chart tidied, and the EC46's by-sector chart",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124190528",
+   "date": "2026-11-24",
+   "sha": "ea61327",
+   "subject": "the maps page: the comparison is drawn with the diverging table",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "338347f5324417498fe32e9044f6513bceb020a8",
+     "date": "2026-11-24",
+     "subject": "the maps page: the state of the archive picker, and the traps of the afternoon",
+     "detail": ""
+    },
+    {
+     "sha": "a9145695f9297312c467376f5ecbd7a5238a36ff",
+     "date": "2026-11-24",
+     "subject": "the GL test: find the browser where playwright put it",
+     "detail": ""
+    },
+    {
+     "sha": "7510839f204dc02836f8563b1c5a63330c1a55ee",
+     "date": "2026-11-24",
+     "subject": "the archive builder: a run that is already fetched is not fetched again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124190220",
+   "date": "2026-11-24",
+   "sha": "0736b3b",
+   "subject": "the maps page: the comparison moves to a month the two runs share",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124185902",
+   "date": "2026-11-24",
+   "sha": "3d79907",
+   "subject": "the maps page: the first archived run, the UKMO's October 2026 init",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124185715",
+   "date": "2026-11-24",
+   "sha": "696c317",
+   "subject": "the maps page: the archive picker, with the real index of runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124185557",
+   "date": "2026-11-24",
+   "sha": "82de28c",
+   "subject": "the maps page: an archive picker that compares the current run with an earlier one",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "279495a365633502f57814d2808feb591b1f7921",
+     "date": "2026-11-24",
+     "subject": "the maps page: the archive picker, the comparison, and the tool that builds an archived run",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124053154",
+   "date": "2026-11-24",
+   "sha": "1e60959",
+   "subject": "polar cap EC46: redraw with thin black contours at every anomaly band boundary",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8da2b59148b4f915703f5269fe242a0735bd5d7c",
+     "date": "2026-11-24",
+     "subject": "polar cap: thin black contours at every band boundary; the CORe-vs-GEFS analysis gap measured over ten days",
+     "detail": ""
+    },
+    {
+     "sha": "81a867129a07477e3f8726ba5dc949e93ccce8cd",
+     "date": "2026-11-24",
+     "subject": "the maps page: an archive picker that compares the current run with an earlier one",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124053149",
+   "date": "2026-11-24",
+   "sha": "c763de6",
+   "subject": "polar cap SEAS5: thin black contours at every anomaly band boundary",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124053144",
+   "date": "2026-11-24",
+   "sha": "0802376",
+   "subject": "polar cap: thin black contours at every anomaly band boundary",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124051629",
+   "date": "2026-11-24",
+   "sha": "171c2b6",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart, redrawn",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "526449c9caebcfc9f5e4ca475330e9d281b1a3a9",
+     "date": "2026-11-24",
+     "subject": "The handoff: the seam device is out, and why the GEFS chart cannot show a disagreement",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124051245",
+   "date": "2026-11-24",
+   "sha": "1ccbbac",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-22 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ea87b81de8aba9e6a8d67246feae0a325ed7d1fb",
+     "date": "2026-11-24",
+     "subject": "The seam device is taken back out, and the EC46 has its Monday run",
+     "detail": "THE OWNER: 'those new additions don't fix it.. remove them, GEFS Analysis as well'. The polar-cap charts are back to their two-part form - the reanalysis on the left, the model's forecast on the right, one dashed seam - and the model's own analysis segment and the number that was written on the seam are gone."
+    }
+   ]
+  },
+  {
+   "version": "20261124050716",
+   "date": "2026-11-24",
+   "sha": "c69b921",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-22 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124045445",
+   "date": "2026-11-24",
+   "sha": "e13c8bb",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart's own reanalysis, drawn at an instant",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124045442",
+   "date": "2026-11-24",
+   "sha": "0931c0a",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124035554",
+   "date": "2026-11-24",
+   "sha": "92e64b7",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart's own reanalysis, drawn at an instant",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "76e47ebec3485e71735546fd273d01c1eade25c5",
+     "date": "2026-11-24",
+     "subject": "The SEAS5 gets its own narrow path, and the short names become a constant",
+     "detail": "The SEAS5's polar chart is one of the site's own models, so it used to go out with the general build - and the general build is off. So the SEAS5's picture, its by-sector picture and the registries that carry them had no way to the development copy. tools/publish_polar_seas5.py carries them and nothing else, importing the GEFSv12 script's machinery."
+    },
+    {
+     "sha": "42e13aaf9ce53d5b449fc5ccc8d6d33ddfcc52e3",
+     "date": "2026-11-24",
+     "subject": "The handoff: where the three charts are, and the two more things the night taught",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261124035552",
+   "date": "2026-11-24",
+   "sha": "820e0d2",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-20 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124035550",
+   "date": "2026-11-24",
+   "sha": "3b4ddc3",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124035428",
+   "date": "2026-11-24",
+   "sha": "d879c49",
+   "subject": "The ECMWF SEAS5 polar-cap section: the chart's own reanalysis, drawn at an instant",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124035411",
+   "date": "2026-11-24",
+   "sha": "4880c12",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-20 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124035237",
+   "date": "2026-11-24",
+   "sha": "9485c72",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle, with the seam redrawn",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124034333",
+   "date": "2026-11-24",
+   "sha": "bd7846e",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261124031125",
+   "date": "2026-11-24",
+   "sha": "94c79b4",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-21 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "6bf7cee51c128b525ec06bbecc4b07634d7f52c3",
+     "date": "2026-11-24",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "3bbd741175a940ca20f2e138235ee0731affa841",
+     "date": "2026-11-24",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261123045422",
+   "date": "2026-11-23",
+   "sha": "01518a7",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-22 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b11d828d4a2d474af7dbea709db64e6378059c02",
+     "date": "2026-11-23",
+     "subject": "The reference site's method, read off its own documentation (gathering only)",
+     "detail": ""
+    },
+    {
+     "sha": "93c4cc3b1f530b799417d8e2a4e4aae999ab66a9",
+     "date": "2026-11-24",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "7301dcda578481611d4492f5ba0e2ce954e003f4",
+     "date": "2026-11-24",
+     "subject": "The seam now shows the difference: the model's own analysis, the 3-hourly CORe, and the number at the handover",
+     "detail": "The owner asked for the reference site's 'Past Days' device, the 3-hourly CORe and the GEFS's own f000 analysis, on the GEFSv12, the EC46 and the SEAS5 charts. What the chart now says:"
+    }
+   ]
+  },
+  {
+   "version": "20261122181544",
+   "date": "2026-11-22",
+   "sha": "ef8eadb",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9be7d059c5396289c5a7dbc0c874b4f794ff0a0e",
+     "date": "2026-11-23",
+     "subject": "Two more narrow paths: the EC46 polar section and the dark mode",
+     "detail": ""
+    },
+    {
+     "sha": "9690222deffe927a94cce833a318f93ac92f8ec0",
+     "date": "2026-11-23",
+     "subject": "The notes carry the two new narrow paths and what is live",
+     "detail": ""
+    },
+    {
+     "sha": "5f3a6c32ddfdc6dab5cf37db3bfb257489bf06a3",
+     "date": "2026-11-23",
+     "subject": "The chat that was cut off: the salvage, the CORe seam, and what is still open",
+     "detail": ""
+    },
+    {
+     "sha": "40051d5ca1549c7a0f4d2c95cb71873ba97c9bd8",
+     "date": "2026-11-23",
+     "subject": "merge the recovery notes",
+     "detail": ""
+    },
+    {
+     "sha": "e591db97f7f0df9c862d4b58043c84ab0829aa99",
+     "date": "2026-11-23",
+     "subject": "The CORe question, answered with measurements: the GEFS chart joins the FV3-GFS to itself",
+     "detail": ""
+    },
+    {
+     "sha": "52472f325e4c42176dab94c9e8d51623ddd818a4",
+     "date": "2026-11-23",
+     "subject": "Where the differences are: the seam is drawn 25.5 h apart, and the two centres diverge to 0.26 sigma",
+     "detail": ""
+    },
+    {
+     "sha": "b5a22489b2e05758c326262fc1efe59000355194",
+     "date": "2026-11-23",
+     "subject": "The 3-hourly CORe and the models' own analyses: they differ by 350 m2/s2 (0.18 sigma)",
+     "detail": ""
+    },
+    {
+     "sha": "19add8a9dccf55bc6f6835bede936e4e18649c10",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "ff2a04ead5e921ead0f6aba5483453b5a04926cf",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "7eb763818b237e40f5f3a8e41e1e9b81b1f4d5ba",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "eaf5b21d0211b1fd00ad84f7aae16ad8d138372f",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "8748e333cd850f76ddb7a1f5153e04eb03f0e992",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "709c2588f458078dc88c05ccb2a70f6460d05502",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "1e830a60ff1f3dfd478ace70521f0daa298ea0a1",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "7af76a851c18b780240444d6d3d17f2f8a9ec5dc",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "fcbcd613b3c199e3aed65e123d88298de914a7ca",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "b1d8d93031fbe56b9d7f798e8c0959209d2c505c",
+     "date": "2026-11-23",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122181214",
+   "date": "2026-11-22",
+   "sha": "51d80d7",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "04fd7f04e1c736512e5bc31287c529ee009254ed",
+     "date": "2026-11-22",
+     "subject": "The card's init is the run's date, not the first valid time",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122064308",
+   "date": "2026-11-22",
+   "sha": "3ebacf7",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1f5ca395406013c6fede5ab8783c7ae1a0a87979",
+     "date": "2026-11-22",
+     "subject": "The EC46 runs every day, the archive holds it two days late, and the state says which run a chunk came from",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122062723",
+   "date": "2026-11-22",
+   "sha": "f1a6431",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f1a6431f85373d36770c92cec74ac916d77e6aa6",
+     "date": "2026-11-22",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122042205",
+   "date": "2026-11-22",
+   "sha": "0746633",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "aa247a2f45c15f895878ffb287437a1cf6442318",
+     "date": "2026-11-22",
+     "subject": "The EC46: the request carries no system field, the run comes from the calendar, and it is pulled once a week",
+     "detail": ""
+    },
+    {
+     "sha": "f932c2bd7b6e6ebb9ad0f43cf9fce15b7586f6ae",
+     "date": "2026-11-22",
+     "subject": "The handoff: the EC46's three traps",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122041936",
+   "date": "2026-11-22",
+   "sha": "940e0c3",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "d4a6724d518122a7ab88964e745e30a3bfa41cca",
+     "date": "2026-11-22",
+     "subject": "The handoff: the tilt alone, the polar section on the GEFSv12, and this morning's traps",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122041646",
+   "date": "2026-11-22",
+   "sha": "f456c8b",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f456c8b77229ec5341e2c6b2dd8c7dc8f2f069ec",
+     "date": "2026-11-22",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122041355",
+   "date": "2026-11-22",
+   "sha": "3c36eab",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-21 cycle, and its URLs everywhere",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "210998713b29dc2d6c92cc46df57afe5381d2c73",
+     "date": "2026-11-22",
+     "subject": "The narrow path patches all three inlined registries: the chart URL's cache-buster has to move too",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122041015",
+   "date": "2026-11-22",
+   "sha": "8ffd8ff",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8ffd8ffa05ec0b9d92e60c3d7a320854952dfc08",
+     "date": "2026-11-22",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122040555",
+   "date": "2026-11-22",
+   "sha": "307ae36",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "4030afa94912b13cf893db3e5c4e17cf317f4354",
+     "date": "2026-11-22",
+     "subject": "The narrow path can set the polar default on its own, without redrawing a chart",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122040528",
+   "date": "2026-11-22",
+   "sha": "8a695a9",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-21 cycle, and the polar section opens on it",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e886611e3550c7e72b7887a9ab0c57fd8ee78c0d",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state: all 35 leads of the 2026-11-21 cycle",
+     "detail": ""
+    },
+    {
+     "sha": "676dbe8cd795153a07f8cd04f8ed999e13088d0e",
+     "date": "2026-11-22",
+     "subject": "The watcher's last fetch state",
+     "detail": ""
+    },
+    {
+     "sha": "d5cdab8e695eea60f35f165464a4ec98efc0c974",
+     "date": "2026-11-22",
+     "subject": "The narrow path also opens the polar section on the GEFSv12",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122035711",
+   "date": "2026-11-22",
+   "sha": "e047018",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e0470185879ca0fcd9e9a2e27f37c9a14e5ea39a",
+     "date": "2026-11-22",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122035632",
+   "date": "2026-11-22",
+   "sha": "dcca9d7",
+   "subject": "The globe's tilt alone: the flat map pans, it does not turn",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261122034605",
+   "date": "2026-11-22",
+   "sha": "1e98b57",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "0f2586f0f47de930ee2e4f55b277e82980e19256",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "6e72af5ecb1b9d3806bb071285964f0e8abe27a1",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "6a7e7b8569ee9a944ca80b34cb6add94129e5192",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "221a885087def2e018610226fdb95c16c2d94b99",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "a2198180cf2d5be45a9c9b879c2995a26cca8d82",
+     "date": "2026-11-22",
+     "subject": "The watcher's fetch state, merged with the tilt and the polar default",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261122034551",
+   "date": "2026-11-22",
+   "sha": "c50cfac",
+   "subject": "The polar-cap section opens on the GEFSv12; the pages are patched in their own registry",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261120225221",
+   "date": "2026-11-20",
+   "sha": "5dcf5a0",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-19 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ce9c714b8797ec312ae0d9a6243c1620cc3ef0cc",
+     "date": "2026-11-20",
+     "subject": "The remote is compared exactly, not by a substring",
+     "detail": "seasonal-graphics-dev contains seasonal-graphics, so the operational rules - the clean tree, the approval gate - were being applied to the development copy. The repository path is compared exactly now, and the development copy is allowed to be busy, because it always is."
+    },
+    {
+     "sha": "13b6acfce1b482eafebfb1ec28cfa764a28882fd",
+     "date": "2026-11-20",
+     "subject": "The dissemination watches for the cycle, nightly from 03:00Z",
+     "detail": "The job now starts at 03:00 UTC and keeps checking until the newest COMPLETE 00Z GEFS cycle has been fetched and published, and then it stops - the next night is the next run. The cycle's own date is the test, never the clock, because NCEP publishes the members of a cycle in four batches and the last one lands at about 00:40 UTC the next day."
+    },
+    {
+     "sha": "c1f09b501dc79372291cdcea77d890213024d7ab",
+     "date": "2026-11-21",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "4a2e9c13edd25735b02604d48c7bdfcd2853c84e",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "8d45e4ae583adbb093fca83a8fdf8fcc165503d3",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "eec6bf029acee99de986981621a4b1b8a0c3f58f",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "7658762325ff4e2a33fb8e18bbfab527b04395a8",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "6d5bd3c1432a662715798d0a4c788d6340f71cc3",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "04d7b1da8b86de5802b351e2819aa43b1e024bdd",
+     "date": "2026-11-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261120205023",
+   "date": "2026-11-20",
+   "sha": "e455654",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "04138ca516748d0a866a1c55b88fd735d727ae9e",
+     "date": "2026-11-20",
+     "subject": "The narrow path to the operational site, and the handoff",
+     "detail": "tools/publish_polar_subseasonal.py carries ONE product (the daily GEFSv12 sub-seasonal panel), two pictures and one registry entry onto the operational site, without rebuilding the site. Seven files, and nothing else."
+    },
+    {
+     "sha": "47bce7c57a335b3754eb14505cf6e2ed805c85e4",
+     "date": "2026-11-20",
+     "subject": "The daily GEFSv12 SUBS dissemination, and the schedules it replaces",
+     "detail": "The 20-minute keepalive is deleted. One scheduled job replaces it: tools/gefs_subs_disseminate.sh, once a day, in its own conversation."
+    },
+    {
+     "sha": "1a001b15d87a9b9b273da78b9675c2a521e170ff",
+     "date": "2026-11-20",
+     "subject": "The narrow path finishes a change that was never committed",
+     "detail": "The first run wrote the files and failed at the commit, so the working tree carried the new cycle while the server had the old one - and the next run called it 'already published' and did nothing."
+    }
+   ]
+  },
+  {
+   "version": "20261120175456",
+   "date": "2026-11-20",
+   "sha": "a124e74",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9a320deabfe931f53aa19109e02c417122ea0184",
+     "date": "2026-11-20",
+     "subject": "The recovery must not put anything in the archive's queue",
+     "detail": "The keepalive runs the recovery every twenty minutes, and the recovery did two things: it downloaded the results that were still on the store (good), and it RE-SUBMITTED every request whose job had expired (bad)."
+    }
+   ]
+  },
+  {
+   "version": "20261120175344",
+   "date": "2026-11-20",
+   "sha": "8294c65",
+   "subject": "The daily refresh runs once a day, and the slow fetches do not hold it up",
+   "detail": "The refresh had two faults of its own: it marked the day as done before the work had finished, so an interrupted run was never finished, and it ran every fetcher in the foreground, so the GEFS - which downloads 35 daily leads for 31 members, an hour when the run is new - held the caller up for that hour.",
+   "changes": []
+  },
+  {
+   "version": "20261120173912",
+   "date": "2026-11-20",
+   "sha": "06f600f",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "06f600ff68374f21272041c31e1b6f28043852df",
+     "date": "2026-11-20",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261120173336",
+   "date": "2026-11-20",
+   "sha": "9274491",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1bc0c480eefcbb8144c51650f1cb0032d4d61bdb",
+     "date": "2026-11-20",
+     "subject": "notes: the polar page's missing daily pull and the blind December gate",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261120173330",
+   "date": "2026-11-20",
+   "sha": "9c2675f",
+   "subject": "the polar assets are copied in the right order",
+   "detail": "The registry copies the drawn charts into the site, so it has to run AFTER build_polar_charts.py - the publisher's chain does that, and a manual run that does it the other way round publishes the previous chart.",
+   "changes": []
+  },
+  {
+   "version": "20261120173252",
+   "date": "2026-11-20",
+   "sha": "d8a546c",
+   "subject": "The polar cap page carries the current GEFSv12 run and the six-system mean",
+   "detail": "The GEFSv12's 35-day series was fetched (the 20261119 00Z run - the 20 Nov cycle is still incomplete, so the fetcher takes the newest cycle that carries the whole ensemble) and the panel was drawn from it, so the page is on this week's run instead of the 14 Nov one.",
+   "changes": []
+  },
+  {
+   "version": "20261119021328",
+   "date": "2026-11-19",
+   "sha": "0b5fe55",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "061487d1cdb8bbedf23ab04602234914786da93d",
+     "date": "2026-11-20",
+     "subject": "The multi-model's membership is a constant, and the polar page has a daily pull",
+     "detail": "THE MEMBERSHIP FILE HAD SHRUNK TO ONE CENTRE. data/multi_members.json is written by the multi-model's renderer from \"the systems that had data when this ran\", so after a rebuild - when only the ECCC was on disk - it listed one member and the model's card said \"Mean of 1 seasonal systems (ECCC canSIPS)\"."
+    }
+   ]
+  },
+  {
+   "version": "20261119020937",
+   "date": "2026-11-19",
+   "sha": "d67aa2a",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "52758c534e4421a1104207fd7f5b7471548f073d",
+     "date": "2026-11-19",
+     "subject": "notes: the monthly map, the turn and the three-month window",
+     "detail": "The four sections that took the 18 Nov evening: the shadowed loop variable that made every month of the mean the same picture, the turn and the tilt with the two bugs that came with them, the three-month window and the house's own four windows, and the ECCC pool's seventh month."
+    }
+   ]
+  },
+  {
+   "version": "20261119020927",
+   "date": "2026-11-19",
+   "sha": "84f89f9",
+   "subject": "The ECCC canSIPS pool carries the lead month past the sixth",
+   "detail": "The extension arrived for both of the ECCC's systems, and the pool had not been rebuilt since, so the pooled model was still six months while the ECMWF and the UKMO carried seven. The pool now holds the two systems' lead-month-seven accumulations as well, and the map's ECCC entry has seven months.",
+   "changes": []
+  },
+  {
+   "version": "20261119020039",
+   "date": "2026-11-19",
+   "sha": "0769758",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "07697585e0cccdda5c30e1b9ef6708603d5601a6",
+     "date": "2026-11-19",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261119020033",
+   "date": "2026-11-19",
+   "sha": "f2c8ae6",
+   "subject": "The three-month window follows the house's own four windows",
+   "detail": "The house publishes the rolling three-month windows of a run, and the reference script is the authority for what they are:",
+   "changes": []
+  },
+  {
+   "version": "20261119014845",
+   "date": "2026-11-19",
+   "sha": "e7f937b",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e7f937b11d8dfe69e68c7736c534b4a2f197b9cc",
+     "date": "2026-11-19",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261119014833",
+   "date": "2026-11-19",
+   "sha": "ee9a925",
+   "subject": "The monthly map was the same picture every month, the earth turns, and the three-month window",
+   "detail": "THE MULTI-MODEL'S MONTHLY RASTERS WERE ALL THE SAME PICTURE. The comprehension that averages the members shadowed the month variable:",
+   "changes": []
+  },
+  {
+   "version": "20261118211240",
+   "date": "2026-11-18",
+   "sha": "d94a484",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "0ed9f8faefe0925b8091a4e5da0320a1da582dc0",
+     "date": "2026-11-18",
+     "subject": "notes: the multi-model default, the globe's inverse, and the sea",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118211232",
+   "date": "2026-11-18",
+   "sha": "e96feb3",
+   "subject": "The sea is left as sea: the field is painted on the land, not on the water",
+   "detail": "THE WORLD MAP SHOWED 48 INCHES OF SNOW ON THE NORTH ATLANTIC. The models' \"snowfall\" over the sea is the precipitation they classified as snow over the water, and the house's 10:1 water-equivalent-to-depth ratio turns it into nonsense: the SEAS5 puts 48 inches on the Atlantic for the run and 144 for the six months, against 57 inches over northern Canada. Every model does it, and the anomaly over the sea came out at -20 inches, saturating the brown end of the palette and swamping the continents.",
+   "changes": []
+  },
+  {
+   "version": "20261118210119",
+   "date": "2026-11-18",
+   "sha": "309f6fa",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "309f6fa06cfd0a5704185a6a22cd1982cc1307b4",
+     "date": "2026-11-18",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118210111",
+   "date": "2026-11-18",
+   "sha": "d78dd39",
+   "subject": "The map opens on the C3S Multi-Model Mean, and the globe's inverse stops lying about where the snow is",
+   "detail": "THE PAGE OPENS ON THE MULTI-MODEL MEAN (the owner's request, 18 Nov). The picker is now ordered: the mean first, the rest by name, so the list does not reshuffle itself between rebuilds. The page asks for the mean BY NAME (\"c3s-multi\"), not by position, so a stale index on disk cannot make it land on something else; the first entry is only the fallback. The mean now has its own hindcast climate, so its anomaly is real and 43.9 % of the run total is masked where the climate expects no snow.",
+   "changes": []
+  },
+  {
+   "version": "20261118191857",
+   "date": "2026-11-18",
+   "sha": "50ca9ec",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "50ca9ec565c0af5f45f088043e1ac49f6507a27a",
+     "date": "2026-11-18",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118191345",
+   "date": "2026-11-18",
+   "sha": "fa2f16f",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "a1e44f20a33df0daa04eee3a60f081e84af3e256",
+     "date": "2026-11-18",
+     "subject": "notes: the map carries the models over, and the run total's bugs",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118191335",
+   "date": "2026-11-18",
+   "sha": "0564bd4",
+   "subject": "The map's run total showed an empty field with a diagonal line",
+   "detail": "Three bugs, all in the exporter, all found by looking at the ECMWF's anomaly on the live map.",
+   "changes": []
+  },
+  {
+   "version": "20261118190409",
+   "date": "2026-11-18",
+   "sha": "287e66c",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "287e66c315bb449e8ee67e3e1f03fe1b07214493",
+     "date": "2026-11-18",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118185809",
+   "date": "2026-11-18",
+   "sha": "3a02397",
+   "subject": "The ECMWF is carried over to the map instead of queued for it",
+   "detail": "The owner asked why the map needs more models when the static pages already have them. The answer was two bugs and one piece of data that was already in the repository.",
+   "changes": [
+    {
+     "sha": "150d04676f875ad33623d4471fb34b2e6e639872",
+     "date": "2026-11-18",
+     "subject": "The queue skips a centre whose field is already in the repository",
+     "detail": "The carry-over writes the ECMWF's field into data/models/ecmwf-seas5/, but the queue's skip check looked only for the GRIB - so it would have asked the archive for the ECMWF's monthly snowfall again, hours of queue time for data the repository already holds."
+    }
+   ]
+  },
+  {
+   "version": "20261118052946",
+   "date": "2026-11-18",
+   "sha": "668fd7d",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "668fd7d608705c1b030b0316d0f7fa76ab746a8d",
+     "date": "2026-11-18",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118050152",
+   "date": "2026-11-18",
+   "sha": "39b5f64",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b6d2ba143afbe6d4effa8913f1cde14e64d1a170",
+     "date": "2026-11-18",
+     "subject": "notes: the polar view is gone, and the map moves less",
+     "detail": ""
+    },
+    {
+     "sha": "065e9d0a041d377f612483ed67b29854f36bb5d5",
+     "date": "2026-11-18",
+     "subject": "The extension was asked for 46 times over",
+     "detail": "The pool had a skip check for the monthly snowfall, the SST, the monthly wind and the hindcast climate, but NOT for the extended months - so once the ECMWF's extension had been downloaded and written, the next pass asked for it again. It had been submitted 46 times, each one a 231 MB request, and the archive had to serve every one of them."
+    },
+    {
+     "sha": "0eec2d0ec8bd2873ae3e42553422dcd8627caa85",
+     "date": "2026-11-18",
+     "subject": "The queue could not fetch a centre it had already fetched once",
+     "detail": "The monthly step list was narrowed to the two ECCC centres in November, when they were the only ones missing, and the hindcast-climate list was emptied. Both lists were meant to be the whole set - the pool skips a centre whose file is already on disk for the newest init, so a full list costs nothing when the data is there."
+    },
+    {
+     "sha": "506c4163ef9ccc08e3df914566d985361285b72b",
+     "date": "2026-11-18",
+     "subject": "The posts-off switch has to survive a wipe",
+     "detail": "The publisher was held off by the NO_PUBLISH environment variable, which does not survive a sandbox rebuild - so the next rebuild would have started publishing again, on its own, with the owner having asked for the scheduled posts to be off."
+    },
+    {
+     "sha": "a6fe2e18b2b8413c9d5f7be6dc549eb9abf636c7",
+     "date": "2026-11-18",
+     "subject": "notes: the queue's step lists, the extension's skip check, and the posts-off switch",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118050125",
+   "date": "2026-11-18",
+   "sha": "3fc5b08",
+   "subject": "The polar view is gone, and the map moves less under the pointer",
+   "detail": "The owner asked for two things: the polar view removed, and the map's movements made less sensitive. Two views remain - the flat world and the globe.",
+   "changes": []
+  },
+  {
+   "version": "20261118031730",
+   "date": "2026-11-18",
+   "sha": "01d02e8",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "d6b497a8ac2b7151c30f30e965491ca3d0d39bd0",
+     "date": "2026-11-18",
+     "subject": "notes: the polar view, the states, the drag, and the queue",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118031717",
+   "date": "2026-11-18",
+   "sha": "c5d7f9a",
+   "subject": "The polar view paints the whole globe, and the states are on the map",
+   "detail": "The polar view is an azimuthal equidistant projection centred on the north pole, so the whole globe fits inside the disc. The field used to be cut off at r = k*pi/2, which drew the southern hemisphere's land and coastlines but left them bare of snow: the owner's screenshot. The field now follows the earth over the whole disc, and the graticule reaches the far side of the world with it.",
+   "changes": []
+  },
+  {
+   "version": "20261118001005",
+   "date": "2026-11-18",
+   "sha": "7a668a4",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7a668a4085f1476f94dc885f78c5854facede233",
+     "date": "2026-11-18",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118000757",
+   "date": "2026-11-18",
+   "sha": "065c7f0",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b358a6b55a2c707585787eeaa6851a29f8acaf32",
+     "date": "2026-11-18",
+     "subject": "notes: the map is drawn on the GPU",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261118000746",
+   "date": "2026-11-18",
+   "sha": "5710831",
+   "subject": "The map is drawn on the GPU, and the field is the published one",
+   "detail": "The map was drawn on the CPU: every pixel asked d3 where it was, and the answer was cached as a sampling plan. A drag cost three seconds.",
+   "changes": []
+  },
+  {
+   "version": "20261117213700",
+   "date": "2026-11-17",
+   "sha": "d279b47",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "dc3fe825bde681cba63d4a0cbe89365aa8063e83",
+     "date": "2026-11-17",
+     "subject": "The no-gate switch comes back with the credentials after a wipe",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117213655",
+   "date": "2026-11-17",
+   "sha": "4cea2e2",
+   "subject": "The pages ask for the icon they actually have, so a clean page has no console error",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117213327",
+   "date": "2026-11-17",
+   "sha": "c50c9a7",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "c50c9a77882cdd5e4359cd4d1726d480db17ac71",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117213319",
+   "date": "2026-11-17",
+   "sha": "5e87b47",
+   "subject": "The password gate on the development copy can now be switched off deliberately",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117212403",
+   "date": "2026-11-17",
+   "sha": "669fb0e",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "c9b8438595065a6fe610f825656cf25a94dfa14b",
+     "date": "2026-11-17",
+     "subject": "notes: why the owner could not get in",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117212356",
+   "date": "2026-11-17",
+   "sha": "67dd925",
+   "subject": "The login page can show and clear the field, and forgives quotes, backticks and spaces",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117210918",
+   "date": "2026-11-17",
+   "sha": "b29c8db",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b29c8db7d36b8e2ef0ab9cb5a95d45816f2532b3",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117210908",
+   "date": "2026-11-17",
+   "sha": "a01c310",
+   "subject": "The password ignores a stray space or a capital letter, and the expansion plan is written down before anything is built",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117205933",
+   "date": "2026-11-17",
+   "sha": "2e3a711",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "2e3a711adc0e9fed8731bd063018f8346c2c0c0b",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117205348",
+   "date": "2026-11-17",
+   "sha": "938af2d",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b903d1418d7964a7728afb613ce93b92aa8fa809",
+     "date": "2026-11-17",
+     "subject": "The record of the second round of corrections",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117205343",
+   "date": "2026-11-17",
+   "sha": "5e3e89b",
+   "subject": "Five models on the world map, and the export test no longer leaves its test model in the picker",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117204910",
+   "date": "2026-11-17",
+   "sha": "8bb75ca",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8bb75caf6f330f304140c235559fc93f6dd65fd4",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117204905",
+   "date": "2026-11-17",
+   "sha": "2e74cbf",
+   "subject": "The gate survives a cached page, the globe floats in space, and the colour bar is the static panels' bar",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117203757",
+   "date": "2026-11-17",
+   "sha": "fa7e892",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "fa7e8929160015dfdf7e30d3af639c6a4438d788",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117203752",
+   "date": "2026-11-17",
+   "sha": "e061eca",
+   "subject": "The gate accepts a stale login page, and the login page says when it was built",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117203533",
+   "date": "2026-11-17",
+   "sha": "99d4105",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "99d4105ab17298180844f9c51c29ccb5d414767e",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117203405",
+   "date": "2026-11-17",
+   "sha": "6ea8d8b",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9cf7bab77204e41698a6a43c7c57197ac35b6365",
+     "date": "2026-11-17",
+     "subject": "The record of the keys, our own map colours, the dark mode and the gate password",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117203400",
+   "date": "2026-11-17",
+   "sha": "c983f08",
+   "subject": "The colour bar carries its keys, the map has our own earth, the site has a dark mode, and the gate password is known",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117202505",
+   "date": "2026-11-17",
+   "sha": "f7c9811",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f7c98113a316c2b569f0c39f2d2e4873b2ca2581",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117201845",
+   "date": "2026-11-17",
+   "sha": "c918b14",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "3c6741d66b1c652c45a6488d2d046cb0cf44e41d",
+     "date": "2026-11-17",
+     "subject": "The publisher stays stopped while the scheduled posts are off",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117201840",
+   "date": "2026-11-17",
+   "sha": "2f8f5cc",
+   "subject": "The model picker is written in one place, so a test model can never be published",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117201544",
+   "date": "2026-11-17",
+   "sha": "6468330",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "6468330b4e9a9b7f401bf489243c0bccafa850a9",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117201539",
+   "date": "2026-11-17",
+   "sha": "45aed05",
+   "subject": "The map is the static map: the published ladder bucket for bucket, and the CPC longitudes are no longer extrapolated",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117201232",
+   "date": "2026-11-17",
+   "sha": "274f226",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "274f226e58b1664e90d1054881c31572bb796121",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117201228",
+   "date": "2026-11-17",
+   "sha": "a4e6997",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117200546",
+   "date": "2026-11-17",
+   "sha": "3b4bb5d",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "3b4bb5dcce7c2121cbd69c7333a42649ff6f768e",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117200435",
+   "date": "2026-11-17",
+   "sha": "bfa2b34",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117200351",
+   "date": "2026-11-17",
+   "sha": "872e0ae",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "872e0ae237ae9579856d409299c4cd70ef5b1e6a",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117200338",
+   "date": "2026-11-17",
+   "sha": "7525aa0",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "a11e2b06ca82032fef232482e3106588f54945e3",
+     "date": "2026-11-17",
+     "subject": "Merge remote-tracking branch 'origin/main'",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117200331",
+   "date": "2026-11-17",
+   "sha": "980e670",
+   "subject": "The development copy lives in the repository the token can write to, and the keepalive clones that one",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117200023",
+   "date": "2026-11-17",
+   "sha": "1269892",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "fba7b37e0a11d2187a867db30524fe7931690655",
+     "date": "2026-11-17",
+     "subject": "keepalive probe: a shallow clone can push",
+     "detail": ""
+    },
+    {
+     "sha": "a409c18089f0a67b7e4cd2d5c5a48cdf901cd345",
+     "date": "2026-11-17",
+     "subject": "remove the keepalive probe file",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117195857",
+   "date": "2026-11-17",
+   "sha": "e8a2364",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e8a23642c44633e72d65a926b166aa731d0c9bd0",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117195546",
+   "date": "2026-11-17",
+   "sha": "5013843",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8b8ec758cb330e8c2817e63884120ca28c6725ff",
+     "date": "2026-11-17",
+     "subject": "The credentials work: the C3S pull is running again, and the publisher no longer needs the plaintext gate password",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117194432",
+   "date": "2026-11-17",
+   "sha": "bf24f41",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117193910",
+   "date": "2026-11-17",
+   "sha": "a9f1ea6",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117193237",
+   "date": "2026-11-17",
+   "sha": "e289945",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e289945585e61fce60706b6e728fb3c44e7799e1",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117190730",
+   "date": "2026-11-17",
+   "sha": "be30938",
+   "subject": "The map carries the whole world now: the CFSv2 over the globe, and the flat view fills its width",
+   "detail": "The CFSv2 was the last model on the map that was still cut to the eastern United States, and that was only because the ERA5 climatology it is drawn against was a box. The ARCO pull can now do the whole world (1991-2020, every lead month, with a checkpoint per year so a sandbox rebuild cannot throw it away), so the CFSv2 is written over the whole world on its own 1.5 degree grid - and the anomaly is still the model's own: the CPC file already holds the CFSv2 ensemble-mean anomaly against its own hindcast climatology, so subtracting the ERA5 climatology back out leaves exactly what the model published.",
+   "changes": [
+    {
+     "sha": "39d1b01598d218b552df70619b58e1ee0e0de5e5",
+     "date": "2026-11-17",
+     "subject": "The handoff records the map corrections: no polar furniture on the snowfall map, a real zoom, the field inside the model's own domain, and which models carry the whole world",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117190235",
+   "date": "2026-11-17",
+   "sha": "b0958e6",
+   "subject": "The map: no polar-section wedges on the snowfall map, a real zoom, and the field kept inside the model's own domain",
+   "detail": "The maps page carried furniture from the stratosphere page - the North Pacific and North Atlantic sector wedges and their labels were painted over the Arctic on the snowfall map, which is a different chart entirely. They are gone, and so is the 60N cap edge.",
+   "changes": []
+  },
+  {
+   "version": "20261117184034",
+   "date": "2026-11-17",
+   "sha": "95db314",
+   "subject": "The publisher builds the development site, the verifier gets past the gate and opens a browser, and the packages the NOAA pullers need are back",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "2afbf2f81187ed555e0fadcf104a2ce2652e8368",
+     "date": "2026-11-17",
+     "subject": "The handoff records the auto-run and what the map carries tonight",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117183507",
+   "date": "2026-11-17",
+   "sha": "c2751cf",
+   "subject": "The auto-run is wired: the map export joins the rebuild chain, the SFS is read for the whole world, and the keepalive brings the workers back",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117083810",
+   "date": "2026-11-17",
+   "sha": "c05e177",
+   "subject": "The exporter and the page are tested against a synthetic model; the anomaly mask is per month",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117083316",
+   "date": "2026-11-17",
+   "sha": "a8146d4",
+   "subject": "The map becomes one big interactive world map: native-resolution field, anomalies, a timeline",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261117020706",
+   "date": "2026-11-17",
+   "sha": "e79b892",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "c793583593a7aa84896ebfb4f20b1cac43e33d7c",
+     "date": "2026-11-17",
+     "subject": "Survive a wipe: tracked fetch manifest, secret restore, bootstrap, and the handoff",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117002946",
+   "date": "2026-11-17",
+   "sha": "8289ddf",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8289ddf1126eb739e863972be75c3649f46e2bec",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261117002840",
+   "date": "2026-11-17",
+   "sha": "6098a70",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "6098a705ecd7dba8fbfaf5f705fbdfb4dd618cee",
+     "date": "2026-11-17",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116234105",
+   "date": "2026-11-16",
+   "sha": "7d8665a",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7d8665aa163dcd76e4df469c29cd92e4b514f44e",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116233802",
+   "date": "2026-11-16",
+   "sha": "8cbc7b0",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8cbc7b00111a100f7c1a747bc3d6099fb50a6112",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116232516",
+   "date": "2026-11-16",
+   "sha": "4a56d79",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "4a56d7940402e71deb882996a70981ce98a1d668",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116232058",
+   "date": "2026-11-16",
+   "sha": "ff0f8d7",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ff0f8d7fda9bbf7b066131dc3f80e42ac866ab24",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116231645",
+   "date": "2026-11-16",
+   "sha": "d5bb026",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "d5bb026bff302960db0cae0ba301e61861fdbca4",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116063152",
+   "date": "2026-11-16",
+   "sha": "0f33e70",
+   "subject": "Publish the operational site",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261116062706",
+   "date": "2026-11-16",
+   "sha": "a1e6e68",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "a1e6e68702796aae8f4913c3ac305daa9312ba08",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116062303",
+   "date": "2026-11-16",
+   "sha": "cbd1d9e",
+   "subject": "Publish the operational site",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261116061529",
+   "date": "2026-11-16",
+   "sha": "2b21705",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "419778d1879c7116ff2c85eff2f4742c5f83f412",
+     "date": "2026-11-16",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116005109",
+   "date": "2026-11-16",
+   "sha": "3e686ee",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261116004220",
+   "date": "2026-11-16",
+   "sha": "779f1f4",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261116003226",
+   "date": "2026-11-16",
+   "sha": "bf5cb93",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9433b1cb8a9f0edb0c4316ebd33270f3817ad0e3",
+     "date": "2026-11-16",
+     "subject": "Update site assets",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261116002248",
+   "date": "2026-11-16",
+   "sha": "e5db8fe",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115224954",
+   "date": "2026-11-15",
+   "sha": "116a68d",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "815b77fb77f7907860db46322a0de5679cbc612f",
+     "date": "2026-11-15",
+     "subject": "Update site assets",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115224225",
+   "date": "2026-11-15",
+   "sha": "931aa87",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ad003c7b20a2ca787ce5590a01142afe12c70b54",
+     "date": "2026-11-15",
+     "subject": "Update site assets",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115223212",
+   "date": "2026-11-15",
+   "sha": "145dafa",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115220910",
+   "date": "2026-11-15",
+   "sha": "33f75a7",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "81ce157e87bde9ddabcbfc756824ba37e449be45",
+     "date": "2026-11-15",
+     "subject": "The model's own climate: the month mean, the June anchor, and the validation",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115152501",
+   "date": "2026-11-15",
+   "sha": "f9aa04a",
+   "subject": "Correct the polar card's description and the duplicated init line in the header",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5d5c94397478ff56dd4eec6fb07447877e3229a3",
+     "date": "2026-11-15",
+     "subject": "Update site assets",
+     "detail": ""
+    },
+    {
+     "sha": "9c0421f28c04efcbed91b5f744845d89f2e8a9b3",
+     "date": "2026-11-15",
+     "subject": "The EC46 wait: do not dismiss a job the store has not started yet",
+     "detail": ""
+    },
+    {
+     "sha": "cb2ba357f156f9d8af77a77fd968e31130d25813",
+     "date": "2026-11-15",
+     "subject": "The polar model's fetch bookkeeping",
+     "detail": ""
+    },
+    {
+     "sha": "cd0556c27539fc7dbfde9089a56a67491da9e312",
+     "date": "2026-11-15",
+     "subject": "A store-side failure is retried, and a submitted job is recorded so a restart can adopt it",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115150127",
+   "date": "2026-11-15",
+   "sha": "7454e7e",
+   "subject": "By sector (60-90N) captions for the four-sector polar charts, and no colliding date labels",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "d892a33be73a0791e5733dc063dcea29a45a4054",
+     "date": "2026-11-15",
+     "subject": "Notes: the four-sector geometry, the date-label rule, and the EC46 queue state",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115145151",
+   "date": "2026-11-15",
+   "sha": "1e49b3d",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115080303",
+   "date": "2026-11-15",
+   "sha": "f708cd6",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f783617966bc00204c37ce68ce7ee94e8808abc4",
+     "date": "2026-11-15",
+     "subject": "Add the Arctic sector so the by-sector charts cover the whole polar cap",
+     "detail": ""
+    },
+    {
+     "sha": "d8471eaaba9c06f4bccdf0b24920058ec47f40b5",
+     "date": "2026-11-15",
+     "subject": "Four sectors covering the whole polar cap; correct the GEFS cycle check and the sector re-fetch",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115051304",
+   "date": "2026-11-15",
+   "sha": "b475a11",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115050819",
+   "date": "2026-11-15",
+   "sha": "82088d0",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115050545",
+   "date": "2026-11-15",
+   "sha": "89f8458",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115030915",
+   "date": "2026-11-15",
+   "sha": "3ec2dbc",
+   "subject": "The ERA5 half of the section is the last 15 days before the forecast, and the EC46 runs the whole 46 days",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261115022723",
+   "date": "2026-11-15",
+   "sha": "2172002",
+   "subject": "The GEFSv12 35-day extended range: the whole series, the charts, and the check against NCEP's own ensemble mean",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1bd117331df83711f44af79fa4ee8e2e14af57f7",
+     "date": "2026-11-15",
+     "subject": "The EC46 fetcher accepts the S2S licence through the API, and a helper for the store key",
+     "detail": ""
+    },
+    {
+     "sha": "20bfeb26610e10cc3a25b6c4efd09b1d8a2b5829",
+     "date": "2026-11-15",
+     "subject": "Update site assets",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261115021249",
+   "date": "2026-11-15",
+   "sha": "8c98d92",
+   "subject": "Polar cap heights: the EC46 wired in, METFR out, the GEFSv12 35-day extended range, and a real map of the two sectors",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114030148",
+   "date": "2026-11-14",
+   "sha": "f1078d5",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114022800",
+   "date": "2026-11-14",
+   "sha": "096c54b",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114022206",
+   "date": "2026-11-14",
+   "sha": "8d52adf",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114022127",
+   "date": "2026-11-14",
+   "sha": "d8c8d24",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114020630",
+   "date": "2026-11-14",
+   "sha": "90dfcbf",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114020100",
+   "date": "2026-11-14",
+   "sha": "1d25fed",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114015738",
+   "date": "2026-11-14",
+   "sha": "5e06e11",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114012330",
+   "date": "2026-11-14",
+   "sha": "cbb5101",
+   "subject": "Polar section: the normalised (sigma) anomaly, the ARCO-native 1991-2020 climate, the sector means",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114010705",
+   "date": "2026-11-14",
+   "sha": "69d894c",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114004854",
+   "date": "2026-11-14",
+   "sha": "0082662",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261114001751",
+   "date": "2026-11-14",
+   "sha": "9661a96",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261113235115",
+   "date": "2026-11-13",
+   "sha": "1e74900",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ee6296b640f7014b6b60aa8fd767ba4b4466df81",
+     "date": "2026-11-13",
+     "subject": "Update site assets",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261113225458",
+   "date": "2026-11-13",
+   "sha": "d060266",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261113220925",
+   "date": "2026-11-13",
+   "sha": "89f718a",
+   "subject": "Brighter red and blue in the polar section",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261113213944",
+   "date": "2026-11-13",
+   "sha": "0e44784",
+   "subject": "Polar section in the reference's colours, tighter layout",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261113210523",
+   "date": "2026-11-13",
+   "sha": "948fa25",
+   "subject": "Stratosphere in red and blue and in metres; the GEFSv12 section; the C3S multi-model snowfall anomalies",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112224033",
+   "date": "2026-11-12",
+   "sha": "e1e2029",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112223403",
+   "date": "2026-11-12",
+   "sha": "44548be",
+   "subject": "Every chart ends with its own model's run; the axis cap is now a publish gate",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112220058",
+   "date": "2026-11-12",
+   "sha": "e7fa232",
+   "subject": "Stratosphere: the polar-cap section, and the stale panels removed",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112215422",
+   "date": "2026-11-12",
+   "sha": "3ba5c8e",
+   "subject": "Stratosphere: the polar-cap section in the site's own house style",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112214824",
+   "date": "2026-11-12",
+   "sha": "64b4adb",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112214753",
+   "date": "2026-11-12",
+   "sha": "c86ed54",
+   "subject": "Polar cap: the section's ERA5 half waits for the CDS reanalysis",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112213645",
+   "date": "2026-11-12",
+   "sha": "783d5c2",
+   "subject": "Stratosphere: the section's copy describes the grid-consistent climate",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112213329",
+   "date": "2026-11-12",
+   "sha": "07c6714",
+   "subject": "Polar cap: the native-grid climatology and 90 days of ERA5 reanalysis",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112210934",
+   "date": "2026-11-12",
+   "sha": "767bb02",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f6ee4352c9c66d2738755693b9f21ac914378058",
+     "date": "2026-11-12",
+     "subject": "The polar-cap climatology in the native convention: the ARCO remap was shifting the cap mean by 2-3 sigma",
+     "detail": ""
+    },
+    {
+     "sha": "d65f0b0e0d027e82588c3dea5e2bf3f8ba6b4100",
+     "date": "2026-11-12",
+     "subject": "The native-grid polar-cap climatology from ARCO: 720 sample days, no queue",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261112203716",
+   "date": "2026-11-12",
+   "sha": "a25d5cf",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112194017",
+   "date": "2026-11-12",
+   "sha": "abf28ba",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "acd7736d11ec5eb86347140ea50783a87ee4b7aa",
+     "date": "2026-11-12",
+     "subject": "The reanalysis file is only rewritten when its content changes, so the publisher stops looping",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261112190705",
+   "date": "2026-11-12",
+   "sha": "74c26eb",
+   "subject": "Polar-cap section: our own house style, three-level shading",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "24242b4acdfa2fdf920c1b28ec6b963d7796a5f8",
+     "date": "2026-11-12",
+     "subject": "The polar-cap section: our own house style, three-level shading, the notes out of the published tree",
+     "detail": ""
+    },
+    {
+     "sha": "601d521afe63066ddb1ebe9c4d88d6af168573c7",
+     "date": "2026-11-12",
+     "subject": "EC46: the level_value enum, the shared series cache and the registry entry, ready for the licence",
+     "detail": ""
+    },
+    {
+     "sha": "6d72505ab9c01fabee2d10a4ba6e1ed3c8d7403b",
+     "date": "2026-11-12",
+     "subject": "The publisher watches the polar-cap data, so the section updates itself as the chunks land",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261112190345",
+   "date": "2026-11-12",
+   "sha": "cd5d8a0",
+   "subject": "Stratosphere page: the polar-cap section, model end-date caps",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112172654",
+   "date": "2026-11-12",
+   "sha": "43a8536",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112165547",
+   "date": "2026-11-12",
+   "sha": "184384b",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112142459",
+   "date": "2026-11-12",
+   "sha": "cfcde6a",
+   "subject": "Fix the polar-cap level handling and the output path",
+   "detail": "Three real bugs, all found by running the seasonal path against a real series:",
+   "changes": []
+  },
+  {
+   "version": "20261112141557",
+   "date": "2026-11-12",
+   "sha": "abe38de",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112111309",
+   "date": "2026-11-12",
+   "sha": "b5dbd95",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7225d2eafd25292aae9c97fe53b8c20e43b8b73e",
+     "date": "2026-11-12",
+     "subject": "Add the queue-free IFS open-data route for the polar cap section",
+     "detail": "The CDS queue on this account holds two jobs at a time and has been sitting for hours, so the polar-cap section now has a route that does not need it:"
+    }
+   ]
+  },
+  {
+   "version": "20261112111232",
+   "date": "2026-11-12",
+   "sha": "ddd963c",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112054201",
+   "date": "2026-11-12",
+   "sha": "553e47d",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112051443",
+   "date": "2026-11-12",
+   "sha": "7818f38",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112044715",
+   "date": "2026-11-12",
+   "sha": "863a26f",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112042122",
+   "date": "2026-11-12",
+   "sha": "149e44f",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112034844",
+   "date": "2026-11-12",
+   "sha": "24e198e",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112033537",
+   "date": "2026-11-12",
+   "sha": "c874346",
+   "subject": "Follow the init instead of writing it down: release calendar, init audit, publish gate",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112032407",
+   "date": "2026-11-12",
+   "sha": "80301a7",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112032040",
+   "date": "2026-11-12",
+   "sha": "c337c98",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112030402",
+   "date": "2026-11-12",
+   "sha": "e498342",
+   "subject": "Refresh seasonal graphics",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112025931",
+   "date": "2026-11-12",
+   "sha": "30b484d",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112022235",
+   "date": "2026-11-12",
+   "sha": "3342462",
+   "subject": "ECMWF attribution, tighter maps, 7th lead month for SEAS5",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "dfbe1d6f4d440e2330986cee2b33b6a30341bfc4",
+     "date": "2026-11-12",
+     "subject": "Tidy the scratch files",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261112011605",
+   "date": "2026-11-12",
+   "sha": "5a99a96",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261112004438",
+   "date": "2026-11-12",
+   "sha": "fed7ff7",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111230645",
+   "date": "2026-11-11",
+   "sha": "34f826e",
+   "subject": "Test the no-token build path",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "647bd2b30a43b816d35ced42e0919f10da2399ea",
+     "date": "2026-11-11",
+     "subject": "Update site assets",
+     "detail": ""
+    },
+    {
+     "sha": "38f180b35548686e394773427203031f1396507b",
+     "date": "2026-11-11",
+     "subject": "The OI SST is bias-corrected onto ERSST before it is used",
+     "detail": "OI SST and ERSST are two different analyses of the same ocean and they do not agree: over the last two months OI SST runs 0.4-0.9 degC warmer in the Nino 3 and Nino 3.4 boxes and about 0.1 degC cooler in Nino 4. The chart's observed line has always been ERSST, and ERSST is what NOAA builds the published Nino indices from, so for every calendar month the mean difference over the 2016-onward overlap is removed. The result keeps the ERSST scale - so no plume value moves - and lets the observed line run up to today with no gap."
+    },
+    {
+     "sha": "4c31ec21722a5f548ee7e08ca606470f2d708f56",
+     "date": "2026-11-11",
+     "subject": "Update site assets",
+     "detail": ""
+    },
+    {
+     "sha": "102e0b4a83bb70de2b26893dd2ade7fc141bae5d",
+     "date": "2026-11-11",
+     "subject": "The plume's observed line uses the daily OI SST, bias-corrected onto ERSST",
+     "detail": ""
+    },
+    {
+     "sha": "d432acbb0904224cb2df2e7e4e7e668beac7e197",
+     "date": "2026-11-11",
+     "subject": "The publisher watches the observed SST series, and the fetch is four at a time",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261111221022",
+   "date": "2026-11-11",
+   "sha": "28ee160",
+   "subject": "The header's init line is written from the models that are published",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "91b3982c5c126e03f868587646d2e71ad0bb712f",
+     "date": "2026-11-11",
+     "subject": "A revoked token must not break the publisher or leave a dead credential behind",
+     "detail": ""
+    },
+    {
+     "sha": "f209c490115bb30b59f7b0db92ed7982304cc75c",
+     "date": "2026-11-11",
+     "subject": "The publisher keeps the site current locally when the token is gone",
+     "detail": "The token has been revoked, so the site cannot be pushed. The publisher now checks the token once per cycle: with a working token it publishes as before, and without one it still renders the panels, rebuilds the registry and the pages and commits them, so a single push later publishes everything. The push script restores the clean remote URL on the way out even when the push fails, so a dead credential is never left behind."
+    },
+    {
+     "sha": "97ba982aff6612a1a2b868cf0e90eb075fef1abc",
+     "date": "2026-11-11",
+     "subject": "The publisher reads the token from a file and always builds the site locally",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261111220617",
+   "date": "2026-11-11",
+   "sha": "cc05f69",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111213608",
+   "date": "2026-11-11",
+   "sha": "a46c27d",
+   "subject": "The ECCC is one card on the site: the official 40-member canSIPS ensemble",
+   "detail": "CanESM5.1p1bc and GEM5.2-NEMO are the two halves of Environment Canada's canSIPS system, and the official product is the forty-member multi-model ensemble. They are pooled into a single model directory, so every panel is the mean over all forty members, the wind chart shows all forty member traces, and the plume carries the spread of the whole ensemble.",
+   "changes": []
+  },
+  {
+   "version": "20261111213338",
+   "date": "2026-11-11",
+   "sha": "65e9a16",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111211020",
+   "date": "2026-11-11",
+   "sha": "e129640",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111203158",
+   "date": "2026-11-11",
+   "sha": "70d786f",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111200150",
+   "date": "2026-11-11",
+   "sha": "53edfb4",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b6fca37c047746b684ead45b8d4d634e7d600b71",
+     "date": "2026-11-11",
+     "subject": "Update site assets",
+     "detail": ""
+    },
+    {
+     "sha": "88962e52cc3c7d1d0579d389756f9b3537dc5e73",
+     "date": "2026-11-11",
+     "subject": "A short wind chunk is thrown away, and a centre the sub-daily product will not serve is given up on",
+     "detail": "The UKMO's sub-daily product serves two of its sixty ensemble members - checked against the raw GRIB, not an artefact of the decoder - so a chart built from it would show two lines where it should show sixty. A chunk that comes back far short of the centre's ensemble is now discarded instead of merged, the pool backs off instead of asking again at once, and after three short chunks it gives up on that centre's daily series and lets the monthly wind serve the chart."
+    },
+    {
+     "sha": "38a6b5d2ace666a3a482bd850d2d264f063cf6b4",
+     "date": "2026-11-11",
+     "subject": "The pool stops asking a centre it has given up on",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261111193117",
+   "date": "2026-11-11",
+   "sha": "cfe6964",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "df9af70d591979ee3d910dc5117f373b095ff14e",
+     "date": "2026-11-11",
+     "subject": "Update site assets",
+     "detail": ""
+    },
+    {
+     "sha": "3accf464d1b643acd02d899132ab3b4ac7fb05ce",
+     "date": "2026-11-11",
+     "subject": "A decoded wind chunk is recorded, and a finished request is taken",
+     "detail": "The daily 10 hPa chunks were being asked for again after they had been decoded, because the successful path never recorded the chunk - the state file only ever said 'accepted'. It is now recorded as decoded, and the state file is trimmed instead of growing without bound."
+    },
+    {
+     "sha": "d0e4fb1f317249acdde44cc4e057ff4cc8b835be",
+     "date": "2026-11-11",
+     "subject": "A centre whose daily wind is on its way does not need the monthly one",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261111185143",
+   "date": "2026-11-11",
+   "sha": "9a6f520",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1814cd3dacd6497d5e9de5b324cc9896cc2de57b",
+     "date": "2026-11-11",
+     "subject": "One command brings the workers back after a sandbox rebuild",
+     "detail": "The sandbox rebuilds every hour or two and takes the installed packages and every background process with it, so the toolchain is reinstalled and both workers are started by one script."
+    }
+   ]
+  },
+  {
+   "version": "20261111183048",
+   "date": "2026-11-11",
+   "sha": "6ff77e7",
+   "subject": "JMA and BoM publish no snowfall field, so the site says so",
+   "detail": "Every JMA and BoM snowfall request comes back MarsNoDataError - param 172144, total snowfall - while the same centres serve their sea surface temperature and their precipitation in seconds. So there is no snowfall to have for them, and the site now says exactly that on the model card, on the model page and on the home page.",
+   "changes": []
+  },
+  {
+   "version": "20261111182027",
+   "date": "2026-11-11",
+   "sha": "aa88932",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111180902",
+   "date": "2026-11-11",
+   "sha": "8190a70",
+   "subject": "The home page names the centres that are still waiting on their snowfall",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111180428",
+   "date": "2026-11-11",
+   "sha": "2bcb238",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111172703",
+   "date": "2026-11-11",
+   "sha": "09a9552",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1174e0f1dc6dc976518cd3df6bdffce1f9676403",
+     "date": "2026-11-11",
+     "subject": "The 10 hPa panel's init comes from its data, and the orphaned panels go",
+     "detail": "The CMCC panel on the site said 'Run init 01 November 2026' while the chart plotted the first of October - the wind file was the October init but the label was taken from the fetch state, which had moved on. The init is now read from the first lead month of the series itself, so a panel cannot claim an init its data does not have."
+    },
+    {
+     "sha": "e37d751405528aaeca50f3b282bafc3e97dfd2af",
+     "date": "2026-11-11",
+     "subject": "The plume file is only written when it changes",
+     "detail": "The publish watcher fingerprints the plume files, and the rebuild runs the plume decoder over every centre's SST - so it rewrote an identical file, which looked like new data and triggered another rebuild, for ever. The file is now left alone when the content is the same."
+    }
+   ]
+  },
+  {
+   "version": "20261111160028",
+   "date": "2026-11-11",
+   "sha": "24b4899",
+   "subject": "Every card says what is actually published",
+   "detail": "Meteo-France had no member count (it is 51), and JMA and BoM were not in the fetch state at all, so their cards showed no init and no member count even though their data was on disk and their plumes were published. The member count now falls back to counting the members in the data, the two new centres are recorded with their init and their members, and the notes say plainly that their snowfall and 10 hPa wind are still queued.",
+   "changes": [
+    {
+     "sha": "26733204bc283f2736b6375bc8e63d8919d6b491",
+     "date": "2026-11-11",
+     "subject": "The publish watcher's state file is not part of the repository",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261111155219",
+   "date": "2026-11-11",
+   "sha": "432c43d",
+   "subject": "Plufe labels and the CFSv2 plume",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111151008",
+   "date": "2026-11-11",
+   "sha": "f200bae",
+   "subject": "The CFSv2 is on the November init, and its plume has a member spread",
+   "detail": "CPC refreshed the CFSv2 seasonal product on 11 Nov at 13:33 UTC - the gridded file on the server was replaced in place, under the same name. The copy on the site was the previous generation, so the cache now ages out instead of only being size-checked.",
+   "changes": [
+    {
+     "sha": "bbe6e3b83c99679458ebb90be931e017481dbbfb",
+     "date": "2026-11-11",
+     "subject": "The SST is asked for by the newest init, and the plume is labelled by its own SST",
+     "detail": "The ECCC centres had a fresh copy of their OCTOBER SST on disk - the pool asked for the init the state file recorded, which is still October because their snowfall has not moved yet - and the pool then skipped the SST step because the file was recent. So the ECCC plumes have been showing October all along, and the site had no way to ask for the November SST."
+    },
+    {
+     "sha": "52748c297776a3a7feb1012cd6a9f419aa20024e",
+     "date": "2026-11-11",
+     "subject": "The publish watcher watches the plumes and the NOAA files too",
+     "detail": "The fingerprint covered only the GRIB and NPZ files, so a change to a plume - a new init, a new member count - would not have triggered a rebuild."
+    }
+   ]
+  },
+  {
+   "version": "20261111150635",
+   "date": "2026-11-11",
+   "sha": "58a8774",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111142027",
+   "date": "2026-11-11",
+   "sha": "82d285a",
+   "subject": "Drop the stale Northern Hemisphere panels from the published assets",
+   "detail": "The NH 0-90 option was removed from the site, but seven SPV_*_NH.png files from before were still being published - 7 MB of images linked from nowhere. build_spv_panels.py now prunes them.",
+   "changes": [
+    {
+     "sha": "82c301a6fca820aa30714776fc0df203f189bf16",
+     "date": "2026-11-11",
+     "subject": "JMA and BoM lead the queue",
+     "detail": "They have no snowfall at all yet, so they are the only centres with nothing on the site; the ECCC centres are on the October init and need moving to November."
+    }
+   ]
+  },
+  {
+   "version": "20261111141015",
+   "date": "2026-11-11",
+   "sha": "0e51ae3",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261111140828",
+   "date": "2026-11-11",
+   "sha": "e9cfc64",
+   "subject": "The multi-model card names the systems that are actually in the mean",
+   "detail": "It listed nine C3S centres while the average was over seven - a centre whose data has not arrived is not in the average, and saying otherwise is wrong. The list now comes from the render itself.",
+   "changes": []
+  },
+  {
+   "version": "20261111132857",
+   "date": "2026-11-11",
+   "sha": "6421b3d",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "471b7ea9791b7b94a683722c9c4f7d980a095488",
+     "date": "2026-11-11",
+     "subject": "Record the queue policy and the pool's new patience",
+     "detail": ""
+    },
+    {
+     "sha": "194805fb2461c22671f4ebd30fe8db1f1aee4bc4",
+     "date": "2026-11-11",
+     "subject": "A queued request is never dismissed - it is standing in the archive's queue",
+     "detail": "Measured on 11 Nov 2026: the account held NO jobs at all and a fresh request was still refused with 'Maximum number queued requests for this dataset has been reached'. So the limit is the depth of the ARCHIVE's queue for that dataset, not the number of requests this account holds."
+    },
+    {
+     "sha": "738d2ab2265418458c0e696816008a56a413d022",
+     "date": "2026-11-11",
+     "subject": "Wait fifteen minutes after a refusal",
+     "detail": "All three seasonal datasets are genuinely flooded - measured with the account holding nothing, each of them refused a fresh request. The November release has saturated the archive for everyone, so asking again every two minutes would be a large batch of requests against an account under scrutiny and would not get the data any sooner."
+    }
+   ]
+  },
+  {
+   "version": "20261111125846",
+   "date": "2026-11-11",
+   "sha": "383a669",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ca596829bd27d87b05b66c240f1dbe46807d400d",
+     "date": "2026-11-11",
+     "subject": "JMA and BoM are on the site with their ENSO plumes",
+     "detail": "Both centres' November sea-surface temperature has landed and been decoded into plume indices - 155 members for JMA, 99 for BoM - and the site publishes their RONI and ONI plumes for all four regions."
+    },
+    {
+     "sha": "de8a19e062a6ebc0698554969d1c987fb2b4279e",
+     "date": "2026-11-11",
+     "subject": "Be patient with the queue, and do not chase a third slot",
+     "detail": "ECMWF's 'Data Stores Service protection measures' (22 Oct 2026) ask users to submit requests sequentially rather than in parallel or in large batches, and warn that accounts may be suspended for repeated submission of invalid requests."
+    },
+    {
+     "sha": "44044e0612c6b33726c0c996f9210934e3bb40de",
+     "date": "2026-11-11",
+     "subject": "The whole pool backs off after a refusal, not just the step that was refused",
+     "detail": "Asking the next step straight after a refusal is exactly the 'large batch of requests' that ECMWF's protection measures warn about, and it was submitting something every one or two minutes. After a refusal the pool now waits ten minutes before asking for anything at all."
+    }
+   ]
+  },
+  {
+   "version": "20261111093501",
+   "date": "2026-11-11",
+   "sha": "ba8e6dc",
+   "subject": "The multi-model graphic's end date now matches the site caption",
+   "detail": "It said 04/01/2027 - the start of the last month it covers - while the per-model panels and the site caption say 05/01/2027, the day after that month ends. Same convention everywhere now.",
+   "changes": [
+    {
+     "sha": "5dbf285c67083670bf884714f60b772d0fabe3b9",
+     "date": "2026-11-11",
+     "subject": "Fix the splitter: the snowfall was never split out of a combined file",
+     "detail": "The alias table was keyed by field name ('snowfall') but the pool asks for 'snow', so the lookup fell through to the default and the snowfall was written to no file at all - the split reported zero snowfall messages and carried on."
+    },
+    {
+     "sha": "5d38d3c03a2928f90678c152b0b02ee9dfec0979",
+     "date": "2026-11-11",
+     "subject": "Ask for one variable per request",
+     "detail": "A request that carries a LIST of variables is accepted but waits: two of them sat for 12 hours and 2.5 hours with their 'updated' timestamp never moving, so no worker ever picked them up, while the single-variable requests for the same centres were served. The list form appears to wait for every field to be staged before it is worked on, and one field that is not ready holds the whole request up."
+    },
+    {
+     "sha": "172caacd4cd0b0ccee85f9952f0febbfda426ebc",
+     "date": "2026-11-11",
+     "subject": "BoM's November SST lands - the first new-centre data on the November init",
+     "detail": "54.8 MB of sea-surface temperature for the November init, decoding to six lead months across all four ENSO regions, and the plume indices are written."
+    },
+    {
+     "sha": "6400bd83d901a0022e55e395390c46b5116ec33b",
+     "date": "2026-11-11",
+     "subject": "Stop re-asking for a field that is already on disk",
+     "detail": "The pool kept asking for BoM's SST after it had been fetched - the request was admitted a second time and the archive had to serve it again."
+    },
+    {
+     "sha": "c3d4c337120a432de885092b0e9fb065c2f2f208",
+     "date": "2026-11-11",
+     "subject": "Release a request that no worker has touched",
+     "detail": "A request whose 'updated' timestamp never moves away from 'created' is not queued and progressing - the archive is holding it without working on it, and it holds one of our two slots forever. Measured on 11 Nov: the ECCC and JMA snowfall requests sat that way for 12 hours and 2.5 hours, while the BoM SST for the same init was served in minutes."
+    },
+    {
+     "sha": "12584920787645bfe5cc6e960425d0c6bd2d35fd",
+     "date": "2026-11-11",
+     "subject": "Correct the stuck-request claim: updated == created is not a worker signal",
+     "detail": "A job that completes successfully also leaves 'updated' at 'created', so the field only shows that the archive has REFUSED a request, not that it has worked on one. The pool now releases a slot on the plain evidence - nothing has come back for 25 minutes - and says so accurately."
+    },
+    {
+     "sha": "5f8ba0d6f17c8301eeaa972aba86a636bf7017de",
+     "date": "2026-11-11",
+     "subject": "JMA's C3S system is CPS4 (system 4), not system 7",
+     "detail": "System 7 is Meteo-France System 7. Every JMA request was asking the archive for a JMA system that does not exist, which is why they were admitted and then never worked on: the request sat for 12 hours with nothing coming back while the archive had no such system to serve."
+    },
+    {
+     "sha": "cd17ada7a0580eef8919a0bb6f0bbba675c23871",
+     "date": "2026-11-11",
+     "subject": "JMA's November SST lands - 155 members, six lead months",
+     "detail": "With the corrected system number the request came back in minutes instead of never. The plume indices are written for all four ENSO regions."
+    },
+    {
+     "sha": "059426bcdd44247aaafaabcfa5385b744839c98b",
+     "date": "2026-11-11",
+     "subject": "Publish the site by itself when new data lands",
+     "detail": "The CDS queue is slow - a request can take hours - so the site should not wait for someone to notice that a file arrived. auto_publish.sh watches the model data directory and, when it changes, rebuilds the graphics and the pages and pushes them. It only acts on a change in the INPUT data, so it does not push on every poll."
+    },
+    {
+     "sha": "438979a85ddc61c25995318129a6dcedd5d2094e",
+     "date": "2026-11-11",
+     "subject": "Say what was written, not every file the centre happens to have",
+     "detail": "The pool printed 'saved <file>' for every file in the centre's directory after each download, so a request that wrote only the SST appeared to have written the snowfall too - which is how the ECCC November snowfall looked like it had arrived when the file on disk was still the October one. It now reports only the file that the request actually wrote."
+    }
+   ]
+  },
+  {
+   "version": "20261111093045",
+   "date": "2026-11-11",
+   "sha": "0ab75c1",
+   "subject": "Rebuild the site on the corrected render",
+   "detail": "The partial-month rule is in the panels now: a lead month a system only covered for a few days is left out of the monthly panels and therefore out of the total, rather than being shown as a whole month.",
+   "changes": []
+  },
+  {
+   "version": "20261111023615",
+   "date": "2026-11-11",
+   "sha": "3c9cc79",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "77a6109e9fc54ce80efcdc2436551a9dc3b4fdad",
+     "date": "2026-11-11",
+     "subject": "Supervise the queue runner and fix its missing fresh-file check",
+     "detail": "The runner had died on a NameError - the 'before' timestamp it compared against was never assigned - which silently stopped the whole queue. The assignment is restored and a supervisor restarts the runner if it ever exits again."
+    },
+    {
+     "sha": "989b1cecba86e71879b3afbfd4b965d6df7fdef6",
+     "date": "2026-11-11",
+     "subject": "Add a --step option to the queue runner",
+     "detail": "Lets one request be run on its own, which is how the ECMWF's extended lead months were sent through the shorter original-product queue while the monthly queue stayed jammed."
+    },
+    {
+     "sha": "42ba83b96febcafab9c74e16e8c776276c666eb8",
+     "date": "2026-11-11",
+     "subject": "Ask the job endpoint again before declaring a request purged",
+     "detail": "The detail endpoint 404s transiently while a record is re-indexed and the job list only shows the most recent records, so the old check could throw away a request that was still alive."
+    },
+    {
+     "sha": "0139a57cd45a2196b40b811547ade50ca1b86c1e",
+     "date": "2026-11-11",
+     "subject": "Replace the sequential runner with a pool of C3S requests",
+     "detail": "Measured on 11 Nov: a request is admitted with 201 and judged 20-45 s later, so a burst of submissions has most of them thrown away. The pool submits one at a time, waits for the verdict, and keeps two requests in flight; a request that is refused is free, so it simply asks again."
+    },
+    {
+     "sha": "a185c70a532e8870936fb5c11dc6272172bb5802",
+     "date": "2026-11-11",
+     "subject": "Hold three requests, back off after a refusal, never lose a split",
+     "detail": "Three have been held at once, so the pool aims for three and treats a refusal as a signal to wait rather than to ask again immediately. A refused request means the cap was reached, so it waits longer than one that simply failed. The GRIB split now keeps the combined file until every variable has been taken out of it, so a failure cannot lose a download."
+    },
+    {
+     "sha": "02542716151a648cc20bcc43d6d2f098856019fc",
+     "date": "2026-11-11",
+     "subject": "Hold exactly two November requests, in priority order",
+     "detail": "Measured on 11 Nov: the limit is on how many requests THIS ACCOUNT holds and it is account-wide, not per dataset - with two held a third is refused whether it targets the same dataset or a different one, and dismissing one makes room immediately. So the pool keeps two, each carrying as much as it can (a centre's snowfall and its SST travel in one request), and asks for the next thing in priority order when one finishes."
+    },
+    {
+     "sha": "60142a81e2fe85037f52bd275f76f4e0e3bd39f7",
+     "date": "2026-11-11",
+     "subject": "Share the account's two slots between the monthly and daily pullers",
+     "detail": "The CDS admission gate is account-wide, so the daily 10 hPa puller was fighting the monthly November pool for the same two slots. It now stands down while the monthly pool holds them."
+    },
+    {
+     "sha": "94de1b799ffbd7b57810fb743e19fef071423cc6",
+     "date": "2026-11-11",
+     "subject": "Restore the lead-month-7 model-climate regeneration script",
+     "detail": "The script was lost while untracked; the data it produced survived. It rebuilds data/model_clim_m7_month<MM>.npz from the per-init files in data/m7_<YYYYMM>.npz by averaging the model's own last ten runs, and it reproduces the surviving curve exactly."
+    },
+    {
+     "sha": "0a033c8013c0a0c3dfeb503d269a572ca2a0263b",
+     "date": "2026-11-11",
+     "subject": "One pool for the whole seasonal rebuild",
+     "detail": "The monthly puller and the daily puller were separate submitters, so they fought over the same two queue slots - and the account only has two."
+    },
+    {
+     "sha": "c68c7a7480ded3040b724e66406a89f2385c29c2",
+     "date": "2026-11-11",
+     "subject": "Order the pool by what each request is worth",
+     "detail": "The hindcast climate of the new centres now comes right after their monthly fields - without it their anomaly panels cannot be drawn, because the anomaly is measured against the model's own climate."
+    },
+    {
+     "sha": "4f1ce58310c7780ef42174f4e5a59a622ddc8692",
+     "date": "2026-11-11",
+     "subject": "Document the measured queue behaviour; point the rebuild at the one pool",
+     "detail": "The README now says what the CDS actually does - admitted then judged, the limit on what the account holds, a refusal being free, and the November init being far more congested than October - instead of the older guess about a per-dataset allowance of three."
+    },
+    {
+     "sha": "022b7a1b65f3fbc2ba03f1a6df72e774ca84acbf",
+     "date": "2026-11-11",
+     "subject": "A partial lead month must not be shown as a whole month",
+     "detail": "A system that runs to day 184 delivers only four days of the seventh lead month, and the decoder was adding those four days up and calling the result a monthly accumulation - which the multi-model mean then averaged in with the whole months, dragging the mean down."
+    },
+    {
+     "sha": "66ce4b255523ac7fe6b7c92219d5e50246f5230b",
+     "date": "2026-11-11",
+     "subject": "Keep asking for a third request - the ceiling drifts and a refusal is free",
+     "detail": "With two requests held a third is usually refused, but it does slip in when the archive's queue depth drops, and a refusal costs nothing: the slot comes straight back. So once the pool is full the scheduler keeps asking for the next step in priority order, up to three in flight."
+    }
+   ]
+  },
+  {
+   "version": "20261111010840",
+   "date": "2026-11-11",
+   "sha": "f792ce6",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "6add7518da710e878dbca3c773e87d23610b7d38",
+     "date": "2026-11-11",
+     "subject": "Consolidate the pipeline: one way to fetch a centre's data, no duplicate scripts",
+     "detail": "- fetch_new_centre.py is now the single entry point for a centre (any field set, or --watch for a job already queued); watch_nov_fetch.py and submit_nov_fetch.py are gone - removed the superseded ECMWF-only scripts, the one-off probes and watchers and the redundant ERA5 fetchers (the ARCO derivation is the only path) - plot_spv.py now holds the ERA5 layer, the monotone-cubic interpolation and the model-climate curve that the deleted module provided - the multi-model window runs from the latest init to the end of the range and states how many systems contribute to each month - the zonal-wind guard keeps a published panel only when it is daily, so a monthly fallback no longer blocks the daily\u2026"
+    },
+    {
+     "sha": "fbc0b5bf2053e66976ce9ddc9cb51aefde730fbd",
+     "date": "2026-11-11",
+     "subject": "One sequential runner for the C3S queue",
+     "detail": "The CDS admits a request for a window that can be a minute long and then purges it, and the MARS queue underneath counts requests the CDS job list no longer shows. Four submitters competing for the same slots meant every one of them burned a slot and lost it again."
+    },
+    {
+     "sha": "e3009c8bae05826f4295312d86eeebacb112391d",
+     "date": "2026-11-11",
+     "subject": "Note the queue rules in the README: an accepted job is not lost, and one request at a time",
+     "detail": ""
+    },
+    {
+     "sha": "ad5fb9df88c180b504647d18b2e257f48899ba18",
+     "date": "2026-11-11",
+     "subject": "The queue runner also fetches and decodes the extended lead months",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261110223311",
+   "date": "2026-11-10",
+   "sha": "2f400a7",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110121539",
+   "date": "2026-11-10",
+   "sha": "c4a6711",
+   "subject": "Update site assets",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110060737",
+   "date": "2026-11-10",
+   "sha": "fd99b75",
+   "subject": "Model page: add the ENSO plume card; deep link the ENSO page to a model",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110055855",
+   "date": "2026-11-10",
+   "sha": "8be6d23",
+   "subject": "ENSO: red lines, analysis-anchored plumes, single-chart page with model/index/region menus; add the ECMWF Subseasonal fetch",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110012106",
+   "date": "2026-11-10",
+   "sha": "7132a8c",
+   "subject": "ENSO plumes: ONI + RONI with the ERSST analysis, fit the page box",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110011715",
+   "date": "2026-11-10",
+   "sha": "fa4f8bf",
+   "subject": "ENSO: correct ONI and RONI plumes with the observed analysis",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110004627",
+   "date": "2026-11-10",
+   "sha": "5caf419",
+   "subject": "ENSO plumes now use sea surface temperature for the NOAA models",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110001808",
+   "date": "2026-11-10",
+   "sha": "cb347bc",
+   "subject": "Guard the anomaly card for models without anomaly panels",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "4265f80b271b6de845181d41e01e174839ab5b03",
+     "date": "2026-11-10",
+     "subject": "Add the ENSO plume page (4 basins, member spread, ERA5 1991-2020 climatology) and the C3S multi-model mean snowfall",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261110001627",
+   "date": "2026-11-10",
+   "sha": "132255a",
+   "subject": "Fix the anomaly slider for models with no anomaly panels",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110001425",
+   "date": "2026-11-10",
+   "sha": "8fb3fd0",
+   "subject": "Empty anomaly card placeholder",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110001254",
+   "date": "2026-11-10",
+   "sha": "c0c10cc",
+   "subject": "Hide the anomaly card for models without anomaly panels",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110001032",
+   "date": "2026-11-10",
+   "sha": "9e49139",
+   "subject": "Publish the C3S multi-model mean in the snowfall picker",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110000738",
+   "date": "2026-11-10",
+   "sha": "d00f5d2",
+   "subject": "ENSO page: wire up the plume charts",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261110000552",
+   "date": "2026-11-10",
+   "sha": "ff115e5",
+   "subject": "Add the ENSO plume page and the C3S multi-model mean snowfall",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109055309",
+   "date": "2026-11-09",
+   "sha": "86cc66e",
+   "subject": "Drop the snow-depth wording; panels and captions now say inches",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109053256",
+   "date": "2026-11-09",
+   "sha": "0d5c034",
+   "subject": "Mask snowfall anomalies where the model's own climate expects no snow",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109043451",
+   "date": "2026-11-09",
+   "sha": "78a454c",
+   "subject": "Softer snow colours (saturation x1.35 on the same bar)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "99da0af479d5e035dc6fc09a77721b22d9b2ba98",
+     "date": "2026-11-09",
+     "subject": "Settle the snow colour boldness at saturation x1.35 (x1.7 read as over-saturated); add verify_site.py and finish restart_nov_init.sh",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261109040742",
+   "date": "2026-11-09",
+   "sha": "a778fbc",
+   "subject": "Bold snow colours, bigger titles, red Experimental prefix",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "88a392137df289296c0fc9bb66b8a7b8cbda49c5",
+     "date": "2026-11-09",
+     "subject": "Bold snow colours (saturation x1.7 on the same bar), bigger titles, red Experimental prefix; pause daily pulls until the C3S November init",
+     "detail": ""
+    },
+    {
+     "sha": "c84c651a7e4749cf34cd96dadda96af7c877a241",
+     "date": "2026-11-09",
+     "subject": "Watchdog reduced to toolchain-only so the paused daily pulls stay paused; add restart_nov_init.sh",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261109034407",
+   "date": "2026-11-09",
+   "sha": "83058e6",
+   "subject": "Bigger titles, red Experimental prefix on the SFS panels",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109033905",
+   "date": "2026-11-09",
+   "sha": "b8e67b2",
+   "subject": "Bigger titles, red Experimental prefix on the SFS panels",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109033410",
+   "date": "2026-11-09",
+   "sha": "e48493f",
+   "subject": "Bigger titles, red Experimental prefix on the SFS panels",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1407b66b50696bbe4f83adc58fae4e4873bb709f",
+     "date": "2026-11-09",
+     "subject": "Update site assets",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261109030137",
+   "date": "2026-11-09",
+   "sha": "0dbfaa3",
+   "subject": "Exper prefix, 01 Jul 2027 snow end, resolution labels, no weathermodels",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109025917",
+   "date": "2026-11-09",
+   "sha": "439e175",
+   "subject": "Experimental prefix, hard 01 Jul 2027 snow end, resolution on the panels, no weathermodels references",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109015453",
+   "date": "2026-11-09",
+   "sha": "344683a",
+   "subject": "Add NOAA CFSv2 (Nov 2026 init) and NOAA SFSv1",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109014031",
+   "date": "2026-11-09",
+   "sha": "de3b43b",
+   "subject": "Add NOAA SFSv1 (Nov 2026 init, 12-month run) and white for zero snowfall",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109011459",
+   "date": "2026-11-09",
+   "sha": "13ead25",
+   "subject": "Remove the liquid-equivalent snowfall option from all models",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261109010442",
+   "date": "2026-11-09",
+   "sha": "4c44c3d",
+   "subject": "White basemap, unshaded Mexico, and the Great Lakes excluded from the field",
+   "detail": "Three fixes to every seasonal snow panel:",
+   "changes": []
+  },
+  {
+   "version": "20261109003702",
+   "date": "2026-11-09",
+   "sha": "bb4d40a",
+   "subject": "Use the reference product's own wording: liquid equiv x 10:1",
+   "detail": "The weathermodels seasonal product is titled 'Total Snowfall [Liquid Equiv x 10:1 inch]' - it is the liquid equivalent multiplied by 10, not a measured snow depth (which would depend on temperature and compaction). The panels and the site now say exactly that.",
+   "changes": []
+  },
+  {
+   "version": "20261109000951",
+   "date": "2026-11-09",
+   "sha": "0744860",
+   "subject": "Snowfall is now in inches of snow depth, with a water-equivalent toggle",
+   "detail": "The weathermodels colourbar is a 0-300 in SNOW DEPTH bar. The panels were drawing inches of water equivalent on it: the 6-month ECMWF total of 26.68 in w.e. is 267 in of snow, so the depth value lands at 89% of the bar while the water equivalent sat in the bottom 9% - which is why every modelled forecast looked far too low. A single month (4.4 in w.e. = 44 in of snow) was even worse: invisible on that ladder.",
+   "changes": []
+  },
+  {
+   "version": "20261108234858",
+   "date": "2026-11-08",
+   "sha": "6e63666",
+   "subject": "Cache-bust every asset URL so browsers pick up new builds",
+   "detail": "GitHub Pages serves the PNGs with a long cache lifetime, so the browser kept showing the previous build even though the files on the server had changed - the monthly panels kept the old 0-216 in colour scale and the SPV page kept the Northern Hemisphere option. Every asset URL now carries a build stamp (?v=...) and the stamp is derived from the registry build.",
+   "changes": []
+  },
+  {
+   "version": "20261108231457",
+   "date": "2026-11-08",
+   "sha": "3a69241",
+   "subject": "Fix snowfall panels and SPV lead-month labels",
+   "detail": "- monthly snowfall panels now use a log colour scale fitted to the month, so a single month is readable instead of crammed into the bottom three bins of the 0-216 in total scale (the six months add up to the total) - the total panel caption now states the exact accumulation window (1 November 2026 - 30 April 2027) and the init label lost its double hyphen - SPV monthly path: a monthly_mean GRIB field is valid at the END of the averaging period, so the lead month is the month of (valid - 1 day). Every non-ECMWF model was labelled one month late; fixed. - SPV monthly path: the ERA5 window now covers the whole first and last lead month instead of a partial month at the end - the Northern\u2026",
+   "changes": [
+    {
+     "sha": "d0003f26553b9be5abf7b80d01aee4b93baf0353",
+     "date": "2026-11-08",
+     "subject": "Document the lead-month rule, add a CDS stall-breaker to the daily fetcher",
+     "detail": "- README: the monthly_mean lead-month rule with the ERA5 seasonal-cycle proof (r = 0.96 at zero offset), the per-model lead table and the new monthly colour-scale rule - fetch_models_daily.py: when every live job has been 'accepted' for more than 25 minutes the archive is not picking anything up; dismiss them and drop to a single queued job until it recovers. Three wedged jobs were blocking ERA5 as well - the queue gate is account wide, not per dataset."
+    },
+    {
+     "sha": "27a026c7228f7dfee0b81b946e9f1de4599ad823",
+     "date": "2026-11-08",
+     "subject": "Fix the stall-breaker: drop to one queued job after dismissing wedged jobs",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261108070352",
+   "date": "2026-11-08",
+   "sha": "15e3da5",
+   "subject": "Rebuild site with the corrected lead-month tables",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1eca32001ce5b683160a4d0ffcfacab4c4a54dad",
+     "date": "2026-11-08",
+     "subject": "Accept HTTP 204 from the Pages update endpoint",
+     "detail": ""
+    },
+    {
+     "sha": "32f0a97ea128a6349a1526a831ef63a3c8da290e",
+     "date": "2026-11-08",
+     "subject": "Track CDS queue wait time and recover a wedged job",
+     "detail": ""
+    },
+    {
+     "sha": "a706447f2b5a6955b3208dc8a637b36cfc6d3636",
+     "date": "2026-11-08",
+     "subject": "Watchdog: restart the daily fetch loop and publisher after a sandbox rebuild",
+     "detail": ""
+    },
+    {
+     "sha": "a8e352207923ada5e3fcbcd3d3fa0374027b6872",
+     "date": "2026-11-08",
+     "subject": "Watchdog also restores the Python toolchain after a sandbox rebuild",
+     "detail": ""
+    },
+    {
+     "sha": "1587a4be14e88a12fbe937b84e1c9b0fb8c980ee",
+     "date": "2026-11-08",
+     "subject": "Record the daily-job state after the CDS queue diagnosis",
+     "detail": ""
+    },
+    {
+     "sha": "9fa5818dee805eb8775d00e50abcdd7ef7e17c2c",
+     "date": "2026-11-08",
+     "subject": "Poll every 40 s so a completed job is downloaded before it can be purged",
+     "detail": ""
+    },
+    {
+     "sha": "7de865727c03018e0aec7c0c4a01d1395f962354",
+     "date": "2026-11-08",
+     "subject": "Fetch the daily u10 in 72-day chunks so a job can finish before the 2.7 h queue purge",
+     "detail": ""
+    },
+    {
+     "sha": "cfb763b0426e68c5b89555862d6254969f9cbe33",
+     "date": "2026-11-08",
+     "subject": "Regression test: the chunked merge reassembles the 215-day series exactly",
+     "detail": ""
+    },
+    {
+     "sha": "8c4f06ab09ab9b09e3a94438cf91e1c0c6060662",
+     "date": "2026-11-08",
+     "subject": "Verify the auto-publish path",
+     "detail": ""
+    },
+    {
+     "sha": "13372b6ba2eff866ce364bb85385b2c09d233801",
+     "date": "2026-11-08",
+     "subject": "Publish only complete 215-day centres; concentrate the queue slots on finishing one",
+     "detail": ""
+    },
+    {
+     "sha": "4db3491fc6a9e27963e1f28badf00f6531aba5a6",
+     "date": "2026-11-08",
+     "subject": "Restore the CMCC chunk pool after the ECMWF control test",
+     "detail": ""
+    },
+    {
+     "sha": "8492ca9b3db940af1553f253bdeeac98441f18b5",
+     "date": "2026-11-08",
+     "subject": "Restore the chunk pool after the monthly control test",
+     "detail": ""
+    },
+    {
+     "sha": "4579cf5cd2bb3b5368649b96b82d8a5e5d265cb9",
+     "date": "2026-11-08",
+     "subject": "Checkpoint the daily chunk pool state",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261108044350",
+   "date": "2026-11-08",
+   "sha": "466c804",
+   "subject": "Publish the static site from docs/ so GitHub Pages serves the site, not the pipeline README",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e17ac883f9487e33b5e1f5c5a42684a5bf9dfc92",
+     "date": "2026-11-08",
+     "subject": "README: document the docs/ publishing directory",
+     "detail": ""
+    },
+    {
+     "sha": "8ae2eecaf7dc22dd08431dc64356b5df437c20cf",
+     "date": "2026-11-08",
+     "subject": "Daily u10 for the other seasonal centres: shared decoder, queue-aware fetcher, job dismisser",
+     "detail": ""
+    },
+    {
+     "sha": "62ee9f9e71853553cee2e6c6ef198305b029f1c4",
+     "date": "2026-11-08",
+     "subject": "Document the daily u10 pipeline and add a one-command site refresh",
+     "detail": ""
+    },
+    {
+     "sha": "2d2d1ba25e3744d0fc7136aba1fc5e67d002d735",
+     "date": "2026-11-08",
+     "subject": "Harden the daily decoder for latitude-ascending native grids",
+     "detail": ""
+    },
+    {
+     "sha": "f8ac3ec470b099e56044bcebdd743e534156bdc1",
+     "date": "2026-11-08",
+     "subject": "Auto-publish the daily SPV charts once the CDS pulls land",
+     "detail": ""
+    },
+    {
+     "sha": "1eb7537ed4e55f43941a5f7134b872d12f6de45d",
+     "date": "2026-11-08",
+     "subject": "Isolate SPV rendering per model so one bad download cannot abort the rest",
+     "detail": ""
+    },
+    {
+     "sha": "e52bf1d4bffe4cbb5a98aaa836937933fa84e62a",
+     "date": "2026-11-08",
+     "subject": "Fix the lead-month table: group daily series by month, compare like with like",
+     "detail": ""
+    }
+   ]
+  }
+ ]
+}

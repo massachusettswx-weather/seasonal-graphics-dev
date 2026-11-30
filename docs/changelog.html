@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update log &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
+<link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html">
+<link rel="stylesheet" href="assets/css/style.css?v=20261130184630"><link rel="icon" href="favicon.ico">
+
+<script>
+/* the theme is read back before anything is drawn, so a dark screen never
+   flashes white */
+(function(){
+  try{var t=localStorage.getItem('theme');
+    if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}
+})();
+</script>
+<header class="top">
+  <h1><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/">Seasonal Forecast Graphics</a></h1>
+  <span class="sub">ECMWF SEAS5 &amp; C3S seasonal systems &middot; December 2026 &amp; November 2026 inits &middot; <strong>DEVELOPMENT COPY</strong></span>
+  <span class="spacer"></span>
+  <button class="themebtn" id="themebtn" type="button">Dark</button>
+  <a href="https://github.com/massachusettswx-weather/seasonal-graphics-dev" target="_blank"
+     rel="noopener">GitHub</a>
+</header>
+<nav class="tabs"><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/">Home</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/model.html">Model</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/snow.html">Snowfall</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/spv.html">Stratosphere</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/enso.html">ENSO</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/maps.html">Maps</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html" class="active">Update log</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/traffic.html">Traffic</a></nav>
+</head>
+<body>
+<div class="card">
+  <div class="crumb"><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/">&larr; All models</a> &middot;
+    <a href="changelog.html">Update log</a></div>
+  <h2 class="sec">Update log</h2>
+  <p class="lead">Every published version of this site and what changed in it.
+  The versions are the site's own builds and the commits that carried them; the
+  notes are the repository's, so what the log says is what was done.</p>
+  <div class="logmeta">This build: <strong>20261130184630</strong> &middot; 2026-11-30 &middot;
+    commit <span class="logsha">3243bd9</span> &middot; 356 version(s) in the log</div>
+</div>
+<div class="card" id="loglist">
+<div class="logentry">
+  <div class="loghead"><span class="logver">20261130183244</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">bfb24b0</span></div>
+  <h3>The EC46's snowfall: the chunk boundary, and the day's own share</h3><p class='logdetail'>THE FIELDS CAME OUT WITH A SPIKE ON THE 15TH, 22ND, 29TH, 36TH AND 43RD DAY - every seventh day, which is every chunk. The run is pulled a week at a time, and the store's accumulation at the step before a chunk's FIRST day is in the chunk before: so that day's share - the difference between the step that ends the day and the step that ended the day before - had nothing to subtract from, and carried the whole accumulation since the start of the run instead. The run's total came to three times the ERA5 climate's, and the spikes were plainly wrong against the days around them.</p><ul class='logchanges'><li><span class='logsha'>3243bd9</span> The map script's source, and the EC46's field &mdash; THE MAP SCRIPT HAS A SOURCE AND A COPY, AND THE SOURCE WAS THE OLD ONE. The build copies assets/js/maps.js into the site, so the source has to carry the changes - and it did not: assets/js/maps.js was still the version from before the tooltip fix and before the tilt slider, so every build put the old script back into the site and undid the work. The two are the same file now, and the test proves it: the source carries the EC46's windows, the tooltip's own rule and the tilt slider, and the source and the site's copy are identical.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130171025</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">a679e2d</span></div>
+  <h3>The map's labels: the tooltip was reading the byte as a level index</h3><p class='logdetail'>THE TOOLTIP SAID 131.3 IN OVER A CELL THE COLOUR TABLE HOLDS AT 78.6 IN. The exporter encodes a byte as a position on the LOG ladder between the two ends:</p><ul class='logchanges'><li><span class='logsha'>f225802</span> The EC46's route, and the site's own two pages &mdash; THE EC46 ON THE INTERACTIVE MAPS. The owner's ask (30 November 2026): "create 5 and 7d snowfall anomalies for the 0-46d run as well as regular snowfall, in the snowfall section, but only utilizing the interactive maps". Three pieces:</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130163527</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">6085fe7</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>6085fe7</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130163521</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">5e9daa9</span></div>
+  <h3>The ECCC canSIPS: one card, and the wind panel that goes with it</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130083745</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">ffe46bd</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>9d302b6</span> The ECCC's own canSIPS: the card on the 1st, the mean on the 10th &mdash; THE OWNER'S DECISION (30 November 2026): "We would prefer having a singular CanSIPS model 9d earlier, C3S mean wouldn't update until the 10th using whatever guidance has been released before and during C3S"</li><li><span class='logsha'>0f339d2</span> The ECCC split: one card, and the wind panel that goes with it &mdash; THE SPLIT HAD PUT A SECOND ECCC CARD ON THE SITE. The card is "eccc-cansips" and the mean's ECCC member is "eccc-cansips-c3s", and the member IS IN THE FETCH STATE - the mean needs it there. Every renderer walks that state file, and five of them carried their own copy of a POOLED_INTO list that named only the two SOURCE systems and not the pooled member. So the member was published as a card of its own: "registry: 15 model(s)" with eccc-cansips-c3s beside eccc-cansips, its own snowfall panels, its own plume and its own wind chart.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130083724</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">fc5c8bf</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-30 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130050050</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">81bf149</span></div>
+  <h3>the pages' own copy of the registry: the EPS's run and cycle, and the snowfall page</h3><p class='logdetail'>The pages carry their own copy of the registry, and a narrow publisher patches it instead of rebuilding the page. Two things were left behind:</p><ul class='logchanges'><li><span class='logsha'>2228c15</span> the state: the EC46's days, and the pages that stopped following the registry</li><li><span class='logsha'>cf572b4</span> The seasonal watcher: the release calendar on the clock &mdash; THE OWNER'S WORD (30 November 2026): "we don't have schedules for the seasonals.. we have to see when each seasonal comes in per time then create watchers off of that".</li><li><span class='logsha'>12b441d</span> The seasonal watcher: one submitter, and a new init that replaces &mdash; TWO THINGS THE WATCHER GOT WRONG, both found by reading what it would do rather than by watching it.</li><li><span class='logsha'>0370541</span> The state: the seasonal watcher on the release clock</li><li><span class='logsha'>13d906f</span> Every seasonal product on its own release clock - the NOAA ones too &mdash; THE OWNER'S WORD (30 November 2026): "ECCC CanSIPS comes out today (November 30th) I believe and CFS, tomorrow on the 1st.. have to also factor in when SFS comes in too.. so ECCC and CFS don't have to run on the 10th given they come out earlier."</li><li><span class='logsha'>5cfed16</span> The state: the other seasonals' clocks, and the ECCC's own canSIPS</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130050004</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">aa91202</span></div>
+  <h3>the front page's GEFSv12 card: init 2026-11-29</h3><p class='logdetail'>The card is static HTML and the narrow publisher did not patch it, so it kept the init the page was built with while the registry beside it moved on. The publisher now patches it (tools/publish_polar_subseasonal.py), and this is the same patch, made by hand so the card is right now.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130045940</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">a8a0d8e</span></div>
+  <h3>Revert "The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle"</h3><p class='logdetail'>This reverts commit 31dfaa8545aad8092c27d9aab728d25aad5befd5.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130045928</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">31dfaa8</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130045837</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">349f68b</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130042030</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">7dab2d5</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>82ab667</span> the pages say what the registry says, and the EC46 updates on the owner's days &mdash; THE EC46's DAYS (the owner's word, 30 November 2026): Monday, Tuesday, Wednesday, Thursday and Saturday - not Friday, not Sunday. The gate was widened to all seven days on 29 November because the archive turned out to hold a run every day; that is not the same thing as the site showing one every day. Both gates now agree on the five days: the pull (tools/daily_refresh.sh) and the publish (tools/ec46_disseminate.sh).</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130041936</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">debcb65</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-29 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130032209</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">bcd145c</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>1748a54</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130021312</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">028d8b7</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129210846</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">a028063</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>286144a</span> The nights kept failing: the EPS's wait for the cycle, and the push that is refused &mdash; TWO CAUSES, BOTH IN THE REPOSITORY NOW.</li><li><span class='logsha'>7dd1ea1</span> The publisher's helpers: one copy of remote_ref_for</li><li><span class='logsha'>d3bfd9e</span> The state: the two EPS job prompts say the script waits for the cycle</li><li><span class='logsha'>631d367</span> The interactive maps are a development-copy feature: a SKIP_MAPS switch &mdash; The owner's word (29 November 2026): 'we need to push everything we've done except interactive maps to ops page'.</li><li><span class='logsha'>a1bb6db</span> The EPS is on the operational site: the refusal is gone, the job publishes to both &mdash; The owner's word (29 November 2026): 'we need to push everything we've done except interactive maps to ops page'. The EPS was the development copy only and tools/publish_polar_eps.py REFUSED to write into the operational clone - there was no flag for it.</li><li><span class='logsha'>57e4c90</span> the general publisher repairs itself after a refused push &mdash; A refused push was permanent: the tree stayed behind the remote, every later push was refused the same way, and the site silently stopped updating - the December release goes through this publisher.</li><li><span class='logsha'>9a50c68</span> the state: the Forecast-charts deploy reads the results service, not the REST API</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129203845</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">527afc9</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129203828</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">2b8b400</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-29 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129203724</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">370dcf3</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129203724</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">76e76e6</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-29 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191700</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">39921f7</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-29 run</h3><ul class='logchanges'><li><span class='logsha'>9f352dd</span> The state: the graphics are tidied, and the shared cache is a trap</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191658</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">d3b3e8a</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart, redrawn</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191656</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">3fc8470</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191653</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">7b350a3</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191646</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">3eaba1d</span></div>
+  <h3>The charts, redrawn on the current runs: the GEFS on the 28 November cycle, the EPS on the 29 November one</h3><p class='logdetail'>The shared cache data/polar_model_z.json is UNTRACKED, so a rebuilt sandbox can leave it a run behind - and the GEFS's series lives in it. The fetch state that IS tracked (data/polar_gefs_jobs.json) holds every lead of the 28 November run with its values, so the cache record was rebuilt from it (fetch_polar_gefs.build_record + write_cache) rather than downloaded again.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191253</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">b5b8993</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-29 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191252</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">897c87e</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart, redrawn</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191252</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">b430a91</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191252</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">974e76f</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129191251</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">4a221c7</span></div>
+  <h3>The graphics: less spacing, and a bigger panel</h3><p class='logdetail'>The owner's word (29 November 2026): 'let's tidy up the graphics.. there's too much spacing throughout'.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129190601</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">233b267</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129083423</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">b933b38</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>720cfa4</span> The state: the nightly path filed both suites of 28 November</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129083408</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">09b4d3a</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-29 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129062325</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">f5885ee</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>7c45d0e</span> The state: the EPS's 00Z runs are in the archive, and the push trap of this hour</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129062312</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">818259b</span></div>
+  <h3>The archive: the EPS's 00Z runs are filed as runs of their own</h3><p class='logdetail'>The owner's word (29 November 2026): 'We do not see recent 00z EPS as part of this'.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129045709</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">e71823b</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043646</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">0f6c91c</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-28 cycle</h3><ul class='logchanges'><li><span class='logsha'>5bc049d</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>239d2de</span> The state: the sites carry the 28 Nov cycle, the new scale</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043449</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">e7b8ec6</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart, redrawn</h3><ul class='logchanges'><li><span class='logsha'>e7eab62</span> The state: three publishers ship the chart from the source tree's published file</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043447</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">86d307c</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043443</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">a191424</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043439</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">7b2a516</span></div>
+  <h3>The drawn charts: the house colour scale, for the EC46, the EPS and the SEAS5</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043241</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">7c36df0</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-28 run</h3><ul class='logchanges'><li><span class='logsha'>16f6427</span> The state: the colour scale is the house ramp, with 0.0-0.5 as the neutral band</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043239</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">f027c26</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart, redrawn</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043237</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">f5aacc3</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129043233</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">c5758b7</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129042524</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">c3f0987</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>44924cf</span> The state: the colour scale, the reference's ramp and the 0.0-0.5 neutral band</li><li><span class='logsha'>2b18cc2</span> The colour scale: the house ramp, with 0.0-0.5 sigma as the neutral band &mdash; The owner's graphic (29 November 2026): the crop of our OWN chart, so the ramp to match is the house one - read back off the old chart's own colour bar band by band - and not the reference site's.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129042443</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">5edb780</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129042441</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">31d3560</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart, redrawn</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129042439</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">08e6579</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129042432</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">12caa31</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129041218</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">29c74e0</span></div>
+  <h3>The polar cap's charts, drawn with the model's own name in the title</h3><ul class='logchanges'><li><span class='logsha'>4aff7d7</span> The state: the polar cap's titles, and the archive that carries only what the site has</li><li><span class='logsha'>a2870c4</span> The colour scale: the reference's own ramp, with 0.0-0.5 sigma as the neutral band &mdash; The owner's word (29 November 2026): 'change the colorscale to match the graphic.. ideally having 0.0-0.5 as the neutral anoms'.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129040512</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">11e9baf</span></div>
+  <h3>The polar cap's titles: analysis time, model, product</h3><p class='logdetail'>THE OWNER'S WORD (28 November 2026): "we should honestly just simplify the titles of all polar cap height products so it only reads analysis time, model, what the product is, etc."</p><ul class='logchanges'><li><span class='logsha'>0ae31af</span> The archive carries only the models the site has &mdash; The EPS is on the development copy only - it is not approved for the operational site - and the archive publisher was carrying its archived run to the operational site all the same, because the archive is built from the development tree.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129035253</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">a848810</span></div>
+  <h3>The card's date comes from the model's OWN series file</h3><p class='logdetail'>THE SHARED SERIES CACHE IS A COPY, and the copy can be a run behind. The EC46 keeps its own series file - the one its fetcher writes and the one the plotter reads - and that file held the run of the 27th November, while the shared copy still held the 26th. build_registry.py read the shared copy FIRST, so a general build of the site put the EC46's card a day behind the chart beside it: the card said the 26th, the chart was the 27th.</p><ul class='logchanges'><li><span class='logsha'>3812f91</span> The state: the polar cap's slider and loop, and the three traps of the evening</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129035047</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">f8d62f6</span></div>
+  <h3>The polar cap's runs: a slider and a loop</h3><p class='logdetail'>THE OWNER'S WORD (28 November 2026, 22:45 local): "add a loop capability so users can slide between each run from archive to current".</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129034116</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">26e8060</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129034052</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">9fbd5d4</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-27 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261129031908</span>
+    <span class="logdate">29 November 2026</span>
+    <span class="logsha">ecdd284</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>1d08525</span> The shared cache: the puller keeps the other writers' keys &mdash; The polar cap's cache is shared: the GEFS fetcher writes the gefsv12 series into it and the EC46 fetcher writes ec46, while the seasonal puller runs. The puller held a snapshot of that file from the moment it started and wrote it back whole - so its snapshot carried no gefsv12 key at all and every save DELETED the GEFS series from the file.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128211530</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">5d18e5b</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>b3666f4</span> the EC46's job: the script can be run again &mdash; Every other job script in tools/ is committed as executable; this one was not, so a fresh clone could not run it - './tools/ec46_disseminate.sh' answered 'Permission denied' and the nightly EC46 job died before it started. The mode bit only; nothing else is touched.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128203355</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">bf9cb62</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128203224</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">6eb1ad1</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128203218</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">e499a38</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128194823</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">f236453</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>1e2d08e</span> the EPS's state file: the mark and the write are one piece of work &mdash; The steps are fetched in threads and they all write the same state file. The lock kept two threads from writing it at once, but the mark was put in the dict BEFORE the lock was taken, so a thread could add a key while another one was dumping the dict - and the dump died with 'dictionary changed size during iteration'. It killed the 12Z cycle's fetch on 28 November 2026, after one step, and the series stayed as it was.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128084005</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">0f7e180</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>992457b</span> The EPS publisher: a dirty development copy is not a refusal &mdash; The pull writes data/polar_model_analysis.json - the model's own analysis cache - so the tree was never clean when the EPS section was published, and the publisher refused its own job: the pull dirtying the file that the publication refuses is a deadlock, and the EPS could not be published at all.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128083959</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">981626e</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128083812</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">e748d0d</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128083625</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">33880d1</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128070940</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">a7acbd0</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128070024</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">e593246</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>7369ab9</span> The EC46's status file: the archive was probed again at 07:00 UTC</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128044721</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">7c0f561</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>93348b4</span> The state: the EC46's status line is live, and three traps of this morning</li><li><span class='logsha'>30f613c</span> The nightly jobs put their own toolchain back &mdash; THE SANDBOX RESETS ITS PYTHON PACKAGES every hour or so, and `requests` and `eccodes` go with them - which kills a fetch without saying why. Only the GEFSv12's job restored them (through tools/auto_run.sh). The EC46's, the EPS's and the seasonal's did not, and the 2 a.m. job of 28 November 2026 had to repair the environment BY HAND.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128044611</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">483611c</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128044558</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">94aaf0c</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128043953</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">a1ea843</span></div>
+  <h3>The EC46 is pulled EVERY NIGHT, not on three days a week</h3><p class='logdetail'>The owner's days were Monday, Thursday and Saturday, chosen because the extended range was thought to run on Mondays and Thursdays. It does not: measured 22 November 2026, every run from 10 to 21 November served the 46-day window, the Saturdays and the Sundays included. And the archive holds the run about 27 hours after its date, so a pull on three days a week left the site two to four days behind - the owner's word on 26 November 2026: "why don't I see the newly updated EC46 from today".</p><ul class='logchanges'><li><span class='logsha'>0ef710c</span> The EC46's page says which run is still on its way &mdash; THE OWNER'S ASK (27 November 2026, evening): there must be a sign of the 27 November EC46 on the development page. The chart carries the 26 November run and the run of 27 November is not in ECMWF's archive yet, so the page now SAYS SO, under the chart, where the reader is looking at it.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128043609</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">03e6cd4</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128040955</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">1a25df1</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128040805</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">c009618</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>a6cfbff</span> The snow page's registry is found again: 'const MODELS =' with spaces &mdash; The narrow path looked for the literal 'const MODELS=' and the snow page was rebuilt with spaces around the '=' (the dark mode, 23 November 2026). The lookup then found nothing, the page was skipped, and the snow page's chart link stayed on the cycle of 22 November while model.html and spv.html moved on every night. The whitespace is now allowed.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128040741</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">a284002</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-27 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128040702</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">cb3b9d2</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128031635</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">5f73a76</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>db2a67b</span> The daily GEFSv12 panel could not be published at all &mdash; When the daily series moved to f036 - so that the init day is the model's own analysis and the forecast begins the day after - the series became 34 daily values (f036 to f828) and no longer 35. The narrow path still asked for 35, so every publish was refused with 'the series is only 34 of 35 days' and the daily panel could not reach either site.</li><li><span class='logsha'>dc4c0c0</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128023821</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">04782d2</span></div>
+  <h3>The CFSv2's ENSO plume: the December init</h3><p class='logdetail'>CPC has published the December run's Nino index file and the cached copy was never refreshed, so the CFSv2's own series was still the November one while its snowfall was already on the December init - the mixed state the publish gate refuses. With the cache refreshed the series is on the 2026-12 init, the charts are redrawn and the site is coherent.</p><ul class='logchanges'><li><span class='logsha'>2014940</span> The previous cycle's own analysis: only for the models whose own analysis is one instant &mdash; The ECMWF's products carry the analysis of every day they cover, so their zone is the ECMWF's analysis from end to end, and they must never be given a day from another model.</li><li><span class='logsha'>f9ae2c0</span> The state: the open questions of the owner, in one place</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128014001</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">84c7858</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3><ul class='logchanges'><li><span class='logsha'>7f5912e</span> The EC46's probe: it unpacks three values, not two &mdash; '--run-for-today' died on a ValueError, so the probe had never been run by hand - which is how the 27 November run was found to be absent from the archive.</li><li><span class='logsha'>855a692</span> The state: the EC46's 26 November run is on both sites, and the 27th is not in the archive yet</li><li><span class='logsha'>71fb2ea</span> The narrow path: one publisher at a time on one tree &mdash; The GEFSv12's nightly cycle is published at 03:10 UTC and the EC46's run lands in the S2S archive at about the same hour, so the two narrow publishers were about to run beside each other - and they write into the same registry and the same pages. One of them would have overwritten the other's entry, and one of the two commits would have collided with the other.</li><li><span class='logsha'>44275b0</span> The GEFS's own analysis needs TWO days &mdash; The GEFS's own analysis is one instant - the f000 step, the state at the init - and NOAA's CORe reanalysis runs about three days behind, so the day between the reanalysis and the init would be a hole in the section. With the 27 November cycle the gap is two days, so the zone was refused and the chart would have shown two zones instead of three.</li><li><span class='logsha'>ae8b0a7</span> The CFSv2's Nino index: the cached file is refreshed &mdash; The cached copy of CPC's Nino index file was only downloaded when it was missing, so it still held the November run's file days after CPC had put the December run's out - and the CFSv2's seasonal init could not move to December, which is what the publish gate refuses.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128013950</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">bbd1093</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-26 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261128013009</span>
+    <span class="logdate">28 November 2026</span>
+    <span class="logsha">ef661bd</span></div>
+  <h3>The white centre, and the archive on the development page</h3><p class='logdetail'>THE COLOUR LADDER'S CENTRE IS WHITE AGAIN (the owner's word, 27 November 2026: 'for the -0.2 to 0.2C needs to be white'). The +-0.2 sigma band was a very pale cool grey for a day; it is white now.</p><ul class='logchanges'><li><span class='logsha'>19ebc8b</span> The state: the white centre, the archive on the dev page, and the EC46's delay</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127211943</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">7d56f92</span></div>
+  <h3>The seam: the reanalysis, the model's own analysis, and the forecast</h3><p class='logdetail'>Every polar section is now drawn in three named zones - the CORe reanalysis, the model's OWN analysis, and the model's forecast - on the cap chart and on the by-sector chart.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127203429</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">091f18d</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-27 run</h3><ul class='logchanges'><li><span class='logsha'>3501f15</span> The state: the EPS is on the 20261127 12Z run</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127203239</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">4f23c1c</span></div>
+  <h3>The owner's list of 27 November: the EPS's two windows, the chart, the archive, the seasonals, the maps page</h3><p class='logdetail'>The EPS now has a window of its own for each cycle - the 00Z between 07:00 and 08:30 UTC and the 12Z between 19:00 and 20:30 - and is pulled, drawn and published by tools/eps_disseminate.sh, one cycle at a time. The cycle's full fifteen days land about 8.5 hours after its init, so the pull waits for the steps that are not there yet.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127202602</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">a6dc22b</span></div>
+  <h3>the interactive maps page</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127194656</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">396f5e1</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-26 run</h3><ul class='logchanges'><li><span class='logsha'>f36a603</span> The window: the EPS is drawn and published before the EC46's pull &mdash; The EPS's pull is the bounded one - half an hour, no queue - and the EC46's asks the climate store, whose queue is shared with every other user and can hold a job for hours. So the EPS is published in the window whatever the store is doing, and the EC46 follows.</li><li><span class='logsha'>40e4ada</span> The EPS: a half-pulled run does not replace a whole series &mdash; The open data publishes a run step at a time, so the newest run's pull is complete only half an hour after it starts. A four-day series must not put a four-day series where a fifteen-day one was: the file keeps the last complete series until the new one is whole.</li><li><span class='logsha'>e9e6cd7</span> The state: the EPS is live on the development copy, and the operational site is untouched</li><li><span class='logsha'>fd7ee5e</span> The narrow paths: the pipeline's own files are ours, and the first dirty line is read right &mdash; Two faults in the dirty-tree guard, both of which would have stopped the automation on its next new cycle:</li><li><span class='logsha'>bdb4aff</span> The EPS: a step the open data has not put up yet is not a failure &mdash; The open data publishes a run a file at a time - the index of a step arrives long before its data - so a step can be named and not be there. That is reported and skipped, and the series keeps the last whole one until the new one is whole.</li><li><span class='logsha'>c047ca5</span> The EPS: a day is only in the series when BOTH cycles are in it &mdash; The chart says the two suites are pooled, and a day that carries only one of them is not pooled. The open data publishes a run a file at a time, so the 12Z cycle of the newest run can be half up for a while - and the days that are not whole are left out, and the last whole series stays until the new one is whole.</li><li><span class='logsha'>82fdaa2</span> The state: the two rules the open-data pull taught</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127194514</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">1f763e3</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-26 run</h3><ul class='logchanges'><li><span class='logsha'>daf5605</span> The EPS's publisher: the wording follows the builder &mdash; The narrow path used to keep an entry's note and name as they were the first time it published - so the page went on saying that the EPS was read from the climate store with a 48-hour delay, which is the EC46's route. The note and the name now follow the site builder's, and a card that is already on the page is replaced rather than left alone.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127194327</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">403158f</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-26 run</h3><ul class='logchanges'><li><span class='logsha'>961fa59</span> The EPS's publisher: the shared push gate asks for --prod and --approved &mdash; The gate is shared with the EC46's path and reads those two flags off the argument list, so the EPS's own script has to carry them - and refuse them: the EPS is the development copy only.</li><li><span class='logsha'>6eafbff</span> The EPS's card: what the product is, said right &mdash; The note still described the climate store and a 48-hour delay - that was the EC46's route, not the EPS's. The EPS is read from ECMWF's open data as it is published: 51 members (the control and the fifty perturbations), fifteen days, both cycles.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127194323</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">7d92b11</span></div>
+  <h3>The EPS's series and its two charts: the 2026-11-26 run, both cycles</h3><p class='logdetail'>Fifteen days, the 51 members of ECMWF's medium-range ensemble (the control and the fifty perturbations) at the 00Z and the 12Z cycle, pooled day by day, read from ECMWF's open data.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127042048</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">0b0007c</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-26 cycle</h3><ul class='logchanges'><li><span class='logsha'>a6ccf38</span> the GEFSv12 fetch commits its state while it fetches, so a rebuild does not lose the hour of downloading</li><li><span class='logsha'>834282e</span> the state: the 20261126 cycle is live on both sites</li><li><span class='logsha'>288e63f</span> The EC46's job gets its script back, and the chat that looped out is recovered</li><li><span class='logsha'>6169b5d</span> The ECMWF EPS: the medium-range ensemble, from ECMWF's own open data &mdash; The owner asked (27 November 2026) for an 'ECMWF EPS' in the by-sector area on the development copy, in our own style, with real data, and for the scheduler to watch for it in the EC46's window.</li><li><span class='logsha'>01fb863</span> The state: how the EPS is fetched, and what the climate store would not serve</li><li><span class='logsha'>22d8edf</span> The state: the traps in the open-data pull</li><li><span class='logsha'>15bec42</span> The EPS's fetch: the grid is read once, and a failed step says so &mdash; Three faults, all found by the run itself:</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127021204</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">5b19927</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-25 cycle</h3><ul class='logchanges'><li><span class='logsha'>e9bdd2d</span> the EC46's narrow path takes the init from the run itself, so the section can advance on its own</li><li><span class='logsha'>eb56a8b</span> the EC46's run probe starts at today, so a run that lands before the two-day delay is found</li><li><span class='logsha'>0289a29</span> the EC46's run probe waits for its own job, so a run that is only named in the catalogue is not mistaken for one that is there</li><li><span class='logsha'>76f6466</span> the two windows: the EC46 at 21:00Z on its three days, the GEFSv12 at 03:10Z</li><li><span class='logsha'>526f862</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>5d278af</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>2353b6b</span> the EC46's series and its job ids are tracked, so a rebuild does not pull the run again</li><li><span class='logsha'>d0b9d22</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>fe84297</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>057e431</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>a65b9de</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>555b4b3</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127015348</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">7a9bf4f</span></div>
+  <h3>the polar cap: the EC46's 2026-11-25 run</h3><ul class='logchanges'><li><span class='logsha'>1d583f3</span> the EC46's narrow path can update a newer run</li><li><span class='logsha'>3c9d707</span> the state: the EC46's narrow path could only publish once</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261127015135</span>
+    <span class="logdate">27 November 2026</span>
+    <span class="logsha">a9cf9e0</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-25 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261125055837</span>
+    <span class="logdate">25 November 2026</span>
+    <span class="logsha">eee653f</span></div>
+  <h3>the polar cap: the archive control names the model</h3><ul class='logchanges'><li><span class='logsha'>2ecadfd</span> the state: the schedules are off and the archive belongs to the polar cap</li><li><span class='logsha'>15f6803</span> the polar cap: the EC46 is automated on both copies, and its day test is the owner's own</li><li><span class='logsha'>d9862e1</span> the EC46's 2026-11-25 run and the GEFSv12's fetch state</li><li><span class='logsha'>18af310</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261125055641</span>
+    <span class="logdate">25 November 2026</span>
+    <span class="logsha">3438601</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261125055047</span>
+    <span class="logdate">25 November 2026</span>
+    <span class="logsha">d68f752</span></div>
+  <h3>the maps page: the archives are off (only the polar cap carries archived runs)</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261125034221</span>
+    <span class="logdate">25 November 2026</span>
+    <span class="logsha">43a8000</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-24 cycle</h3><ul class='logchanges'><li><span class='logsha'>d1524ab</span> the state: the 20261124 cycle is live on both sites</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124220347</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">71432b5</span></div>
+  <h3>the maps page: the ECMWF SEAS5's October 2026 run in the archive</h3><ul class='logchanges'><li><span class='logsha'>7039529</span> the state: four archived runs</li><li><span class='logsha'>0805657</span> the state: the ERA5 measured against the NOAA analyses</li><li><span class='logsha'>4f27387</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>f811fe7</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>e5467e7</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>d93f8ba</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>25c2e2c</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>09c8a05</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>87e6300</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124211445</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">1ecfae8</span></div>
+  <h3>the maps page: the DWD's October 2026 run in the archive</h3><ul class='logchanges'><li><span class='logsha'>803a64f</span> the state: three archived runs, and the SEAS5 on the operational site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124202249</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">cb07e40</span></div>
+  <h3>the maps page: the CMCC's October 2026 run in the archive</h3><ul class='logchanges'><li><span class='logsha'>45897aa</span> the state: one day per CDS request, and the two archived runs</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124192801</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">a17790e</span></div>
+  <h3>the maps index: the test's synthetic model is out of it</h3><ul class='logchanges'><li><span class='logsha'>b7d85d3</span> the state: the two CDS jobs are still queued</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124192035</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">ec11159</span></div>
+  <h3>the polar cap: the EC46's by-sector chart, and the sector chart tidied</h3><ul class='logchanges'><li><span class='logsha'>3ba4ca3</span> the state of the by-sector charts</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124191949</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">fd0bae0</span></div>
+  <h3>the polar cap: the sector chart tidied</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124191940</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">a879609</span></div>
+  <h3>the polar cap: the EC46's by-sector chart, and the sector chart tidied</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124191932</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">432feaa</span></div>
+  <h3>the polar cap: the sector chart tidied, and the EC46's by-sector chart</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124190528</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">ea61327</span></div>
+  <h3>the maps page: the comparison is drawn with the diverging table</h3><ul class='logchanges'><li><span class='logsha'>338347f</span> the maps page: the state of the archive picker, and the traps of the afternoon</li><li><span class='logsha'>a914569</span> the GL test: find the browser where playwright put it</li><li><span class='logsha'>7510839</span> the archive builder: a run that is already fetched is not fetched again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124190220</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">0736b3b</span></div>
+  <h3>the maps page: the comparison moves to a month the two runs share</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124185902</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">3d79907</span></div>
+  <h3>the maps page: the first archived run, the UKMO's October 2026 init</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124185715</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">696c317</span></div>
+  <h3>the maps page: the archive picker, with the real index of runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124185557</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">82de28c</span></div>
+  <h3>the maps page: an archive picker that compares the current run with an earlier one</h3><ul class='logchanges'><li><span class='logsha'>279495a</span> the maps page: the archive picker, the comparison, and the tool that builds an archived run</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124053154</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">1e60959</span></div>
+  <h3>polar cap EC46: redraw with thin black contours at every anomaly band boundary</h3><ul class='logchanges'><li><span class='logsha'>8da2b59</span> polar cap: thin black contours at every band boundary; the CORe-vs-GEFS analysis gap measured over ten days</li><li><span class='logsha'>81a8671</span> the maps page: an archive picker that compares the current run with an earlier one</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124053149</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">c763de6</span></div>
+  <h3>polar cap SEAS5: thin black contours at every anomaly band boundary</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124053144</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">0802376</span></div>
+  <h3>polar cap: thin black contours at every anomaly band boundary</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124051629</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">171c2b6</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart, redrawn</h3><ul class='logchanges'><li><span class='logsha'>526449c</span> The handoff: the seam device is out, and why the GEFS chart cannot show a disagreement</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124051245</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">1ccbbac</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-22 run</h3><ul class='logchanges'><li><span class='logsha'>ea87b81</span> The seam device is taken back out, and the EC46 has its Monday run &mdash; THE OWNER: 'those new additions don't fix it.. remove them, GEFS Analysis as well'. The polar-cap charts are back to their two-part form - the reanalysis on the left, the model's forecast on the right, one dashed seam - and the model's own analysis segment and the number that was written on the seam are gone.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124050716</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">c69b921</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-22 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124045445</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">e13c8bb</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart's own reanalysis, drawn at an instant</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124045442</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">0931c0a</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124035554</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">92e64b7</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart's own reanalysis, drawn at an instant</h3><ul class='logchanges'><li><span class='logsha'>76e47eb</span> The SEAS5 gets its own narrow path, and the short names become a constant &mdash; The SEAS5's polar chart is one of the site's own models, so it used to go out with the general build - and the general build is off. So the SEAS5's picture, its by-sector picture and the registries that carry them had no way to the development copy. tools/publish_polar_seas5.py carries them and nothing else, importing the GEFSv12 script's machinery.</li><li><span class='logsha'>42e13aa</span> The handoff: where the three charts are, and the two more things the night taught</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124035552</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">820e0d2</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-20 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124035550</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">3b4ddc3</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124035428</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">d879c49</span></div>
+  <h3>The ECMWF SEAS5 polar-cap section: the chart's own reanalysis, drawn at an instant</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124035411</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">4880c12</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-20 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124035237</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">9485c72</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle, with the seam redrawn</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124034333</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">bd7846e</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-23 cycle</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261124031125</span>
+    <span class="logdate">24 November 2026</span>
+    <span class="logsha">94c79b4</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-21 cycle</h3><ul class='logchanges'><li><span class='logsha'>6bf7cee</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>3bbd741</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261123045422</span>
+    <span class="logdate">23 November 2026</span>
+    <span class="logsha">01518a7</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-22 cycle</h3><ul class='logchanges'><li><span class='logsha'>b11d828</span> The reference site's method, read off its own documentation (gathering only)</li><li><span class='logsha'>93c4cc3</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>7301dcd</span> The seam now shows the difference: the model's own analysis, the 3-hourly CORe, and the number at the handover &mdash; The owner asked for the reference site's 'Past Days' device, the 3-hourly CORe and the GEFS's own f000 analysis, on the GEFSv12, the EC46 and the SEAS5 charts. What the chart now says:</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122181544</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">ef8eadb</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>9be7d05</span> Two more narrow paths: the EC46 polar section and the dark mode</li><li><span class='logsha'>9690222</span> The notes carry the two new narrow paths and what is live</li><li><span class='logsha'>5f3a6c3</span> The chat that was cut off: the salvage, the CORe seam, and what is still open</li><li><span class='logsha'>40051d5</span> merge the recovery notes</li><li><span class='logsha'>e591db9</span> The CORe question, answered with measurements: the GEFS chart joins the FV3-GFS to itself</li><li><span class='logsha'>52472f3</span> Where the differences are: the seam is drawn 25.5 h apart, and the two centres diverge to 0.26 sigma</li><li><span class='logsha'>b5a2248</span> The 3-hourly CORe and the models' own analyses: they differ by 350 m2/s2 (0.18 sigma)</li><li><span class='logsha'>19add8a</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>ff2a04e</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>7eb7638</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>eaf5b21</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>8748e33</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>709c258</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>1e830a6</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>7af76a8</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>fcbcd61</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>b1d8d93</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122181214</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">51d80d7</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>04fd7f0</span> The card's init is the run's date, not the first valid time</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122064308</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">3ebacf7</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>1f5ca39</span> The EC46 runs every day, the archive holds it two days late, and the state says which run a chunk came from</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122062723</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">f1a6431</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>f1a6431</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122042205</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">0746633</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>aa247a2</span> The EC46: the request carries no system field, the run comes from the calendar, and it is pulled once a week</li><li><span class='logsha'>f932c2b</span> The handoff: the EC46's three traps</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122041936</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">940e0c3</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>d4a6724</span> The handoff: the tilt alone, the polar section on the GEFSv12, and this morning's traps</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122041646</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">f456c8b</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>f456c8b</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122041355</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">3c36eab</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-21 cycle, and its URLs everywhere</h3><ul class='logchanges'><li><span class='logsha'>2109987</span> The narrow path patches all three inlined registries: the chart URL's cache-buster has to move too</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122041015</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">8ffd8ff</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>8ffd8ff</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122040555</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">307ae36</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>4030afa</span> The narrow path can set the polar default on its own, without redrawing a chart</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122040528</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">8a695a9</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-21 cycle, and the polar section opens on it</h3><ul class='logchanges'><li><span class='logsha'>e886611</span> The GEFSv12 fetch state: all 35 leads of the 2026-11-21 cycle</li><li><span class='logsha'>676dbe8</span> The watcher's last fetch state</li><li><span class='logsha'>d5cdab8</span> The narrow path also opens the polar section on the GEFSv12</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122035711</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">e047018</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>e047018</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122035632</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">dcca9d7</span></div>
+  <h3>The globe's tilt alone: the flat map pans, it does not turn</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122034605</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">1e98b57</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>0f2586f</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>6e72af5</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>6a7e7b8</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>221a885</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>a219818</span> The watcher's fetch state, merged with the tilt and the polar default</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261122034551</span>
+    <span class="logdate">22 November 2026</span>
+    <span class="logsha">c50cfac</span></div>
+  <h3>The polar-cap section opens on the GEFSv12; the pages are patched in their own registry</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120225221</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">5dcf5a0</span></div>
+  <h3>The daily gefsv12 sub-seasonal update: the 2026-11-19 cycle</h3><ul class='logchanges'><li><span class='logsha'>ce9c714</span> The remote is compared exactly, not by a substring &mdash; seasonal-graphics-dev contains seasonal-graphics, so the operational rules - the clean tree, the approval gate - were being applied to the development copy. The repository path is compared exactly now, and the development copy is allowed to be busy, because it always is.</li><li><span class='logsha'>13b6acf</span> The dissemination watches for the cycle, nightly from 03:00Z &mdash; The job now starts at 03:00 UTC and keeps checking until the newest COMPLETE 00Z GEFS cycle has been fetched and published, and then it stops - the next night is the next run. The cycle's own date is the test, never the clock, because NCEP publishes the members of a cycle in four batches and the last one lands at about 00:40 UTC the next day.</li><li><span class='logsha'>c1f09b5</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>4a2e9c1</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>8d45e4a</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>eec6bf0</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>7658762</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>6d5bd3c</span> The GEFSv12 fetch state, so a rebuild does not download it again</li><li><span class='logsha'>04d7b1d</span> The GEFSv12 fetch state, so a rebuild does not download it again</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120205023</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">e455654</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>04138ca</span> The narrow path to the operational site, and the handoff &mdash; tools/publish_polar_subseasonal.py carries ONE product (the daily GEFSv12 sub-seasonal panel), two pictures and one registry entry onto the operational site, without rebuilding the site. Seven files, and nothing else.</li><li><span class='logsha'>47bce7c</span> The daily GEFSv12 SUBS dissemination, and the schedules it replaces &mdash; The 20-minute keepalive is deleted. One scheduled job replaces it: tools/gefs_subs_disseminate.sh, once a day, in its own conversation.</li><li><span class='logsha'>1a001b1</span> The narrow path finishes a change that was never committed &mdash; The first run wrote the files and failed at the commit, so the working tree carried the new cycle while the server had the old one - and the next run called it 'already published' and did nothing.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120175456</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">a124e74</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>9a320de</span> The recovery must not put anything in the archive's queue &mdash; The keepalive runs the recovery every twenty minutes, and the recovery did two things: it downloaded the results that were still on the store (good), and it RE-SUBMITTED every request whose job had expired (bad).</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120175344</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">8294c65</span></div>
+  <h3>The daily refresh runs once a day, and the slow fetches do not hold it up</h3><p class='logdetail'>The refresh had two faults of its own: it marked the day as done before the work had finished, so an interrupted run was never finished, and it ran every fetcher in the foreground, so the GEFS - which downloads 35 daily leads for 31 members, an hour when the run is new - held the caller up for that hour.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120173912</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">06f600f</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>06f600f</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120173336</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">9274491</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>1bc0c48</span> notes: the polar page's missing daily pull and the blind December gate</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120173330</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">9c2675f</span></div>
+  <h3>the polar assets are copied in the right order</h3><p class='logdetail'>The registry copies the drawn charts into the site, so it has to run AFTER build_polar_charts.py - the publisher's chain does that, and a manual run that does it the other way round publishes the previous chart.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261120173252</span>
+    <span class="logdate">20 November 2026</span>
+    <span class="logsha">d8a546c</span></div>
+  <h3>The polar cap page carries the current GEFSv12 run and the six-system mean</h3><p class='logdetail'>The GEFSv12's 35-day series was fetched (the 20261119 00Z run - the 20 Nov cycle is still incomplete, so the fetcher takes the newest cycle that carries the whole ensemble) and the panel was drawn from it, so the page is on this week's run instead of the 14 Nov one.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119021328</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">0b5fe55</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>061487d</span> The multi-model's membership is a constant, and the polar page has a daily pull &mdash; THE MEMBERSHIP FILE HAD SHRUNK TO ONE CENTRE. data/multi_members.json is written by the multi-model's renderer from "the systems that had data when this ran", so after a rebuild - when only the ECCC was on disk - it listed one member and the model's card said "Mean of 1 seasonal systems (ECCC canSIPS)".</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119020937</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">d67aa2a</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>52758c5</span> notes: the monthly map, the turn and the three-month window &mdash; The four sections that took the 18 Nov evening: the shadowed loop variable that made every month of the mean the same picture, the turn and the tilt with the two bugs that came with them, the three-month window and the house's own four windows, and the ECCC pool's seventh month.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119020927</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">84f89f9</span></div>
+  <h3>The ECCC canSIPS pool carries the lead month past the sixth</h3><p class='logdetail'>The extension arrived for both of the ECCC's systems, and the pool had not been rebuilt since, so the pooled model was still six months while the ECMWF and the UKMO carried seven. The pool now holds the two systems' lead-month-seven accumulations as well, and the map's ECCC entry has seven months.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119020039</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">0769758</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>0769758</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119020033</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">f2c8ae6</span></div>
+  <h3>The three-month window follows the house's own four windows</h3><p class='logdetail'>The house publishes the rolling three-month windows of a run, and the reference script is the authority for what they are:</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119014845</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">e7f937b</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>e7f937b</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261119014833</span>
+    <span class="logdate">19 November 2026</span>
+    <span class="logsha">ee9a925</span></div>
+  <h3>The monthly map was the same picture every month, the earth turns, and the three-month window</h3><p class='logdetail'>THE MULTI-MODEL'S MONTHLY RASTERS WERE ALL THE SAME PICTURE. The comprehension that averages the members shadowed the month variable:</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118211240</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">d94a484</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>0ed9f8f</span> notes: the multi-model default, the globe's inverse, and the sea</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118211232</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">e96feb3</span></div>
+  <h3>The sea is left as sea: the field is painted on the land, not on the water</h3><p class='logdetail'>THE WORLD MAP SHOWED 48 INCHES OF SNOW ON THE NORTH ATLANTIC. The models' "snowfall" over the sea is the precipitation they classified as snow over the water, and the house's 10:1 water-equivalent-to-depth ratio turns it into nonsense: the SEAS5 puts 48 inches on the Atlantic for the run and 144 for the six months, against 57 inches over northern Canada. Every model does it, and the anomaly over the sea came out at -20 inches, saturating the brown end of the palette and swamping the continents.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118210119</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">309f6fa</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>309f6fa</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118210111</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">d78dd39</span></div>
+  <h3>The map opens on the C3S Multi-Model Mean, and the globe's inverse stops lying about where the snow is</h3><p class='logdetail'>THE PAGE OPENS ON THE MULTI-MODEL MEAN (the owner's request, 18 Nov). The picker is now ordered: the mean first, the rest by name, so the list does not reshuffle itself between rebuilds. The page asks for the mean BY NAME ("c3s-multi"), not by position, so a stale index on disk cannot make it land on something else; the first entry is only the fallback. The mean now has its own hindcast climate, so its anomaly is real and 43.9 % of the run total is masked where the climate expects no snow.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118191857</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">50ca9ec</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>50ca9ec</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118191345</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">fa2f16f</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>a1e44f2</span> notes: the map carries the models over, and the run total's bugs</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118191335</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">0564bd4</span></div>
+  <h3>The map's run total showed an empty field with a diagonal line</h3><p class='logdetail'>Three bugs, all in the exporter, all found by looking at the ECMWF's anomaly on the live map.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118190409</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">287e66c</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>287e66c</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118185809</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">3a02397</span></div>
+  <h3>The ECMWF is carried over to the map instead of queued for it</h3><p class='logdetail'>The owner asked why the map needs more models when the static pages already have them. The answer was two bugs and one piece of data that was already in the repository.</p><ul class='logchanges'><li><span class='logsha'>150d046</span> The queue skips a centre whose field is already in the repository &mdash; The carry-over writes the ECMWF's field into data/models/ecmwf-seas5/, but the queue's skip check looked only for the GRIB - so it would have asked the archive for the ECMWF's monthly snowfall again, hours of queue time for data the repository already holds.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118052946</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">668fd7d</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>668fd7d</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118050152</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">39b5f64</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>b6d2ba1</span> notes: the polar view is gone, and the map moves less</li><li><span class='logsha'>065e9d0</span> The extension was asked for 46 times over &mdash; The pool had a skip check for the monthly snowfall, the SST, the monthly wind and the hindcast climate, but NOT for the extended months - so once the ECMWF's extension had been downloaded and written, the next pass asked for it again. It had been submitted 46 times, each one a 231 MB request, and the archive had to serve every one of them.</li><li><span class='logsha'>0eec2d0</span> The queue could not fetch a centre it had already fetched once &mdash; The monthly step list was narrowed to the two ECCC centres in November, when they were the only ones missing, and the hindcast-climate list was emptied. Both lists were meant to be the whole set - the pool skips a centre whose file is already on disk for the newest init, so a full list costs nothing when the data is there.</li><li><span class='logsha'>506c416</span> The posts-off switch has to survive a wipe &mdash; The publisher was held off by the NO_PUBLISH environment variable, which does not survive a sandbox rebuild - so the next rebuild would have started publishing again, on its own, with the owner having asked for the scheduled posts to be off.</li><li><span class='logsha'>a6fe2e1</span> notes: the queue's step lists, the extension's skip check, and the posts-off switch</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118050125</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">3fc5b08</span></div>
+  <h3>The polar view is gone, and the map moves less under the pointer</h3><p class='logdetail'>The owner asked for two things: the polar view removed, and the map's movements made less sensitive. Two views remain - the flat world and the globe.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118031730</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">01d02e8</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>d6b497a</span> notes: the polar view, the states, the drag, and the queue</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118031717</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">c5d7f9a</span></div>
+  <h3>The polar view paints the whole globe, and the states are on the map</h3><p class='logdetail'>The polar view is an azimuthal equidistant projection centred on the north pole, so the whole globe fits inside the disc. The field used to be cut off at r = k*pi/2, which drew the southern hemisphere's land and coastlines but left them bare of snow: the owner's screenshot. The field now follows the earth over the whole disc, and the graticule reaches the far side of the world with it.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118001005</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">7a668a4</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>7a668a4</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118000757</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">065c7f0</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>b358a6b</span> notes: the map is drawn on the GPU</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261118000746</span>
+    <span class="logdate">18 November 2026</span>
+    <span class="logsha">5710831</span></div>
+  <h3>The map is drawn on the GPU, and the field is the published one</h3><p class='logdetail'>The map was drawn on the CPU: every pixel asked d3 where it was, and the answer was cached as a sampling plan. A drag cost three seconds.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117213700</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">d279b47</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>dc3fe82</span> The no-gate switch comes back with the credentials after a wipe</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117213655</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">4cea2e2</span></div>
+  <h3>The pages ask for the icon they actually have, so a clean page has no console error</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117213327</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">c50c9a7</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>c50c9a7</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117213319</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">5e87b47</span></div>
+  <h3>The password gate on the development copy can now be switched off deliberately</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117212403</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">669fb0e</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>c9b8438</span> notes: why the owner could not get in</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117212356</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">67dd925</span></div>
+  <h3>The login page can show and clear the field, and forgives quotes, backticks and spaces</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117210918</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">b29c8db</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>b29c8db</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117210908</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">a01c310</span></div>
+  <h3>The password ignores a stray space or a capital letter, and the expansion plan is written down before anything is built</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117205933</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">2e3a711</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>2e3a711</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117205348</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">938af2d</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>b903d14</span> The record of the second round of corrections</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117205343</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">5e3e89b</span></div>
+  <h3>Five models on the world map, and the export test no longer leaves its test model in the picker</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117204910</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">8bb75ca</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>8bb75ca</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117204905</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">2e74cbf</span></div>
+  <h3>The gate survives a cached page, the globe floats in space, and the colour bar is the static panels' bar</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117203757</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">fa7e892</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>fa7e892</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117203752</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">e061eca</span></div>
+  <h3>The gate accepts a stale login page, and the login page says when it was built</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117203533</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">99d4105</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>99d4105</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117203405</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">6ea8d8b</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>9cf7bab</span> The record of the keys, our own map colours, the dark mode and the gate password</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117203400</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">c983f08</span></div>
+  <h3>The colour bar carries its keys, the map has our own earth, the site has a dark mode, and the gate password is known</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117202505</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">f7c9811</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>f7c9811</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117201845</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">c918b14</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>3c6741d</span> The publisher stays stopped while the scheduled posts are off</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117201840</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">2f8f5cc</span></div>
+  <h3>The model picker is written in one place, so a test model can never be published</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117201544</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">6468330</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>6468330</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117201539</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">45aed05</span></div>
+  <h3>The map is the static map: the published ladder bucket for bucket, and the CPC longitudes are no longer extrapolated</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117201232</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">274f226</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>274f226</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117201228</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">a4e6997</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117200546</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">3b4bb5d</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>3b4bb5d</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117200435</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">bfa2b34</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117200351</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">872e0ae</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>872e0ae</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117200338</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">7525aa0</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>a11e2b0</span> Merge remote-tracking branch 'origin/main'</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117200331</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">980e670</span></div>
+  <h3>The development copy lives in the repository the token can write to, and the keepalive clones that one</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117200023</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">1269892</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>fba7b37</span> keepalive probe: a shallow clone can push</li><li><span class='logsha'>a409c18</span> remove the keepalive probe file</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117195857</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">e8a2364</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>e8a2364</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117195546</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">5013843</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>8b8ec75</span> The credentials work: the C3S pull is running again, and the publisher no longer needs the plaintext gate password</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117194432</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">bf24f41</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117193910</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">a9f1ea6</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117193237</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">e289945</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>e289945</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117190730</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">be30938</span></div>
+  <h3>The map carries the whole world now: the CFSv2 over the globe, and the flat view fills its width</h3><p class='logdetail'>The CFSv2 was the last model on the map that was still cut to the eastern United States, and that was only because the ERA5 climatology it is drawn against was a box. The ARCO pull can now do the whole world (1991-2020, every lead month, with a checkpoint per year so a sandbox rebuild cannot throw it away), so the CFSv2 is written over the whole world on its own 1.5 degree grid - and the anomaly is still the model's own: the CPC file already holds the CFSv2 ensemble-mean anomaly against its own hindcast climatology, so subtracting the ERA5 climatology back out leaves exactly what the model published.</p><ul class='logchanges'><li><span class='logsha'>39d1b01</span> The handoff records the map corrections: no polar furniture on the snowfall map, a real zoom, the field inside the model's own domain, and which models carry the whole world</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117190235</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">b0958e6</span></div>
+  <h3>The map: no polar-section wedges on the snowfall map, a real zoom, and the field kept inside the model's own domain</h3><p class='logdetail'>The maps page carried furniture from the stratosphere page - the North Pacific and North Atlantic sector wedges and their labels were painted over the Arctic on the snowfall map, which is a different chart entirely. They are gone, and so is the 60N cap edge.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117184034</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">95db314</span></div>
+  <h3>The publisher builds the development site, the verifier gets past the gate and opens a browser, and the packages the NOAA pullers need are back</h3><ul class='logchanges'><li><span class='logsha'>2afbf2f</span> The handoff records the auto-run and what the map carries tonight</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117183507</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">c2751cf</span></div>
+  <h3>The auto-run is wired: the map export joins the rebuild chain, the SFS is read for the whole world, and the keepalive brings the workers back</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117083810</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">c05e177</span></div>
+  <h3>The exporter and the page are tested against a synthetic model; the anomaly mask is per month</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117083316</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">a8146d4</span></div>
+  <h3>The map becomes one big interactive world map: native-resolution field, anomalies, a timeline</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117020706</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">e79b892</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>c793583</span> Survive a wipe: tracked fetch manifest, secret restore, bootstrap, and the handoff</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117002946</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">8289ddf</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>8289ddf</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261117002840</span>
+    <span class="logdate">17 November 2026</span>
+    <span class="logsha">6098a70</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>6098a70</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116234105</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">7d8665a</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>7d8665a</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116233802</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">8cbc7b0</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>8cbc7b0</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116232516</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">4a56d79</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>4a56d79</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116232058</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">ff0f8d7</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>ff0f8d7</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116231645</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">d5bb026</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>d5bb026</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116063152</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">0f33e70</span></div>
+  <h3>Publish the operational site</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116062706</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">a1e6e68</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>a1e6e68</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116062303</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">cbd1d9e</span></div>
+  <h3>Publish the operational site</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116061529</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">2b21705</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>419778d</span> Update the development site</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116005109</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">3e686ee</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116004220</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">779f1f4</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116003226</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">bf5cb93</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>9433b1c</span> Update site assets</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261116002248</span>
+    <span class="logdate">16 November 2026</span>
+    <span class="logsha">e5db8fe</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115224954</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">116a68d</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>815b77f</span> Update site assets</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115224225</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">931aa87</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>ad003c7</span> Update site assets</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115223212</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">145dafa</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115220910</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">33f75a7</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>81ce157</span> The model's own climate: the month mean, the June anchor, and the validation</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115152501</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">f9aa04a</span></div>
+  <h3>Correct the polar card's description and the duplicated init line in the header</h3><ul class='logchanges'><li><span class='logsha'>5d5c943</span> Update site assets</li><li><span class='logsha'>9c0421f</span> The EC46 wait: do not dismiss a job the store has not started yet</li><li><span class='logsha'>cb2ba35</span> The polar model's fetch bookkeeping</li><li><span class='logsha'>cd0556c</span> A store-side failure is retried, and a submitted job is recorded so a restart can adopt it</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115150127</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">7454e7e</span></div>
+  <h3>By sector (60-90N) captions for the four-sector polar charts, and no colliding date labels</h3><ul class='logchanges'><li><span class='logsha'>d892a33</span> Notes: the four-sector geometry, the date-label rule, and the EC46 queue state</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115145151</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">1e49b3d</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115080303</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">f708cd6</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>f783617</span> Add the Arctic sector so the by-sector charts cover the whole polar cap</li><li><span class='logsha'>d8471ea</span> Four sectors covering the whole polar cap; correct the GEFS cycle check and the sector re-fetch</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115051304</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">b475a11</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115050819</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">82088d0</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115050545</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">89f8458</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115030915</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">3ec2dbc</span></div>
+  <h3>The ERA5 half of the section is the last 15 days before the forecast, and the EC46 runs the whole 46 days</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115022723</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">2172002</span></div>
+  <h3>The GEFSv12 35-day extended range: the whole series, the charts, and the check against NCEP's own ensemble mean</h3><ul class='logchanges'><li><span class='logsha'>1bd1173</span> The EC46 fetcher accepts the S2S licence through the API, and a helper for the store key</li><li><span class='logsha'>20bfeb2</span> Update site assets</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261115021249</span>
+    <span class="logdate">15 November 2026</span>
+    <span class="logsha">8c98d92</span></div>
+  <h3>Polar cap heights: the EC46 wired in, METFR out, the GEFSv12 35-day extended range, and a real map of the two sectors</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114030148</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">f1078d5</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114022800</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">096c54b</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114022206</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">8d52adf</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114022127</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">d8c8d24</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114020630</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">90dfcbf</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114020100</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">1d25fed</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114015738</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">5e06e11</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114012330</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">cbb5101</span></div>
+  <h3>Polar section: the normalised (sigma) anomaly, the ARCO-native 1991-2020 climate, the sector means</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114010705</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">69d894c</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114004854</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">0082662</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261114001751</span>
+    <span class="logdate">14 November 2026</span>
+    <span class="logsha">9661a96</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261113235115</span>
+    <span class="logdate">13 November 2026</span>
+    <span class="logsha">1e74900</span></div>
+  <h3>Refresh seasonal graphics</h3><ul class='logchanges'><li><span class='logsha'>ee6296b</span> Update site assets</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261113225458</span>
+    <span class="logdate">13 November 2026</span>
+    <span class="logsha">d060266</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261113220925</span>
+    <span class="logdate">13 November 2026</span>
+    <span class="logsha">89f718a</span></div>
+  <h3>Brighter red and blue in the polar section</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261113213944</span>
+    <span class="logdate">13 November 2026</span>
+    <span class="logsha">0e44784</span></div>
+  <h3>Polar section in the reference's colours, tighter layout</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261113210523</span>
+    <span class="logdate">13 November 2026</span>
+    <span class="logsha">948fa25</span></div>
+  <h3>Stratosphere in red and blue and in metres; the GEFSv12 section; the C3S multi-model snowfall anomalies</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112224033</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">e1e2029</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112223403</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">44548be</span></div>
+  <h3>Every chart ends with its own model's run; the axis cap is now a publish gate</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112220058</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">e7fa232</span></div>
+  <h3>Stratosphere: the polar-cap section, and the stale panels removed</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112215422</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">3ba5c8e</span></div>
+  <h3>Stratosphere: the polar-cap section in the site's own house style</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112214824</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">64b4adb</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112214753</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">c86ed54</span></div>
+  <h3>Polar cap: the section's ERA5 half waits for the CDS reanalysis</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112213645</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">783d5c2</span></div>
+  <h3>Stratosphere: the section's copy describes the grid-consistent climate</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112213329</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">07c6714</span></div>
+  <h3>Polar cap: the native-grid climatology and 90 days of ERA5 reanalysis</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112210934</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">767bb02</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>f6ee435</span> The polar-cap climatology in the native convention: the ARCO remap was shifting the cap mean by 2-3 sigma</li><li><span class='logsha'>d65f0b0</span> The native-grid polar-cap climatology from ARCO: 720 sample days, no queue</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112203716</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">a25d5cf</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112194017</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">abf28ba</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>acd7736</span> The reanalysis file is only rewritten when its content changes, so the publisher stops looping</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112190705</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">74c26eb</span></div>
+  <h3>Polar-cap section: our own house style, three-level shading</h3><ul class='logchanges'><li><span class='logsha'>24242b4</span> The polar-cap section: our own house style, three-level shading, the notes out of the published tree</li><li><span class='logsha'>601d521</span> EC46: the level_value enum, the shared series cache and the registry entry, ready for the licence</li><li><span class='logsha'>6d72505</span> The publisher watches the polar-cap data, so the section updates itself as the chunks land</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112190345</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">cd5d8a0</span></div>
+  <h3>Stratosphere page: the polar-cap section, model end-date caps</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112172654</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">43a8536</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112165547</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">184384b</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112142459</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">cfcde6a</span></div>
+  <h3>Fix the polar-cap level handling and the output path</h3><p class='logdetail'>Three real bugs, all found by running the seasonal path against a real series:</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112141557</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">abe38de</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112111309</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">b5dbd95</span></div>
+  <h3>Refresh seasonal graphics</h3><ul class='logchanges'><li><span class='logsha'>7225d2e</span> Add the queue-free IFS open-data route for the polar cap section &mdash; The CDS queue on this account holds two jobs at a time and has been sitting for hours, so the polar-cap section now has a route that does not need it:</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112111232</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">ddd963c</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112054201</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">553e47d</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112051443</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">7818f38</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112044715</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">863a26f</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112042122</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">149e44f</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112034844</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">24e198e</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112033537</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">c874346</span></div>
+  <h3>Follow the init instead of writing it down: release calendar, init audit, publish gate</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112032407</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">80301a7</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112032040</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">c337c98</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112030402</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">e498342</span></div>
+  <h3>Refresh seasonal graphics</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112025931</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">30b484d</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112022235</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">3342462</span></div>
+  <h3>ECMWF attribution, tighter maps, 7th lead month for SEAS5</h3><ul class='logchanges'><li><span class='logsha'>dfbe1d6</span> Tidy the scratch files</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112011605</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">5a99a96</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261112004438</span>
+    <span class="logdate">12 November 2026</span>
+    <span class="logsha">fed7ff7</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111230645</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">34f826e</span></div>
+  <h3>Test the no-token build path</h3><ul class='logchanges'><li><span class='logsha'>647bd2b</span> Update site assets</li><li><span class='logsha'>38f180b</span> The OI SST is bias-corrected onto ERSST before it is used &mdash; OI SST and ERSST are two different analyses of the same ocean and they do not agree: over the last two months OI SST runs 0.4-0.9 degC warmer in the Nino 3 and Nino 3.4 boxes and about 0.1 degC cooler in Nino 4. The chart's observed line has always been ERSST, and ERSST is what NOAA builds the published Nino indices from, so for every calendar month the mean difference over the 2016-onward overlap is removed. The result keeps the ERSST scale - so no plume value moves - and lets the observed line run up to today with no gap.</li><li><span class='logsha'>4c31ec2</span> Update site assets</li><li><span class='logsha'>102e0b4</span> The plume's observed line uses the daily OI SST, bias-corrected onto ERSST</li><li><span class='logsha'>d432acb</span> The publisher watches the observed SST series, and the fetch is four at a time</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111221022</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">28ee160</span></div>
+  <h3>The header's init line is written from the models that are published</h3><ul class='logchanges'><li><span class='logsha'>91b3982</span> A revoked token must not break the publisher or leave a dead credential behind</li><li><span class='logsha'>f209c49</span> The publisher keeps the site current locally when the token is gone &mdash; The token has been revoked, so the site cannot be pushed. The publisher now checks the token once per cycle: with a working token it publishes as before, and without one it still renders the panels, rebuilds the registry and the pages and commits them, so a single push later publishes everything. The push script restores the clean remote URL on the way out even when the push fails, so a dead credential is never left behind.</li><li><span class='logsha'>97ba982</span> The publisher reads the token from a file and always builds the site locally</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111220617</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">cc05f69</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111213608</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">a46c27d</span></div>
+  <h3>The ECCC is one card on the site: the official 40-member canSIPS ensemble</h3><p class='logdetail'>CanESM5.1p1bc and GEM5.2-NEMO are the two halves of Environment Canada's canSIPS system, and the official product is the forty-member multi-model ensemble. They are pooled into a single model directory, so every panel is the mean over all forty members, the wind chart shows all forty member traces, and the plume carries the spread of the whole ensemble.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111213338</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">65e9a16</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111211020</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">e129640</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111203158</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">70d786f</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111200150</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">53edfb4</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>b6fca37</span> Update site assets</li><li><span class='logsha'>88962e5</span> A short wind chunk is thrown away, and a centre the sub-daily product will not serve is given up on &mdash; The UKMO's sub-daily product serves two of its sixty ensemble members - checked against the raw GRIB, not an artefact of the decoder - so a chart built from it would show two lines where it should show sixty. A chunk that comes back far short of the centre's ensemble is now discarded instead of merged, the pool backs off instead of asking again at once, and after three short chunks it gives up on that centre's daily series and lets the monthly wind serve the chart.</li><li><span class='logsha'>38a6b5d</span> The pool stops asking a centre it has given up on</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111193117</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">cfe6964</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>df9af70</span> Update site assets</li><li><span class='logsha'>3accf46</span> A decoded wind chunk is recorded, and a finished request is taken &mdash; The daily 10 hPa chunks were being asked for again after they had been decoded, because the successful path never recorded the chunk - the state file only ever said 'accepted'. It is now recorded as decoded, and the state file is trimmed instead of growing without bound.</li><li><span class='logsha'>d0e4fb1</span> A centre whose daily wind is on its way does not need the monthly one</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111185143</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">9a6f520</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>1814cd3</span> One command brings the workers back after a sandbox rebuild &mdash; The sandbox rebuilds every hour or two and takes the installed packages and every background process with it, so the toolchain is reinstalled and both workers are started by one script.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111183048</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">6ff77e7</span></div>
+  <h3>JMA and BoM publish no snowfall field, so the site says so</h3><p class='logdetail'>Every JMA and BoM snowfall request comes back MarsNoDataError - param 172144, total snowfall - while the same centres serve their sea surface temperature and their precipitation in seconds. So there is no snowfall to have for them, and the site now says exactly that on the model card, on the model page and on the home page.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111182027</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">aa88932</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111180902</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">8190a70</span></div>
+  <h3>The home page names the centres that are still waiting on their snowfall</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111180428</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">2bcb238</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111172703</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">09a9552</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>1174e0f</span> The 10 hPa panel's init comes from its data, and the orphaned panels go &mdash; The CMCC panel on the site said 'Run init 01 November 2026' while the chart plotted the first of October - the wind file was the October init but the label was taken from the fetch state, which had moved on. The init is now read from the first lead month of the series itself, so a panel cannot claim an init its data does not have.</li><li><span class='logsha'>e37d751</span> The plume file is only written when it changes &mdash; The publish watcher fingerprints the plume files, and the rebuild runs the plume decoder over every centre's SST - so it rewrote an identical file, which looked like new data and triggered another rebuild, for ever. The file is now left alone when the content is the same.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111160028</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">24b4899</span></div>
+  <h3>Every card says what is actually published</h3><p class='logdetail'>Meteo-France had no member count (it is 51), and JMA and BoM were not in the fetch state at all, so their cards showed no init and no member count even though their data was on disk and their plumes were published. The member count now falls back to counting the members in the data, the two new centres are recorded with their init and their members, and the notes say plainly that their snowfall and 10 hPa wind are still queued.</p><ul class='logchanges'><li><span class='logsha'>2673320</span> The publish watcher's state file is not part of the repository</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111155219</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">432c43d</span></div>
+  <h3>Plufe labels and the CFSv2 plume</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111151008</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">f200bae</span></div>
+  <h3>The CFSv2 is on the November init, and its plume has a member spread</h3><p class='logdetail'>CPC refreshed the CFSv2 seasonal product on 11 Nov at 13:33 UTC - the gridded file on the server was replaced in place, under the same name. The copy on the site was the previous generation, so the cache now ages out instead of only being size-checked.</p><ul class='logchanges'><li><span class='logsha'>bbe6e3b</span> The SST is asked for by the newest init, and the plume is labelled by its own SST &mdash; The ECCC centres had a fresh copy of their OCTOBER SST on disk - the pool asked for the init the state file recorded, which is still October because their snowfall has not moved yet - and the pool then skipped the SST step because the file was recent. So the ECCC plumes have been showing October all along, and the site had no way to ask for the November SST.</li><li><span class='logsha'>52748c2</span> The publish watcher watches the plumes and the NOAA files too &mdash; The fingerprint covered only the GRIB and NPZ files, so a change to a plume - a new init, a new member count - would not have triggered a rebuild.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111150635</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">58a8774</span></div>
+  <h3>New seasonal data</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111142027</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">82d285a</span></div>
+  <h3>Drop the stale Northern Hemisphere panels from the published assets</h3><p class='logdetail'>The NH 0-90 option was removed from the site, but seven SPV_*_NH.png files from before were still being published - 7 MB of images linked from nowhere. build_spv_panels.py now prunes them.</p><ul class='logchanges'><li><span class='logsha'>82c301a</span> JMA and BoM lead the queue &mdash; They have no snowfall at all yet, so they are the only centres with nothing on the site; the ECCC centres are on the October init and need moving to November.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111141015</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">0e51ae3</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111140828</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">e9cfc64</span></div>
+  <h3>The multi-model card names the systems that are actually in the mean</h3><p class='logdetail'>It listed nine C3S centres while the average was over seven - a centre whose data has not arrived is not in the average, and saying otherwise is wrong. The list now comes from the render itself.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111132857</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">6421b3d</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>471b7ea</span> Record the queue policy and the pool's new patience</li><li><span class='logsha'>194805f</span> A queued request is never dismissed - it is standing in the archive's queue &mdash; Measured on 11 Nov 2026: the account held NO jobs at all and a fresh request was still refused with 'Maximum number queued requests for this dataset has been reached'. So the limit is the depth of the ARCHIVE's queue for that dataset, not the number of requests this account holds.</li><li><span class='logsha'>738d2ab</span> Wait fifteen minutes after a refusal &mdash; All three seasonal datasets are genuinely flooded - measured with the account holding nothing, each of them refused a fresh request. The November release has saturated the archive for everyone, so asking again every two minutes would be a large batch of requests against an account under scrutiny and would not get the data any sooner.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111125846</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">383a669</span></div>
+  <h3>New seasonal data</h3><ul class='logchanges'><li><span class='logsha'>ca59682</span> JMA and BoM are on the site with their ENSO plumes &mdash; Both centres' November sea-surface temperature has landed and been decoded into plume indices - 155 members for JMA, 99 for BoM - and the site publishes their RONI and ONI plumes for all four regions.</li><li><span class='logsha'>de8a19e</span> Be patient with the queue, and do not chase a third slot &mdash; ECMWF's 'Data Stores Service protection measures' (22 Oct 2026) ask users to submit requests sequentially rather than in parallel or in large batches, and warn that accounts may be suspended for repeated submission of invalid requests.</li><li><span class='logsha'>44044e0</span> The whole pool backs off after a refusal, not just the step that was refused &mdash; Asking the next step straight after a refusal is exactly the 'large batch of requests' that ECMWF's protection measures warn about, and it was submitting something every one or two minutes. After a refusal the pool now waits ten minutes before asking for anything at all.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111093501</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">ba8e6dc</span></div>
+  <h3>The multi-model graphic's end date now matches the site caption</h3><p class='logdetail'>It said 04/01/2027 - the start of the last month it covers - while the per-model panels and the site caption say 05/01/2027, the day after that month ends. Same convention everywhere now.</p><ul class='logchanges'><li><span class='logsha'>5dbf285</span> Fix the splitter: the snowfall was never split out of a combined file &mdash; The alias table was keyed by field name ('snowfall') but the pool asks for 'snow', so the lookup fell through to the default and the snowfall was written to no file at all - the split reported zero snowfall messages and carried on.</li><li><span class='logsha'>5d38d3c</span> Ask for one variable per request &mdash; A request that carries a LIST of variables is accepted but waits: two of them sat for 12 hours and 2.5 hours with their 'updated' timestamp never moving, so no worker ever picked them up, while the single-variable requests for the same centres were served. The list form appears to wait for every field to be staged before it is worked on, and one field that is not ready holds the whole request up.</li><li><span class='logsha'>172caac</span> BoM's November SST lands - the first new-centre data on the November init &mdash; 54.8 MB of sea-surface temperature for the November init, decoding to six lead months across all four ENSO regions, and the plume indices are written.</li><li><span class='logsha'>6400bd8</span> Stop re-asking for a field that is already on disk &mdash; The pool kept asking for BoM's SST after it had been fetched - the request was admitted a second time and the archive had to serve it again.</li><li><span class='logsha'>c3d4c33</span> Release a request that no worker has touched &mdash; A request whose 'updated' timestamp never moves away from 'created' is not queued and progressing - the archive is holding it without working on it, and it holds one of our two slots forever. Measured on 11 Nov: the ECCC and JMA snowfall requests sat that way for 12 hours and 2.5 hours, while the BoM SST for the same init was served in minutes.</li><li><span class='logsha'>1258492</span> Correct the stuck-request claim: updated == created is not a worker signal &mdash; A job that completes successfully also leaves 'updated' at 'created', so the field only shows that the archive has REFUSED a request, not that it has worked on one. The pool now releases a slot on the plain evidence - nothing has come back for 25 minutes - and says so accurately.</li><li><span class='logsha'>5f8ba0d</span> JMA's C3S system is CPS4 (system 4), not system 7 &mdash; System 7 is Meteo-France System 7. Every JMA request was asking the archive for a JMA system that does not exist, which is why they were admitted and then never worked on: the request sat for 12 hours with nothing coming back while the archive had no such system to serve.</li><li><span class='logsha'>cd17ada</span> JMA's November SST lands - 155 members, six lead months &mdash; With the corrected system number the request came back in minutes instead of never. The plume indices are written for all four ENSO regions.</li><li><span class='logsha'>059426b</span> Publish the site by itself when new data lands &mdash; The CDS queue is slow - a request can take hours - so the site should not wait for someone to notice that a file arrived. auto_publish.sh watches the model data directory and, when it changes, rebuilds the graphics and the pages and pushes them. It only acts on a change in the INPUT data, so it does not push on every poll.</li><li><span class='logsha'>438979a</span> Say what was written, not every file the centre happens to have &mdash; The pool printed 'saved <file>' for every file in the centre's directory after each download, so a request that wrote only the SST appeared to have written the snowfall too - which is how the ECCC November snowfall looked like it had arrived when the file on disk was still the October one. It now reports only the file that the request actually wrote.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111093045</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">0ab75c1</span></div>
+  <h3>Rebuild the site on the corrected render</h3><p class='logdetail'>The partial-month rule is in the panels now: a lead month a system only covered for a few days is left out of the monthly panels and therefore out of the total, rather than being shown as a whole month.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111023615</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">3c9cc79</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>77a6109</span> Supervise the queue runner and fix its missing fresh-file check &mdash; The runner had died on a NameError - the 'before' timestamp it compared against was never assigned - which silently stopped the whole queue. The assignment is restored and a supervisor restarts the runner if it ever exits again.</li><li><span class='logsha'>989b1ce</span> Add a --step option to the queue runner &mdash; Lets one request be run on its own, which is how the ECMWF's extended lead months were sent through the shorter original-product queue while the monthly queue stayed jammed.</li><li><span class='logsha'>42ba83b</span> Ask the job endpoint again before declaring a request purged &mdash; The detail endpoint 404s transiently while a record is re-indexed and the job list only shows the most recent records, so the old check could throw away a request that was still alive.</li><li><span class='logsha'>0139a57</span> Replace the sequential runner with a pool of C3S requests &mdash; Measured on 11 Nov: a request is admitted with 201 and judged 20-45 s later, so a burst of submissions has most of them thrown away. The pool submits one at a time, waits for the verdict, and keeps two requests in flight; a request that is refused is free, so it simply asks again.</li><li><span class='logsha'>a185c70</span> Hold three requests, back off after a refusal, never lose a split &mdash; Three have been held at once, so the pool aims for three and treats a refusal as a signal to wait rather than to ask again immediately. A refused request means the cap was reached, so it waits longer than one that simply failed. The GRIB split now keeps the combined file until every variable has been taken out of it, so a failure cannot lose a download.</li><li><span class='logsha'>0254271</span> Hold exactly two November requests, in priority order &mdash; Measured on 11 Nov: the limit is on how many requests THIS ACCOUNT holds and it is account-wide, not per dataset - with two held a third is refused whether it targets the same dataset or a different one, and dismissing one makes room immediately. So the pool keeps two, each carrying as much as it can (a centre's snowfall and its SST travel in one request), and asks for the next thing in priority order when one finishes.</li><li><span class='logsha'>60142a8</span> Share the account's two slots between the monthly and daily pullers &mdash; The CDS admission gate is account-wide, so the daily 10 hPa puller was fighting the monthly November pool for the same two slots. It now stands down while the monthly pool holds them.</li><li><span class='logsha'>94de1b7</span> Restore the lead-month-7 model-climate regeneration script &mdash; The script was lost while untracked; the data it produced survived. It rebuilds data/model_clim_m7_month<MM>.npz from the per-init files in data/m7_<YYYYMM>.npz by averaging the model's own last ten runs, and it reproduces the surviving curve exactly.</li><li><span class='logsha'>0a033c8</span> One pool for the whole seasonal rebuild &mdash; The monthly puller and the daily puller were separate submitters, so they fought over the same two queue slots - and the account only has two.</li><li><span class='logsha'>c68c7a7</span> Order the pool by what each request is worth &mdash; The hindcast climate of the new centres now comes right after their monthly fields - without it their anomaly panels cannot be drawn, because the anomaly is measured against the model's own climate.</li><li><span class='logsha'>4f1ce58</span> Document the measured queue behaviour; point the rebuild at the one pool &mdash; The README now says what the CDS actually does - admitted then judged, the limit on what the account holds, a refusal being free, and the November init being far more congested than October - instead of the older guess about a per-dataset allowance of three.</li><li><span class='logsha'>022b7a1</span> A partial lead month must not be shown as a whole month &mdash; A system that runs to day 184 delivers only four days of the seventh lead month, and the decoder was adding those four days up and calling the result a monthly accumulation - which the multi-model mean then averaged in with the whole months, dragging the mean down.</li><li><span class='logsha'>66ce4b2</span> Keep asking for a third request - the ceiling drifts and a refusal is free &mdash; With two requests held a third is usually refused, but it does slip in when the archive's queue depth drops, and a refusal costs nothing: the slot comes straight back. So once the pool is full the scheduler keeps asking for the next step in priority order, up to three in flight.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261111010840</span>
+    <span class="logdate">11 November 2026</span>
+    <span class="logsha">f792ce6</span></div>
+  <h3>Update site assets</h3><ul class='logchanges'><li><span class='logsha'>6add751</span> Consolidate the pipeline: one way to fetch a centre's data, no duplicate scripts &mdash; - fetch_new_centre.py is now the single entry point for a centre (any field set, or --watch for a job already queued); watch_nov_fetch.py and submit_nov_fetch.py are gone - removed the superseded ECMWF-only scripts, the one-off probes and watchers and the redundant ERA5 fetchers (the ARCO derivation is the only path) - plot_spv.py now holds the ERA5 layer, the monotone-cubic interpolation and the model-climate curve that the deleted module provided - the multi-model window runs from the latest init to the end of the range and states how many systems contribute to each month - the zonal-wind guard keeps a published panel only when it is daily, so a monthly fallback no longer blocks the daily…</li><li><span class='logsha'>fbc0b5b</span> One sequential runner for the C3S queue &mdash; The CDS admits a request for a window that can be a minute long and then purges it, and the MARS queue underneath counts requests the CDS job list no longer shows. Four submitters competing for the same slots meant every one of them burned a slot and lost it again.</li><li><span class='logsha'>e3009c8</span> Note the queue rules in the README: an accepted job is not lost, and one request at a time</li><li><span class='logsha'>ad5fb9d</span> The queue runner also fetches and decodes the extended lead months</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110223311</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">2f400a7</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110121539</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">c4a6711</span></div>
+  <h3>Update site assets</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110060737</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">fd99b75</span></div>
+  <h3>Model page: add the ENSO plume card; deep link the ENSO page to a model</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110055855</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">8be6d23</span></div>
+  <h3>ENSO: red lines, analysis-anchored plumes, single-chart page with model/index/region menus; add the ECMWF Subseasonal fetch</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110012106</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">7132a8c</span></div>
+  <h3>ENSO plumes: ONI + RONI with the ERSST analysis, fit the page box</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110011715</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">fa4f8bf</span></div>
+  <h3>ENSO: correct ONI and RONI plumes with the observed analysis</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110004627</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">5caf419</span></div>
+  <h3>ENSO plumes now use sea surface temperature for the NOAA models</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110001808</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">cb347bc</span></div>
+  <h3>Guard the anomaly card for models without anomaly panels</h3><ul class='logchanges'><li><span class='logsha'>4265f80</span> Add the ENSO plume page (4 basins, member spread, ERA5 1991-2020 climatology) and the C3S multi-model mean snowfall</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110001627</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">132255a</span></div>
+  <h3>Fix the anomaly slider for models with no anomaly panels</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110001425</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">8fb3fd0</span></div>
+  <h3>Empty anomaly card placeholder</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110001254</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">c0c10cc</span></div>
+  <h3>Hide the anomaly card for models without anomaly panels</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110001032</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">9e49139</span></div>
+  <h3>Publish the C3S multi-model mean in the snowfall picker</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110000738</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">d00f5d2</span></div>
+  <h3>ENSO page: wire up the plume charts</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261110000552</span>
+    <span class="logdate">10 November 2026</span>
+    <span class="logsha">ff115e5</span></div>
+  <h3>Add the ENSO plume page and the C3S multi-model mean snowfall</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109055309</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">86cc66e</span></div>
+  <h3>Drop the snow-depth wording; panels and captions now say inches</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109053256</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">0d5c034</span></div>
+  <h3>Mask snowfall anomalies where the model's own climate expects no snow</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109043451</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">78a454c</span></div>
+  <h3>Softer snow colours (saturation x1.35 on the same bar)</h3><ul class='logchanges'><li><span class='logsha'>99da0af</span> Settle the snow colour boldness at saturation x1.35 (x1.7 read as over-saturated); add verify_site.py and finish restart_nov_init.sh</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109040742</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">a778fbc</span></div>
+  <h3>Bold snow colours, bigger titles, red Experimental prefix</h3><ul class='logchanges'><li><span class='logsha'>88a3921</span> Bold snow colours (saturation x1.7 on the same bar), bigger titles, red Experimental prefix; pause daily pulls until the C3S November init</li><li><span class='logsha'>c84c651</span> Watchdog reduced to toolchain-only so the paused daily pulls stay paused; add restart_nov_init.sh</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109034407</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">83058e6</span></div>
+  <h3>Bigger titles, red Experimental prefix on the SFS panels</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109033905</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">b8e67b2</span></div>
+  <h3>Bigger titles, red Experimental prefix on the SFS panels</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109033410</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">e48493f</span></div>
+  <h3>Bigger titles, red Experimental prefix on the SFS panels</h3><ul class='logchanges'><li><span class='logsha'>1407b66</span> Update site assets</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109030137</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">0dbfaa3</span></div>
+  <h3>Exper prefix, 01 Jul 2027 snow end, resolution labels, no weathermodels</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109025917</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">439e175</span></div>
+  <h3>Experimental prefix, hard 01 Jul 2027 snow end, resolution on the panels, no weathermodels references</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109015453</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">344683a</span></div>
+  <h3>Add NOAA CFSv2 (Nov 2026 init) and NOAA SFSv1</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109014031</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">de3b43b</span></div>
+  <h3>Add NOAA SFSv1 (Nov 2026 init, 12-month run) and white for zero snowfall</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109011459</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">13ead25</span></div>
+  <h3>Remove the liquid-equivalent snowfall option from all models</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109010442</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">4c44c3d</span></div>
+  <h3>White basemap, unshaded Mexico, and the Great Lakes excluded from the field</h3><p class='logdetail'>Three fixes to every seasonal snow panel:</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109003702</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">bb4d40a</span></div>
+  <h3>Use the reference product's own wording: liquid equiv x 10:1</h3><p class='logdetail'>The weathermodels seasonal product is titled 'Total Snowfall [Liquid Equiv x 10:1 inch]' - it is the liquid equivalent multiplied by 10, not a measured snow depth (which would depend on temperature and compaction). The panels and the site now say exactly that.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261109000951</span>
+    <span class="logdate">9 November 2026</span>
+    <span class="logsha">0744860</span></div>
+  <h3>Snowfall is now in inches of snow depth, with a water-equivalent toggle</h3><p class='logdetail'>The weathermodels colourbar is a 0-300 in SNOW DEPTH bar. The panels were drawing inches of water equivalent on it: the 6-month ECMWF total of 26.68 in w.e. is 267 in of snow, so the depth value lands at 89% of the bar while the water equivalent sat in the bottom 9% - which is why every modelled forecast looked far too low. A single month (4.4 in w.e. = 44 in of snow) was even worse: invisible on that ladder.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261108234858</span>
+    <span class="logdate">8 November 2026</span>
+    <span class="logsha">6e63666</span></div>
+  <h3>Cache-bust every asset URL so browsers pick up new builds</h3><p class='logdetail'>GitHub Pages serves the PNGs with a long cache lifetime, so the browser kept showing the previous build even though the files on the server had changed - the monthly panels kept the old 0-216 in colour scale and the SPV page kept the Northern Hemisphere option. Every asset URL now carries a build stamp (?v=...) and the stamp is derived from the registry build.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261108231457</span>
+    <span class="logdate">8 November 2026</span>
+    <span class="logsha">3a69241</span></div>
+  <h3>Fix snowfall panels and SPV lead-month labels</h3><p class='logdetail'>- monthly snowfall panels now use a log colour scale fitted to the month, so a single month is readable instead of crammed into the bottom three bins of the 0-216 in total scale (the six months add up to the total) - the total panel caption now states the exact accumulation window (1 November 2026 - 30 April 2027) and the init label lost its double hyphen - SPV monthly path: a monthly_mean GRIB field is valid at the END of the averaging period, so the lead month is the month of (valid - 1 day). Every non-ECMWF model was labelled one month late; fixed. - SPV monthly path: the ERA5 window now covers the whole first and last lead month instead of a partial month at the end - the Northern…</p><ul class='logchanges'><li><span class='logsha'>d0003f2</span> Document the lead-month rule, add a CDS stall-breaker to the daily fetcher &mdash; - README: the monthly_mean lead-month rule with the ERA5 seasonal-cycle proof (r = 0.96 at zero offset), the per-model lead table and the new monthly colour-scale rule - fetch_models_daily.py: when every live job has been 'accepted' for more than 25 minutes the archive is not picking anything up; dismiss them and drop to a single queued job until it recovers. Three wedged jobs were blocking ERA5 as well - the queue gate is account wide, not per dataset.</li><li><span class='logsha'>27a026c</span> Fix the stall-breaker: drop to one queued job after dismissing wedged jobs</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261108070352</span>
+    <span class="logdate">8 November 2026</span>
+    <span class="logsha">15e3da5</span></div>
+  <h3>Rebuild site with the corrected lead-month tables</h3><ul class='logchanges'><li><span class='logsha'>1eca320</span> Accept HTTP 204 from the Pages update endpoint</li><li><span class='logsha'>32f0a97</span> Track CDS queue wait time and recover a wedged job</li><li><span class='logsha'>a706447</span> Watchdog: restart the daily fetch loop and publisher after a sandbox rebuild</li><li><span class='logsha'>a8e3522</span> Watchdog also restores the Python toolchain after a sandbox rebuild</li><li><span class='logsha'>1587a4b</span> Record the daily-job state after the CDS queue diagnosis</li><li><span class='logsha'>9fa5818</span> Poll every 40 s so a completed job is downloaded before it can be purged</li><li><span class='logsha'>7de8657</span> Fetch the daily u10 in 72-day chunks so a job can finish before the 2.7 h queue purge</li><li><span class='logsha'>cfb763b</span> Regression test: the chunked merge reassembles the 215-day series exactly</li><li><span class='logsha'>8c4f06a</span> Verify the auto-publish path</li><li><span class='logsha'>13372b6</span> Publish only complete 215-day centres; concentrate the queue slots on finishing one</li><li><span class='logsha'>4db3491</span> Restore the CMCC chunk pool after the ECMWF control test</li><li><span class='logsha'>8492ca9</span> Restore the chunk pool after the monthly control test</li><li><span class='logsha'>4579cf5</span> Checkpoint the daily chunk pool state</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261108044350</span>
+    <span class="logdate">8 November 2026</span>
+    <span class="logsha">466c804</span></div>
+  <h3>Publish the static site from docs/ so GitHub Pages serves the site, not the pipeline README</h3><ul class='logchanges'><li><span class='logsha'>e17ac88</span> README: document the docs/ publishing directory</li><li><span class='logsha'>8ae2eec</span> Daily u10 for the other seasonal centres: shared decoder, queue-aware fetcher, job dismisser</li><li><span class='logsha'>62ee9f9</span> Document the daily u10 pipeline and add a one-command site refresh</li><li><span class='logsha'>2d2d1ba</span> Harden the daily decoder for latitude-ascending native grids</li><li><span class='logsha'>f8ac3ec</span> Auto-publish the daily SPV charts once the CDS pulls land</li><li><span class='logsha'>1eb7537</span> Isolate SPV rendering per model so one bad download cannot abort the rest</li><li><span class='logsha'>e52bf1d</span> Fix the lead-month table: group daily series by month, compare like with like</li></ul>
+</div>
+</div>
+<div class="card"><button class="ctrl" id="logmore">Show the earlier versions</button></div>
+
+<script>
+(function(){
+  var list=document.getElementById('loglist');
+  var btn=document.getElementById('logmore');
+  if(!list||!btn){return;}
+  var all=list.querySelectorAll('.logentry');
+  var n=25;
+  function show(k){
+    for(var i=0;i<all.length;i++){
+      all[i].style.display=(i<k)?'':'none';
+    }
+    btn.textContent=(k>=all.length)?'':'Show the earlier versions';
+  }
+  show(n);
+  btn.addEventListener('click',function(){
+    show(btn.textContent===''?0:all.length);
+  });
+})();
+</script>
+<div class="wrap">
+<footer>
+  <span>Data: Copernicus CDS (ECMWF SEAS5 and C3S seasonal systems) &middot;
+        ERA5 reanalysis and climatology 1991&ndash;2020 &middot;
+        NOAA CORe reanalysis (the polar cap section) &middot;
+        ECMWF open data &middot; the figures are from the 30 Nov 2026 build</span>
+  <span><strong>@Massachusettswx</strong></span>
+</footer>
+</div>
+<script>
+(function(){
+  var b=document.getElementById('themebtn'); if(!b){return;}
+  function label(){
+    var t=document.documentElement.getAttribute('data-theme');
+    b.textContent=(t==='dark')?'Light':'Dark';
+  }
+  label();
+  b.addEventListener('click',function(){
+    var t=document.documentElement.getAttribute('data-theme');
+    t=(t==='dark')?'light':'dark';
+    document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem('theme',t);}catch(e){}
+    label();
+  });
+})();
+</script>
+</body>
+</html>

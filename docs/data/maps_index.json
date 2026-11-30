@@ -28,6 +28,13 @@
   "manifest": "snowmap_dwd-gcfs2.json"
  },
  {
+  "tag": "ec46",
+  "init": "2026-11-25",
+  "name": "ECMWF EC46",
+  "current": true,
+  "manifest": "snowmap_ec46.json"
+ },
+ {
   "tag": "eccc-cansips",
   "init": "2026-11",
   "name": "ECCC canSIPS",
