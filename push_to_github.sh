@@ -265,7 +265,13 @@ cleanup_remote () {
 trap cleanup_remote EXIT
 git remote remove origin 2>/dev/null || true
 git remote add origin "https://${TOKEN}@github.com/${OWNER}/${REPO}.git"
-git push -u origin main
+# THE PUSH CAN BE REFUSED, AND A REFUSAL IS PERMANENT.  When the remote
+# has moved under this tree the push is refused, the tree stays behind,
+# and every later push from it is refused in the same way - so the site
+# silently stops updating and every run reports the same failure.
+# tools/push_retry.sh puts the tree back on the remote and publishes
+# again; it is the same repair the narrow publishers make.
+./tools/push_retry.sh main
 git remote set-url origin "$DEV_REMOTE"
 
 echo

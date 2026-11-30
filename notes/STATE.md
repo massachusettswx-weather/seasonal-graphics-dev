@@ -2120,3 +2120,86 @@ it - so it is a record, not a working copy.  But a prod build run from
 there would rebuild the 23 November site.  It is left as it is on
 purpose: the code, the data and the output are about 200 MB, and the
 copy would be a change to a public repository that nothing needs.
+
+## The remaining failures, closed (30 November 2026, 01:50 UTC)
+
+The owner wrote, at 20:07 EDT on 29 November: *"There's still a failure
+mode somewhere... clearly the issue hasn't been resolved."* The failure
+email was from `massachusettswx-weather/Forecast-charts` ->
+`update-forecast-charts`, and it was the **Pages deploy**. That one is
+now proven fixed, and three more ways of going red were found and closed
+with it.
+
+### 1. THE PAGES DEPLOY (the one the owner saw) - FIXED AND PROVEN
+
+**THE CAUSE WAS A RACE, NOT A BROKEN BUILD.** The upload succeeds and the
+deploy then lists the run's artifacts **once**, a fraction of a second
+later; the list is simply late, and the failures lose the coin toss.
+All five recent failures were that one step and nothing else.
+
+**THE FIX** (`a312d56`, `b4dbafc`): the workflow waits for the artifact to
+become visible (it polls the API), the deploy is run again if it still
+cannot see it, and a deploy that still fails alarms only when the charts
+are published.
+
+**PROVEN LIVE:** `a312d56` (finished 01:27Z) and `b4dbafc` (finished
+01:30Z) are both green, and in both the wait succeeded and the deploy
+succeeded on the first attempt - the retry was skipped.
+
+### 2. THE DECEMBER CLIMATOLOGY TIME BOMB (found on 30 November 2026)
+
+The health check asserts the ERA5 climatology at 10 hPa is a wind speed,
+with the band `15 < v10 < 35`, and the check is **critical**. But the
+10 hPa zonal-mean wind at 60N **peaks in mid-December**: the 360-hour
+mean over the mid-December cycles is 35.0-35.1 m/s. So **every cycle
+from 14 to 20 December 2026 failed that band** - seven days of red runs,
+in the middle of the December release, for a value that is physically
+correct. The band is now `12 < v10 < 45`, which covers the whole
+seasonal cycle (about 19 m/s in February, 35.1 in December). The check
+that really identifies a wrong level - 10 hPa against 100 hPa, which
+differ by about 20 m/s all year - stays critical and untouched.
+
+### 3. THE RUN STORE COULD BE LOST SILENTLY (Forecast-charts)
+
+The "Commit the run store" step swallowed a refused push and called it
+"push failed (permissions?)". A refusal happens whenever main moves
+between the checkout and the push - another run, or a manual fix - and it
+happened for real on 30 November 2026. The store then stops advancing in
+the repository and nobody is told. The step now retries the push on top
+of the remote (a **reset**, not a rebase), so the other run's commit
+stays in the history and this run's store files land on top of it.
+`scripts/test_store_push.py` proves it.
+
+### 4. THE GENERAL PUBLISHER WEDGED ITSELF AFTER A REFUSED PUSH (this tree)
+
+`push_to_github.sh` pushed once and stopped. A refused push is not a
+hiccup: the tree stays **behind** the server, so every later push from
+it is refused in the same way - the site silently stops updating and
+every run reports the same failure. The narrow publishers already repair
+this (`publish_with_retry`); the general publisher - the one the
+**December seasonal release goes through**, via `refresh_site.sh` - did
+not.
+
+`tools/push_retry.sh` now does the repair: a reset onto the remote, the
+registry and the pages taken **from the remote** (so a narrow publisher's
+patched entry survives), the pages rebuilt from that registry, and the
+push done again. `build_registry.py` is deliberately not run again: it
+writes the registry from scratch and would throw the narrow publisher's
+entry away. `tools/test_push_retry.py` proves all of it.
+
+### 5. THE 00Z EPS JOB FIRED AT 12:00 UTC INSTEAD OF 07:00 UTC
+
+The `seasonal-eps-00z` job carried the timezone **America/New_York**,
+so its schedule `0 7 * * *` fired at **12:00 UTC** - four and a half
+hours after the window its own prompt asks for ("the 00Z cycle is wanted
+between 07:00 and 08:30 UTC"). The other four jobs are all UTC. The
+timezone is now UTC and the job fires at 07:00 UTC, in time for the
+cycle that is whole at about 08:30.
+
+### WHAT WAS NOT CHANGED
+
+* the interactive maps stay development-only;
+* the operational repository's code stays behind (a record, not a
+  working copy - see the note above);
+* the EPS stays on the operational site (the owner's approval of 29
+  November).

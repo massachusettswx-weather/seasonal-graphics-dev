@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# ---------------------------------------------------------------------------
+# Push the built site, and do it again when the push was refused.
+#
+#     ./tools/push_retry.sh [branch]
+#
+# It pushes to the `origin` remote that is configured at the moment - the
+# caller points it at the repository it wants, with the token in the URL,
+# and puts the old URL back afterwards.
+#
+# WHY THIS EXISTS
+#
+# A refused push is not a hiccup: it is permanent.  When the push is
+# refused the tree stays BEHIND the server, and every later push from that
+# tree is refused in the same way - so the site silently stops updating
+# and every run reports the same failure.  The narrow publishers (the
+# polar-cap products) already repair this themselves:
+# publish_with_retry in tools/publish_polar_subseasonal.py puts the tree
+# back on the remote and publishes again.  The GENERAL publisher - the one
+# the December seasonal release goes through, through refresh_site.sh - did
+# not, and it is the one that publishes the whole site.
+#
+# THE REPAIR
+#
+# A RESET onto the remote, not a rebase.  The remote's history is taken
+# and this tree's files are laid on top of it.  A rebase would stop on the
+# files the two runs both write - the registry and the pages that carry it
+# - and the whole site would not come out.
+#
+# THE SITE FILES COME FROM THE REMOTE.  docs/data/models.json (the
+# registry) and the top-level pages are the files a narrow publisher and
+# the general publisher both write.  The narrow publisher PATCHES its one
+# entry into the registry and into the pages that carry it; so the
+# general publisher takes the remote's copy of those files, and the narrow
+# publisher's entry is not thrown away.  The pages are then rebuilt from
+# that registry, so the published site is coherent again.
+#
+# build_registry.py is deliberately NOT run again here: it writes the
+# registry from scratch out of output/, and that would throw the narrow
+# publisher's patched entry away - which is exactly the thing this repair
+# exists to protect.
+#
+# Everything else is left alone: the charts and panels this run has just
+# rendered, the archive, and the fetch state in data/.
+# ---------------------------------------------------------------------------
+set -uo pipefail
+
+BRANCH="${1:-main}"
+cd "$(dirname "$0")/.."
+
+ATTEMPTS=3
+
+log() { echo "   $*"; }
+
+# the files that two runs both write: the registry and the pages that
+# carry it.  They are taken from the remote, not from this tree.
+site_paths () {
+    git ls-tree --name-only -r FETCH_HEAD 2>/dev/null | \
+      awk '
+        /^docs\/data\/models(_public)?\.json$/ { print; next }
+        /^docs\/[^/]+\.html$/                 { print; next }
+      '
+}
+
+attempt=1
+while [ "$attempt" -le "$ATTEMPTS" ]; do
+    if git push -u origin "$BRANCH"; then
+        log "pushed (attempt $attempt)"
+        exit 0
+    fi
+    log "the push was refused (attempt $attempt)"
+
+    # is it a refusal because the remote moved, or a real failure?
+    if ! git fetch origin "$BRANCH"; then
+        log "the remote cannot be reached - the site is not published"
+        exit 1
+    fi
+    local_head="$(git rev-parse HEAD 2>/dev/null || echo none)"
+    remote_head="$(git rev-parse FETCH_HEAD 2>/dev/null || echo none)"
+    if [ "$local_head" = "$remote_head" ]; then
+        log "the remote is not ahead of this tree - the push failed for"
+        log "another reason (a revoked token, a protected branch).  The"
+        log "site keeps the old build."
+        exit 1
+    fi
+
+    log "the remote has commits this tree does not have - putting the tree"
+    log "back on it and publishing again"
+    if ! git reset --mixed FETCH_HEAD; then
+        log "the tree cannot be put back on the remote - the site keeps"
+        log "the old build."
+        exit 1
+    fi
+
+    paths="$(site_paths)"
+    if [ -n "$paths" ]; then
+        # shellcheck disable=SC2086
+        if ! git checkout FETCH_HEAD -- $paths; then
+            log "the site's files cannot be taken from the remote - the"
+            log "site keeps the old build."
+            exit 1
+        fi
+        log "the registry and the pages are taken from the remote, so the"
+        log "other run's entry survives"
+    fi
+
+    # the pages are rebuilt from that registry, so the site is coherent
+    if [ -f build_site.py ]; then
+        if ! python3 build_site.py >/dev/null 2>&1; then
+            log "the pages cannot be rebuilt from the remote's registry -"
+            log "the site keeps the old build."
+            exit 1
+        fi
+    fi
+
+    git add -A
+    if ! git diff --cached --quiet; then
+        git -c user.name="MCode" -c user.email="mcode@local" commit -q \
+            -m "Publish the site (after the remote moved under this run)"
+    fi
+    attempt=$((attempt + 1))
+done
+
+log "the site could not be published after $ATTEMPTS attempts"
+exit 1
