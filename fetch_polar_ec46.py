@@ -149,6 +149,19 @@ S2S_REVISION = 5
 
 
 # ------------------------------------------------------------------ licences
+def run_is_whole(rec):
+    """Is this record a WHOLE run?
+
+    The series takes the run's name the moment the FIRST chunk decodes,
+    so the name says the run is there; only the days say whether it is
+    FINISHED.  A pull that was cut short leaves the name on a third of the
+    run, and the check that used to read the name alone called that "the
+    run is already on disk" - so the rest of the run was never asked for.
+    """
+    rec = rec or {}
+    return bool(rec.get("run")) and len(rec.get("times") or []) >= EXPECTED_DAYS
+
+
 def parse_run(text):
     """The run as the store wants it: a date and a cycle of "HH:MM".
 
@@ -731,11 +744,11 @@ def main():
     have = have_rec.get("run")
     want = "%s %sZ" % (run_date, run_time[:2])
     have_days = len(have_rec.get("times") or [])
-    if have == want and have_days >= EXPECTED_DAYS and not forced:
-        print("   the %s run is already on disk (%d days) - nothing is asked "
-              "of the archive" % (want, have_days))
-        return
-    if have == want and have_days < EXPECTED_DAYS and not forced:
+    if have == want and not forced:
+        if run_is_whole(have_rec):
+            print("   the %s run is already on disk (%d days) - nothing is "
+                  "asked of the archive" % (want, have_days))
+            return
         print("   the %s run is on disk but only %d of %d days - the rest of "
               "it is asked for" % (want, have_days, EXPECTED_DAYS))
 

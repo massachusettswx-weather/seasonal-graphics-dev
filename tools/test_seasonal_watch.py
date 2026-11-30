@@ -528,6 +528,95 @@ def test_the_ec46_map():
 
 
 
+def test_the_ec46_is_one_run():
+    """THE EC46's map and the EC46's section are the SAME product.
+
+    The map was drawn for the 2026-11-25 run while the section itself
+    was on 2026-11-27: the two halves of the same product were two days
+    apart.  The cause was the run the snowfall fetcher read - the jobs
+    state, which keeps every run it ever touched, so its FIRST entry is
+    the oldest run the site ever had.
+    """
+    print("== the EC46 is one run")
+    import fetch_ec46_snow as FS
+    import fetch_polar_ec46 as FP
+
+    # THE RUN IS READ FROM THE SERIES - the file the charts are drawn
+    # from - and not from the jobs state.
+    tmp = tempfile.mkdtemp(prefix="ec46run")
+    try:
+        old_data = FS.DATA
+        FS.DATA = tmp
+        # the jobs state: the oldest run first, as it is on disk today
+        json.dump({"jobs": [{"chunk": 0, "job": "a", "run": "2026-11-25 00Z",
+                             "status": "submitted"},
+                            {"chunk": 1, "job": "b", "run": "2026-11-27 00Z",
+                             "status": "decoded"}]},
+                  open(os.path.join(tmp, "polar_ec46_jobs.json"), "w"))
+        # the series: the run the charts are drawn from, whole
+        json.dump({"ec46": {"run": "2026-11-27 00Z",
+                            "times": list(range(45)), "values": []}},
+                  open(os.path.join(tmp, "polar_ec46_z.json"), "w"))
+        got = FS.site_run()
+        check("the run comes from the series, not the jobs state",
+              None if got is None else (got[0].isoformat(), got[1]),
+              ("2026-11-27", "00:00"))
+
+        # A SERIES THAT IS NOT WHOLE IS NOT A RUN THE SITE IS ON YET: the
+        # map must not move ahead of the charts.
+        json.dump({"ec46": {"run": "2026-11-27 00Z",
+                            "times": list(range(44)), "values": []}},
+                  open(os.path.join(tmp, "polar_ec46_z.json"), "w"))
+        check("a part-finished series moves the map on",
+              FS.site_run() is None, True)
+
+        # THE STORE'S OWN SHAPE OF THE CYCLE.
+        json.dump({"ec46": {"run": "2026-11-27 00Z",
+                            "times": list(range(45)), "values": []}},
+                  open(os.path.join(tmp, "polar_ec46_z.json"), "w"))
+        got = FS.site_run()
+        check("the cycle is in the store's shape",
+              None if got is None else got[1], "00:00")
+    finally:
+        FS.DATA = old_data
+
+    # A RUN THAT IS CUT SHORT IS NOT FINISHED - the name alone says
+    # nothing: the series takes the run's name at the first chunk.
+    check("a whole run is whole",
+          FP.run_is_whole({"run": "2026-11-27 00Z",
+                           "times": list(range(45))}), True)
+    check("a run with 44 of its 45 days is not whole",
+          FP.run_is_whole({"run": "2026-11-27 00Z",
+                           "times": list(range(44))}), False)
+
+    # THE RUN'S OWN PARSER: a bare date used to give the cycle ":00", and
+    # the state was written with the run "2026-11-26 :0Z".
+    for text, want in (("2026-11-27", ("2026-11-27", "00:00")),
+                       ("2026-11-27 00Z", ("2026-11-27", "00:00")),
+                       ("2026-11-27 00:00", ("2026-11-27", "00:00")),
+                       ("2026-11-26 12Z", ("2026-11-26", "12:00"))):
+        d, t = FP.parse_run(text)
+        check("the run %r is read" % text, (d.isoformat(), t), want)
+
+    # THE OWNER'S WINDOW IS THE SECTION'S: the nightly job publishes the
+    # polar section FIRST and the map after it.
+    sp = os.path.join(ROOT, "tools", "ec46_disseminate.sh")
+    body = open(sp, encoding="utf-8").read()
+    i_pub = body.find('say "the publication"')
+    i_map = body.find('say "the EC46\'s snowfall"')
+    check("the nightly job publishes the section before the map",
+          (i_pub > 0 and i_map > i_pub), True)
+
+    # AND ON THE SITE: the map's run IS the section's run.
+    mp = os.path.join(ROOT, "docs", "data", "snowmap_ec46.json")
+    sp2 = os.path.join(ROOT, "data", "polar_ec46_z.json")
+    if os.path.exists(mp) and os.path.exists(sp2):
+        man = json.load(open(mp))
+        rec = (json.load(open(sp2)).get("ec46") or {})
+        check("the map's run is the section's run",
+              man.get("init"), (rec.get("run") or " ")[:10])
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -542,6 +631,7 @@ def main():
     test_the_fetch_takes_only()
     test_the_eccc_route()
     test_the_ec46_map()
+    test_the_ec46_is_one_run()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))
