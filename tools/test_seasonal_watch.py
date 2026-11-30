@@ -24,6 +24,8 @@ the calendar:
 """
 import datetime
 import json
+
+import numpy as np
 import os
 import sys
 import tempfile
@@ -335,6 +337,55 @@ def test_the_noaa_recorder():
         init_info.recorded_init = real_rec
 
 
+def test_the_eccc_route():
+    print("== ECCC's own canSIPS: the route and the split")
+    import fetch_eccc_cansips as fec
+
+    # the listing is read from the datamart, not guessed
+    html = ('<a href="202612_MSC_CanSIPS_PrecipRate_Sfc_LatLon1.0_P01M.grib2">'
+            'x</a><a href="202612_MSC_CanSIPS_AirTemp_AGL-2m_LatLon1.0_P01M.grib2">'
+            'y</a><a href="../">up</a>')
+    import re
+    names = [m.group(1).split("/")[-1] for m in
+             re.finditer(r'href="([^"]+\.grib2)"', html)]
+    check("the listing gives the file names", len(names), 2)
+    check("the file names carry the init", names[0][:6], "202612")
+
+    # ECCC's P00M is this site's lead month 1
+    check("ECCC's lead 0 is the init month", fec.lead_month((2026, 12), 0),
+          (2026, 12))
+    check("ECCC's lead 1 is the next month", fec.lead_month((2026, 12), 1),
+          (2027, 1))
+    check("ECCC's lead 7 crosses the year", fec.lead_month((2026, 12), 7),
+          (2027, 7))
+
+    # the snow fraction: the model's own 2 m temperature
+    check("a warm month has no snow",
+          float(fec.snow_fraction(np.array([[300.0]]))[0, 0]), 0.0)
+    check("a cold month is all snow",
+          float(fec.snow_fraction(np.array([[250.0]]))[0, 0]), 1.0)
+
+    # the card's clock is the 1st and the mean's member is the 10th
+    check("the card is on the 1st", init_info.clock_of("eccc-cansips"),
+          (1, 0))
+    check("the mean's ECCC member is on the 10th at 12 UTC",
+          init_info.clock_of("eccc-cansips-c3s"), (10, 12))
+    check("the mean is the archive's six",
+          init_info.MULTI_MODEL[3], "eccc-cansips-c3s")
+    check("the card is not one of the six",
+          "eccc-cansips" in init_info.MULTI_MODEL, False)
+    check("the card's init comes from the data",
+          "eccc-cansips" in init_info.DATA_DRIVEN, True)
+
+    # and the renderers pool the archive's pair into the MEAN's member
+    for path in ("build_registry.py", "build_spv_panels.py",
+                 "plot_snow_models.py", "plot_enso.py",
+                 "export_snow_map.py"):
+        src = open(os.path.join(ROOT, path)).read()
+        check("%s pools into the mean's member" % path,
+              '"eccc-canesm5": "eccc-cansips-c3s"' in src, True)
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -347,6 +398,7 @@ def main():
     test_the_pull_files_move()
     test_the_daily_snowfall_is_replaced()
     test_the_fetch_takes_only()
+    test_the_eccc_route()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))

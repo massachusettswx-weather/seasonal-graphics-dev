@@ -142,6 +142,20 @@ else
 fi
 
 # ------------------------------------------------------------------
+# ECCC's OWN canSIPS - the release of the 1st.
+#
+# The card follows ECCC's own release, issued on the 1st of the month
+# (the members are initialized on the last day of the month and four
+# days before that), while the C3S multi-model mean keeps the archive's
+# pooled pair, released on the 10th.  The datamart is not reachable from
+# every machine, and when it is not, the script says so and the card
+# keeps the data it has.
+if [ -f fetch_eccc_cansips.py ]; then
+    say "  fetch_eccc_cansips.py"
+    python3 -u fetch_eccc_cansips.py >> "$LOG" 2>&1 || true
+fi
+
+# ------------------------------------------------------------------
 # THE RELEASE TIMES OF THE PRODUCTS THAT ARE NOT IN THE C3S ARCHIVE.
 #
 # The NOAA systems are read straight from NOAA and from NCEP's CPC, and

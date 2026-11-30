@@ -145,7 +145,20 @@
    "eccc-gem5"
   ],
   "name": "ECCC canSIPS",
-  "note": "the official canSIPS multi-model ensemble - CanESM5.1p1bc and GEM5.2-NEMO pooled, twenty members each. Both systems run on the same grid and the same lead months, so the mean is taken over all forty members.",
+  "note": "the archive's two ECCC systems, pooled - the multi-model mean's ECCC member. The card itself follows ECCC's own release, issued on the 1st of the month.",
+  "system": "cansips"
+ },
+ "eccc-cansips-c3s": {
+  "centre": "eccc",
+  "init": "2026-11",
+  "leads": 7,
+  "members": 40,
+  "merged_from": [
+   "eccc-canesm5",
+   "eccc-gem5"
+  ],
+  "name": "ECCC canSIPS",
+  "note": "the archive's two ECCC systems, pooled - the multi-model mean's ECCC member. The card itself follows ECCC's own release, issued on the 1st of the month.",
   "system": "cansips"
  },
  "eccc-gem5": {

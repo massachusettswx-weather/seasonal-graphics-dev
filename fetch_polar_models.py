@@ -121,7 +121,7 @@ def owned_tags(st):
     whole dropped the GEFS series from the file altogether.
     """
     tags = {j.get("tag") for j in (st.get("jobs") or [])}
-    tags.add("eccc-cansips")          # the two ECCC systems, pooled
+    tags.add("eccc-cansips-c3s")     # the two ECCC systems, pooled
     return {t for t in tags if t}
 
 
@@ -463,8 +463,8 @@ def main():
                           "members": int(a.get("members", 20))
                                      + int(b.get("members", 20)),
                           "levels": list(LEVELS)}
-                if out.get("eccc-cansips") != pooled:
-                    out["eccc-cansips"] = pooled
+                if out.get("eccc-cansips-c3s") != pooled:
+                    out["eccc-cansips-c3s"] = pooled
                     save_out(out, st)
                     print("   the ECCC's two systems pooled into canSIPS: "
                           "%d days, %d members" % (len(common),

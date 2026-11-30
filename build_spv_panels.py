@@ -269,7 +269,7 @@ def main():
 
 # The two ECCC systems are shown on the site as the official canSIPS
 # multi-model ensemble, so they are not rendered on their own.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips", "eccc-gem5": "eccc-cansips"}
+POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
 
 KIND_FILE = os.path.join(DATA, "spv_panel_kind.json")
 

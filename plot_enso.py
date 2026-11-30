@@ -59,13 +59,14 @@ if RELEASE.strip().lower() in ("all", ""):
 
 NAMES = {"ecmwf-seas5": "ECMWF SEAS5", "cmcc-sps4": "CMCC SPS4",
          "dwd-gcfs2": "DWD GCFS2.2", "eccc-cansips": "ECCC canSIPS",
+         "eccc-cansips-c3s": "ECCC canSIPS",
          "ukmo-gloseas6": "UKMO GloSeas6",
          "sfsv1": "NOAA SFSv1", "cfsv2": "NOAA CFSv2",
          "ecmwf-s4s": "ECMWF Subseasonal",
          "jma-jra3": "JMA CPS4", "bom-access-s2": "BOM ACCESS-S2"}
 # The two ECCC systems are shown on the site as the official canSIPS
 # multi-model ensemble, so they are not plotted on their own.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips", "eccc-gem5": "eccc-cansips"}
+POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
 NOTES = {"ecmwf-seas5": "C3S seasonal-monthly-single-levels",
          "sfsv1": "NOAA SFSv1 (NODD ocean store)",
          "cfsv2": "NOAA CFSv2 (NCEP CPC)",

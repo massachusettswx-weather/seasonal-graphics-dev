@@ -69,7 +69,7 @@ ANOM_LEVELS = np.array([-4, -2, -1, -0.5, -0.25, -0.1, 0,
                          0.1, 0.25, 0.5, 1, 2, 4], dtype=float)
 # The two ECCC systems are shown on the site as the official canSIPS
 # multi-model ensemble, so they are not rendered on their own.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips", "eccc-gem5": "eccc-cansips"}
+POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
 
 # A snowfall anomaly is only meaningful where the model's own climate expects
 # real snow.  Below this much (inches of snow depth, liquid equiv x 10:1) the

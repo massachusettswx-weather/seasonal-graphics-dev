@@ -2492,3 +2492,66 @@ on the 1st.
    gateway refuses `dd.weather.gc.ca` (the CPC and NOAA's S3 are fine).
    The route has to be opened before the ECCC's own product can be
    fetched or checked at all.
+
+### THE ECCC's OWN canSIPS: THE CARD ON THE 1st, THE MEAN ON THE 10th (30 Nov 2026, 06:20 UTC)
+
+**THE OWNER'S DECISION:** *"We would prefer having a singular CanSIPS
+model 9d earlier, C3S mean wouldn't update until the 10th using
+whatever guidance has been released before and during C3S."*
+
+**THE TWO ROUTES, AND WHY THERE ARE TWO.**
+
+| | the source | released | the init |
+|---|---|---|---|
+| the card | **ECCC's own canSIPS**, the MSC Datamart | the **1st** of the month (ECCC's own readme: *"issued on the first day of each month"*; the members are initialized on the **last day** of the month and four days before that) | the 1st's month |
+| the mean's ECCC member | the **C3S archive's** two ECCC systems, pooled | the **10th** at 12:00 UTC (measured: 11 Nov 2026 17:27 UTC, +29.5 h) | the 10th's month |
+
+**THE TAGS.**  The card keeps the tag **`eccc-cansips`** - it is in the
+site's URLs (`model.html?m=eccc-cansips`, `spv.html?m=...`,
+`snow.html?m=...`, `enso.html?m=...`), so changing it would break every
+bookmark.  The archive's pooled pair is now **`eccc-cansips-c3s`**: the
+multi-model mean's ECCC member, not a card of its own.  `init_info.MULTI_MODEL`
+lists the archive's six ✓ and the audit gates them together ✓.
+
+**WHAT THE CARD LOSES: THE 10 hPa WIND CHART.**  ECCC's own product
+carries **no upper-air field** - the levels are the surface and 2 m
+above ground (`Sfc`, `AGL-2m`), and the variables are AirTemp,
+GeopotentialHeight, PrecipRate, SeaSfcHeight-Geoid, Pressure, WindU,
+WindV ✓ all surface fields ✓).  So the card has the snowfall panels and
+the ENSO plume but **no zonal-wind panel**, exactly like the NOAA CFSv2
+and the SFSv1 ✓, and the card's note says so ✓.  The SPV figure's ECCC
+trace is the archive's own release ✓ (the mean's member ✓).
+
+**THE SNOWFALL IS DERIVED.**  ECCC publishes no snowfall field, so it is
+the precipitation times the fraction of the month that is cold enough to
+snow - from the model's **own** 2 m temperature, which ECCC does publish
+✓.  The anomaly baseline is the model's **own** 1991-2020 hindcast where
+it has been pulled (`--hindcast`, a one-off bulk pull) and the ERA5
+climatology - an approximation, and one the figure declares - until
+then ✓.
+
+**THE ROUTE: `fetch_eccc_cansips.py`.**  It reads the datamart's
+**listing** (the files that are there, not guessed names ✓), takes the
+month's release (the newest directory that holds files - the December
+product sits in `forecast/2026/12/` and appears on 1 December ✓),
+downloads the precipitation, the 2 m temperature and the sea surface
+temperature for the eight leads ✓, and writes the site's own npz
+convention ✓ (the same one the NOAA CFSv2 route writes ✓).  It records
+its own arrival time ✓ and it degrades gracefully: **when the datamart
+cannot be reached the card keeps the data it has** ✓.
+
+**THE CARD IS SAFE UNTIL THE ROUTE WORKS.**  `build_cansips.py` writes
+the archive's pooled product into the mean's member **and** into the
+card, until the card carries ECCC's own release - so the site behaves
+exactly as it did ✓, and the moment the ECCC's own data lands the card
+follows the 1st while the mean keeps the 10th ✓.
+
+**THE ONE THING THAT COULD NOT BE DONE HERE.**  **Every Government of
+Canada host is blocked from this sandbox**: `dd.weather.gc.ca`,
+`dd.meteo.gc.ca`, `geo.weather.gc.ca`, `api.weather.gc.ca` and
+`changements-climatiques.canada.ca` all fail the TLS handshake
+(`SSL_ERROR_SYSCALL`, the handshake reads 0 bytes) while the CPC and
+NOAA's S3 - and ECCC's own documentation on GitHub Pages - are
+reachable ✓.  So the route is written and wired but **it has never been
+exercised against the real datamart** ✓, and the card will not move
+until the route is opened.

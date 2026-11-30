@@ -66,7 +66,7 @@ ARCHIVE = os.path.join(OUT, "maps")
 ARCHIVE_INDEX = os.path.join(OUT, "maps_index.json")
 
 # the models whose own panels are not published (they are pooled)
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips", "eccc-gem5": "eccc-cansips"}
+POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
 
 # the C3S systems that go into the multi-model mean (the ECCC counts ONCE,
 # as the pooled canSIPS)

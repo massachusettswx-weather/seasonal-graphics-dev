@@ -31,7 +31,12 @@ import init_info
 HERE = os.path.dirname(os.path.abspath(__file__))
 MDIR = os.path.join(HERE, "data", "models")
 SRC = ["eccc-canesm5", "eccc-gem5"]
-DST = "eccc-cansips"
+# THE ARCHIVE'S PAIR IS THE MULTI-MODEL MEAN's ECCC MEMBER, not the
+# card.  The card follows ECCC's OWN release, issued on the 1st of
+# the month (fetch_eccc_cansips.py); the archive releases the same two
+# systems on the 10th, and the mean waits for it.
+DST = "eccc-cansips-c3s"
+CARD = "eccc-cansips"
 NAME = "ECCC canSIPS"
 
 
@@ -153,13 +158,8 @@ def merge_ext(dst, paths):
     return True
 
 
-def main():
-    d = os.path.join(MDIR, DST)
-    srcs = [os.path.join(MDIR, s) for s in SRC]
-    for s in srcs:
-        if not os.path.isdir(s):
-            print("   the canSIPS sources are not all there - skipped")
-            return
+def build_into(d, srcs):
+    """The pooled product, written into one directory."""
     os.makedirs(d, exist_ok=True)
 
     # the forecast and the climate: one file holding every member
@@ -200,9 +200,7 @@ def main():
     if all(os.path.exists(p) for p in ps):
         concat_grib(os.path.join(d, "sst_monthly.grib"), ps)
 
-    # register it
-    sp = os.path.join(HERE, "data", "models_fetched.json")
-    st = json.load(open(sp))
+    # the member count, for the registration
     members = 0
     up = os.path.join(d, "u10_daily.npz")
     if os.path.exists(up):
@@ -211,6 +209,37 @@ def main():
     if os.path.exists(ep):
         e = json.load(open(ep))
         members = max(members, len(e["series"]["Nino 3.4"][0]))
+    return members
+
+
+def main():
+    srcs = [os.path.join(MDIR, s) for s in SRC]
+    for s in srcs:
+        if not os.path.isdir(s):
+            print("   the canSIPS sources are not all there - skipped")
+            return
+
+    # THE ARCHIVE'S POOLED PAIR - the multi-model mean's ECCC member.
+    d = os.path.join(MDIR, DST)
+    members = build_into(d, srcs)
+    log("%s: the two systems' members in one file" % DST)
+
+    # THE CARD.  Until ECCC's own release can be fetched, the card keeps
+    # showing the archive's pooled product, so the site behaves exactly
+    # as it did.  When the ECCC's own data is on the card, this leaves it
+    # alone - the card then follows the 1st and the mean the 10th.
+    card = os.path.join(MDIR, CARD)
+    own = os.path.join(card, "snowfall_monthly.npz")
+    if os.path.exists(own):
+        log("the card carries ECCC's own release - it is left alone")
+    else:
+        build_into(card, srcs)
+        log("the card keeps the archive's pooled product until ECCC's own "
+            "release can be fetched")
+
+    # register it
+    sp = os.path.join(HERE, "data", "models_fetched.json")
+    st = json.load(open(sp))
     st[DST] = {
         "name": NAME,
         "centre": "eccc",
@@ -219,11 +248,12 @@ def main():
         "members": members,
         "leads": 7,
         "merged_from": SRC,
-        "note": "the official canSIPS multi-model ensemble - "
-                "CanESM5.1p1bc and GEM5.2-NEMO pooled, twenty members each. "
-                "Both systems run on the same grid and the same lead months, "
-                "so the mean is taken over all forty members.",
+        "note": "the archive's two ECCC systems, pooled - the multi-model "
+                "mean's ECCC member. The card itself follows ECCC's own "
+                "release, issued on the 1st of the month.",
     }
+    if not os.path.exists(own):
+        st[CARD] = dict(st[DST])
     json.dump(st, open(sp, "w"), indent=1, sort_keys=True)
     log("registered %s with %d members" % (DST, members))
 

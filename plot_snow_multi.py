@@ -40,7 +40,7 @@ MODELS = [
     # the ECCC contributes once, as the official canSIPS multi-model
     # ensemble - counting its two systems separately would give the ECCC
     # twice the weight of every other centre
-    ("eccc-cansips", "ECCC canSIPS"),
+    ("eccc-cansips-c3s", "ECCC canSIPS"),
     ("ukmo-gloseas6", "UKMO GloSeas6"),
     ("meteo-france-s9", "METFR System 9"),
     ("jma-jra3", "JMA CPS4"),

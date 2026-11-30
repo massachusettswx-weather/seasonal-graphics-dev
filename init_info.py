@@ -53,7 +53,7 @@ RELEASE_HOUR_UTC = 12
 #   * the ECCC is counted ONCE, as the pooled canSIPS, and not twice as
 #     the two systems it is built from.
 MULTI_MODEL = ("ecmwf-seas5", "ukmo-gloseas6", "meteo-france-s9",
-                "eccc-cansips", "cmcc-sps4", "dwd-gcfs2")
+                "eccc-cansips-c3s", "cmcc-sps4", "dwd-gcfs2")
 
 CENTRES = {
     "ecmwf-seas5": ("ecmwf", "51"),
@@ -91,11 +91,40 @@ CENTRES = {
 # (November 30th) I believe and CFS, tomorrow on the 1st.. have to also
 # factor in when SFS comes in too.. so ECCC and CFS don't have to run
 # on the 10th given they come out earlier."
+#
+# AND THE ECCC's OWN canSIPS (30 November 2026, the owner's decision):
+# the card follows ECCC's own release, issued on the 1st, and the C3S
+# multi-model mean keeps the archive's pooled pair, released on the 10th.
+# ECCC's own product carries NO UPPER-AIR FIELD - the surface wind, the
+# surface pressure and the 2 m temperature only - so the card has no
+# 10 hPa wind chart, exactly like the CFSv2 and the SFSv1.
 NOAA_PRODUCTS = ("cfsv2", "sfsv1")
-NOAA_CLOCKS = {
-    "cfsv2": (1, 0),        # the 1st of the month, at 00:00 UTC
-    "sfsv1": (6, 0),        # the 6th of the month, at 00:00 UTC
+
+# EVERY PRODUCT THAT IS NOT A C3S ARCHIVE CENTRE HAS ITS OWN CLOCK.
+#
+#   cfsv2          - the 1st of the month, at 00:00 UTC
+#   sfsv1          - the 6th of the month, at 00:00 UTC
+#   eccc-cansips   - ECCC's OWN canSIPS, issued on the 1st of the month
+#                    (its members are initialised on the last day of the
+#                    month and four days before that, which is what the
+#                    owner remembered as "November 30th")
+#   eccc-cansips-c3s - the same two systems as the C3S archive serves
+#                    them, which the archive releases on the 10th at
+#                    12:00 UTC - this is the multi-model mean's ECCC
+#                    member, not the card
+PRODUCT_CLOCKS = {
+    "cfsv2": (1, 0),
+    "sfsv1": (6, 0),
+    "eccc-cansips": (1, 0),
+    "eccc-cansips-c3s": (10, 12),
 }
+
+# THE PRODUCTS WHOSE INIT COMES OUT OF THE DATA, NOT OUT OF A CLOCK.
+# The CFSv2's init is read from its lead months and the SFSv1's from the
+# store, and ECCC's own canSIPS carries its init in the file name - so
+# for these the DATA is the authority and the clock is only the
+# baseline the arrival is measured against.
+DATA_DRIVEN = ("cfsv2", "sfsv1", "eccc-cansips")
 
 
 def clock_of(tag):
@@ -107,8 +136,8 @@ def clock_of(tag):
     at 12:00 UTC, every other centre on the 10th at 12:00 UTC) and the
     NOAA products are on their own.
     """
-    if tag in NOAA_CLOCKS:
-        return NOAA_CLOCKS[tag]
+    if tag in PRODUCT_CLOCKS:
+        return PRODUCT_CLOCKS[tag]
     return (release_day(tag), RELEASE_HOUR_UTC)
 
 

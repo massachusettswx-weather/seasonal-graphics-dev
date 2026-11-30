@@ -117,18 +117,19 @@ def check(d, tags, init=None):
     up yet, and the first absence is the lower bound of the arrival.
     The delay is measured against the NOMINAL moment.
 
-    THE NOAA PRODUCTS ARE DIFFERENT.  Their init comes out of the DATA
-    (fetch_cfsv2.py reads it from the lead months; fetch_sfs.py probes
-    the store for the newest init that opens), so the data is the
-    authority and the clock is only a guide - the CFSv2's December init
-    arrived on 29 November 2026 at 21:33 UTC, two and a half hours
-    BEFORE the 1st of December, and its November one arrived on the
-    11th, ten days after ITS 1st.  So for them the recorder watches for
-    A NEWER INIT THAN THE ONE WE HAD, and records when it turned up.
+    THE PRODUCTS WHOSE INIT COMES OUT OF THE DATA ARE DIFFERENT.  The
+    CFSv2's init is read from its lead months, the SFSv1's from the
+    store, and ECCC's own canSIPS carries its init in the file name -
+    so the data is the authority and the clock is only a guide.  The
+    CFSv2's December init arrived on 29 November 2026 at 21:33 UTC, two
+    and a half hours BEFORE the 1st of December, and its November one
+    arrived on the 11th, ten days after ITS 1st.  So for these the
+    recorder watches for A NEWER INIT THAN THE ONE WE HAD, and records
+    when it turned up.
     """
     at = now()
     for tag in tags:
-        if tag in init_info.NOAA_PRODUCTS:
+        if tag in init_info.DATA_DRIVEN:
             check_noaa(d, tag, at)
             continue
         want = init or init_info.newest_init(tag)
@@ -158,7 +159,7 @@ def check(d, tags, init=None):
 
 
 def check_noaa(d, tag, at):
-    """Record the arrival of a NOAA product's new init.
+    """Record the arrival of a product whose init comes out of the data.
 
     The init is whatever the DATA says it is.  When it is newer than
     the one already recorded, the arrival is now.

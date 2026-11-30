@@ -64,12 +64,16 @@ MODELS = {
                         "UK Met Office GloSeas6-GC5.1 \u00b7 ensemble \u00b7 init 1 Oct 2026"),
     "eccc-cansips":    ("ECCC canSIPS",
                         "Environment Canada canSIPS \u00b7 40-member "
-                        "multi-model ensemble \u00b7 init 1 Nov 2026 \u00b7 "
-                        "CanESM5.1p1bc and GEM5.2-NEMO pooled, twenty members "
+                        "multi-model ensemble \u00b7 ECCC's own release, "
+                        "issued on the 1st of the month \u00b7 "
+                        "CanESM5.1p1bc and GEM5.2-NEMO, twenty members "
                         "each. Both systems run on the same grid and the same "
                         "lead months, so every panel on this card is the mean "
-                        "over all forty members and the wind chart shows the "
-                        "whole ensemble."),
+                        "over all forty members. ECCC publishes no upper-air "
+                        "field, so this card has snowfall panels and the ENSO "
+                        "plume but no zonal-wind panel; the wind chart of the "
+                        "C3S multi-model mean is drawn from the archive's own "
+                        "release of the same two systems."),
     "cmcc-sps4":       ("CMCC SPS4",
                         "CMCC SPS4 \u00b7 ensemble \u00b7 init 1 Oct 2026"),
     "dwd-gcfs2":       ("DWD GCFS2.2",
@@ -142,7 +146,7 @@ MODELS = {
 # The two ECCC systems are pooled into the official canSIPS ensemble, so
 # they are one card on the site, not two.  Their own panels are not
 # published and their assets are cleared away.
-POOLED_INTO = {"eccc-canesm5": "eccc-cansips", "eccc-gem5": "eccc-cansips"}
+POOLED_INTO = {"eccc-canesm5": "eccc-cansips-c3s", "eccc-gem5": "eccc-cansips-c3s"}
 
 # the month label for each rendered file, written by plot_snow_models.py
 def count_members(tag):
