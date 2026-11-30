@@ -2735,3 +2735,55 @@ until the route is opened.
 * **STILL TRUE.**  The datamart is unreachable from here, so the card
   still carries the archive's pooled product and behaves exactly as it
   did.  The card moves on its own the day the route is opened.
+
+## The EC46's MAP AND ITS SECTION WERE TWO DAYS APART (30 Nov 2026, 19:00-20:15 UTC)
+
+* **THE MEASUREMENT.**  The site's EC46 section was on the **2026-11-27**
+  run - the registry, the live development site and the operational tree
+  all said 2026-11-27 - and the interactive map's manifest said
+  **2026-11-25**.  Two halves of the same product, two days apart.  The
+  house rule is that they are never apart: the map and the polar charts
+  are the same run of the same model, or they are a mistake.
+* **THE CAUSE WAS IN THE RUN THE MAP WAS DRAWN FOR.**
+  `fetch_ec46_snow.py`'s `site_run()` read it from
+  `data/polar_ec46_jobs.json` - the JOBS state, which keeps every run it
+  ever touched (59 entries, three runs in it) and returned the FIRST
+  entry with a run in it.  The first entry is the OLDEST run the site
+  ever had.  The series - `data/polar_ec46_z.json`, the file the charts
+  are drawn from and the one the publisher reads - was never consulted.
+* **AND THE POLAR FETCH COULD NOT FINISH A RUN THAT WAS CUT SHORT.**
+  The series takes the run's NAME the moment the first chunk decodes, so
+  a pull that the sandbox rebuilt halfway through left the name on a third
+  of the run - and the "this run is already on disk" check read the name
+  and not the days: the rest of the run was never asked for, and the
+  section sat on a half window until the next run replaced it.
+  `run_is_whole()` counts the days now, and the marker that says a chunk
+  is decoded carries the run it was decoded from (it did not, so a
+  resumed run pulled its first chunks again).
+* **AND THE RUN'S OWN PARSER WAS FRAGILE.**  `--run 2026-11-26` gave the
+  cycle `:00`, and the state was written with the run `2026-11-26 :0Z` -
+  a run that matches nothing.  `parse_run()` takes a bare date, a `00Z`
+  cycle and a `00:00` cycle alike.
+* **THE ORDER OF THE NIGHT WAS WRONG FOR THE OWNER'S WINDOW.**  The
+  nightly job fetched the snowfall before the section, and the snowfall
+  is a quarter of an hour of the store's queue: the section could land
+  after the window (20:00-22:00 UTC) closed.  The section is published
+  FIRST now and the map follows it - the map is a development-copy
+  feature, and the section is what the window is for.  The job's own
+  prompt was corrected to say so, and to say the owner's days are Monday
+  to Thursday and Saturday (the prompt still said "every night" and that
+  the gate was all seven days).
+* **THE MAP WAS DRAWN AGAIN, ON THE RIGHT RUN.**  The 2026-11-27 run was
+  pulled (46 days, 101 members, 14 store jobs, nine minutes) and the map
+  drawn from it: nine five-day windows, six seven-day windows, the run's
+  total and the run's anomaly against the ERA5 1991-2020 daily snowfall
+  climate.  The live map's legend now reads "ECMWF EC46, 101 members,
+  2026-11-27 init ... this map runs 0.0 to 244.5 in" - the same run the
+  section is on.
+* **THE TEST.**  `tools/test_seasonal_watch.py` (now **124 checks**)
+  proves that the run comes from the series and not from the jobs state,
+  that a part-finished series moves the map on, that a cut-short run is
+  not whole, that the parser takes every shape, that the nightly job
+  publishes the section before the map, and - on the live tree - that
+  **the map's run IS the section's run**.  It failed on the live tree
+  when it was written and passed when the map was drawn again.
