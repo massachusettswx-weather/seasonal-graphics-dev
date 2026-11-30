@@ -269,6 +269,43 @@ def read_snow(path, crop=True):
     return months, members, acc, glat, glon, ndays
 
 
+def merge_snow(npz, months, members, acc, new_init):
+    """Merge the new chunk into the file, or replace the file.
+
+    THE MERGE IS FOR THE CHUNKS OF ONE INIT.  It adds the new chunk onto
+    what the last chunk carried, because the daily series is pulled in
+    72-day chunks and each chunk covers part of the run.
+
+    A DIFFERENT INIT IS A DIFFERENT FORECAST, AND IT REPLACES THE OLD
+    ONE.  Merging a new init onto the old one would ADD the two
+    forecasts together: the same lead month would carry the sum of two
+    runs, and the panel would be wrong.
+
+        merged = (months, members, acc)
+    """
+    if not os.path.exists(npz):
+        return months, members, acc
+    om, ome, oacc, olat, olon, ometa, ond = load_npz(npz)
+    old_init = (ometa or {}).get("init")
+    if old_init and new_init and old_init != new_init:
+        print("  the file on disk is the %s init and this is the %s init "
+              "- it is REPLACED, not merged" % (old_init, new_init))
+        return months, members, acc
+    # merge on (month, member)
+    keys = sorted(set(om) | set(months))
+    mems = sorted(set(ome) | set(members))
+    ki = {k: i for i, k in enumerate(keys)}
+    mi = {m: i for i, m in enumerate(mems)}
+    A = np.zeros((len(mems), len(keys),) + oacc.shape[2:], np.float32)
+    for i, m in enumerate(ome):
+        for j, k in enumerate(om):
+            A[mi[m], ki[k]] = oacc[i, j]
+    for i, m in enumerate(members):
+        for j, k in enumerate(months):
+            A[mi[m], ki[k]] += acc[i, j]
+    return keys, mems, A
+
+
 def save_npz(path, months, members, acc, lats, lons, meta=None, ndays=None):
     np.savez_compressed(path,
                         months=np.array(["%04d-%02d" % m for m in months]),
@@ -462,21 +499,8 @@ def poll(c):
             if os.path.exists(gpath):
                 os.remove(gpath)
         npz = os.path.join(MDIR, tag, "snow_daily.npz")
-        if os.path.exists(npz):
-            om, ome, oacc, olat, olon, ometa, ond = load_npz(npz)
-            # merge on (month, member)
-            keys = sorted(set(om) | set(months))
-            mems = sorted(set(ome) | set(members))
-            ki = {k: i for i, k in enumerate(keys)}
-            mi = {m: i for i, m in enumerate(mems)}
-            A = np.zeros((len(mems), len(keys),) + oacc.shape[2:], np.float32)
-            for i, m in enumerate(ome):
-                for j, k in enumerate(om):
-                    A[mi[m], ki[k]] = oacc[i, j]
-            for i, m in enumerate(members):
-                for j, k in enumerate(months):
-                    A[mi[m], ki[k]] += acc[i, j]
-            months, members, acc = keys, mems, A
+        months, members, acc = merge_snow(npz, months, members, acc,
+                                          j.get("init"))
         save_npz(npz, months, members, acc, lats, lons,
                  meta=dict(tag=tag, init=j.get("init", "")))
         j["status"] = "decoded"

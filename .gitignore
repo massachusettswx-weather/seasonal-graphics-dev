@@ -97,6 +97,7 @@ docs/data/*.bak
 
 # the queue's live bookkeeping: it changes with every request
 data/daily_jobs.json
+data/snow_daily_jobs.json
 data/nov_pending.json
 
 # the 3-hourly CORe and the GEFS's own analysis: re-fetchable in seconds

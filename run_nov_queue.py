@@ -367,7 +367,8 @@ def wipe_centre(tag):
         return
     for fn in ("u10_daily.npz", "snowfall_ext.npz", "enso.json",
                "sst_extended.npz", "u10_daily_c0.grib", "u10_daily_c1.grib",
-               "u10_daily_c2.grib", "snowfall_ext.grib"):
+               "u10_daily_c2.grib", "snowfall_ext.grib",
+               "snow_daily.npz"):
         p = os.path.join(d, fn)
         if os.path.exists(p):
             try:

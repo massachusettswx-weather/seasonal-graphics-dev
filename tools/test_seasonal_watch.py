@@ -255,6 +255,31 @@ def test_the_pull_files_move():
         init_info.newest_init = real_new
 
 
+def test_the_daily_snowfall_is_replaced():
+    print("== a new init REPLACES the daily snowfall, it is not merged")
+    import numpy as np
+    import fetch_snow_daily as fsd
+
+    tmp = tempfile.mkdtemp()
+    npz = os.path.join(tmp, "snow_daily.npz")
+    old = np.full((1, 2, 2, 2), 5.0, dtype=np.float32)
+    fsd.save_npz(npz, [(2026, 12), (2027, 1)], ["m1"], old,
+                 np.zeros(2, dtype=np.float32), np.zeros(2, dtype=np.float32),
+                 meta=dict(tag="ukmo-gloseas6", init="2026-11"),
+                 ndays=[30, 30])
+
+    # the SAME init: the chunks are merged, and the values add
+    new = np.full((1, 2, 2, 2), 2.0, dtype=np.float32)
+    m, mem, acc = fsd.merge_snow(npz, [(2026, 12), (2027, 1)], ["m1"], new,
+                                 "2026-11")
+    check("the same init merges", float(acc[0, 0, 0, 0]), 7.0)
+
+    # a DIFFERENT init: the old forecast is replaced, not added to
+    m, mem, acc = fsd.merge_snow(npz, [(2026, 12), (2027, 1)], ["m1"], new,
+                                 "2026-12")
+    check("a new init replaces the old one", float(acc[0, 0, 0, 0]), 2.0)
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -263,6 +288,7 @@ def main():
     test_the_due_list()
     test_the_recorder()
     test_the_pull_files_move()
+    test_the_daily_snowfall_is_replaced()
     test_the_fetch_takes_only()
     print("")
     if FAILS:

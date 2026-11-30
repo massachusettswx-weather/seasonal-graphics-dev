@@ -47,8 +47,9 @@
 #   2. puts the tree back (a sandbox rebuild takes the working tree with
 #      it; the credentials come back from the environment);
 #   3. points the daily pulls at the init the calendar says they are on;
-#   4. asks the archive only for the centres whose own release moment
-#      has passed and whose new init is not on the disk yet;
+#   4. waits for the centres whose own release moment has passed to
+#      turn up - it fetches them itself only when the C3S queue pool is
+#      not running, because the pool is the account's ONE submitter;
 #   5. records WHEN each centre's new init actually turned up - the
 #      calendar is nominal, the measurement is what the next month is
 #      planned against;
@@ -62,8 +63,9 @@
 # when the data arrives, and the job runs then.
 #
 # THE QUEUE IS SHARED.  The archive gives the account only a couple of
-# slots and two submitters simply fight over them, so this script runs
-# the fetchers one after the other and never in parallel.
+# slots and two submitters simply fight over them, so this script never
+# runs the fetchers beside each other and never runs beside the queue
+# pool.
 set -u
 
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -75,6 +77,15 @@ export PYTHONPATH="${PYTHONPATH:-/workspace/.home/.local/lib/python3.11/site-pac
 
 LOG="logs_seasonal_disseminate.log"
 say() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
+
+# How long the watcher waits for the pool to bring the centres in, and
+# how long it waits between the looks.  They are here so the watcher can
+# be exercised without waiting an hour for it.
+WATCH_WAIT_STEPS="${WATCH_WAIT_STEPS:-10}"
+WATCH_WAIT_SECONDS="${WATCH_WAIT_SECONDS:-300}"
+# SEASONAL_WATCH_DRY=1 stops before the publish, so the watcher can be
+# run and checked without putting the site out.
+DRY="${SEASONAL_WATCH_DRY:-0}"
 
 DEV=/workspace/devrepo
 DEV_REPO="https://github.com/massachusettswx-weather/seasonal-graphics-dev.git"
@@ -171,24 +182,60 @@ if [ -z "${DUE// /}" ]; then
 fi
 
 # ------------------------------------------------------------------
-# 2. the fetch.  ONE SUBMITTER AT A TIME: the archive's queue is shared
-# with every other user and the account holds only a couple of slots.
-# ONLY THE DUE CENTRES ARE ASKED FOR: a centre that has not been
-# released yet would be refused, and the refusal spends a queue slot.
-say "the monthly fields for: $DUE"
-python3 -u wipe_changed_inits.py snapshot >>"$LOG" 2>&1
-FETCH_RC=1
-for attempt in 1 2 3; do
-    python3 -u fetch_models.py --only $DUE >>"logs_fetch_models.log" 2>&1
-    FETCH_RC=$?
-    LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
-    say "   attempt $attempt: the fetch rc=$FETCH_RC, still missing: ${LEFT:-none}"
-    if [ -z "${LEFT// /}" ]; then
-        break
-    fi
-    [ "$attempt" = "3" ] || sleep 480
-done
-python3 -u wipe_changed_inits.py wipe >>"$LOG" 2>&1
+# 2. THE FETCH.  THE QUEUE HAS ONE SUBMITTER.
+#
+# run_nov_queue.py IS the single submitter for the C3S seasonal rebuild
+# - auto_run.sh starts it, and its own header says so: "Everything the
+# site needs from the seasonal archive goes through this one script,
+# because the archive gives the account only a couple of queue slots
+# and two submitters would simply fight over them."
+#
+# So while the pool is ALIVE the watcher submits NOTHING.  It waits for
+# the centres to move and then publishes.
+#
+# And while the pool is DEAD the watcher IS the submitter.  The pool is
+# dead most of the time: the sandbox is rebuilt every hour or so and
+# every background process goes with it, and the pool only comes back
+# when auto_run.sh is run again.  A watcher that refused to fetch
+# because the pool was asleep would fetch nothing at all.
+#
+# EITHER WAY THERE IS ONE SUBMITTER, AND IT SUBMITS ONE REQUEST AT A
+# TIME.  And only the DUE centres are asked for: a centre that has not
+# been released yet would be refused, and the refusal spends a queue
+# slot the account does not have to spare.
+pool_alive() {
+    ps -eo stat,cmd 2>/dev/null | grep -v "^Z" | grep -F "run_nov_queue.py" \
+        | grep -v grep >/dev/null 2>&1
+}
+
+FETCH_RC=0
+if pool_alive; then
+    say "the C3S queue pool is ALIVE - it does the fetching, the watcher waits"
+    for _ in $(seq 1 "$WATCH_WAIT_STEPS"); do
+        LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
+        if [ -z "${LEFT// /}" ]; then
+            break
+        fi
+        say "   still waiting for: ${LEFT}"
+        sleep "$WATCH_WAIT_SECONDS"
+    done
+else
+    say "the C3S queue pool is DEAD - the watcher fetches itself, one request at a time"
+    say "the monthly fields for: $DUE"
+    python3 -u wipe_changed_inits.py snapshot >>"$LOG" 2>&1
+    FETCH_RC=1
+    for attempt in 1 2 3; do
+        python3 -u fetch_models.py --only $DUE >>"logs_fetch_models.log" 2>&1
+        FETCH_RC=$?
+        LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
+        say "   attempt $attempt: the fetch rc=$FETCH_RC, still missing: ${LEFT:-none}"
+        if [ -z "${LEFT// /}" ]; then
+            break
+        fi
+        [ "$attempt" = "3" ] || sleep 480
+    done
+    python3 -u wipe_changed_inits.py wipe >>"$LOG" 2>&1
+fi
 
 # ------------------------------------------------------------------
 # 2b. WHAT ACTUALLY MOVED.  Only these centres need their daily
@@ -197,15 +244,24 @@ MOVED=$(python3 -u tools/seasonal_init_plan.py --moved 2>/dev/null | paste -sd, 
 say "   the centres that moved: ${MOVED:-none}"
 
 if [ -n "$MOVED" ]; then
+    # THE DAILY SNOWFALL is the watcher's own: the pool does not pull the
+    # daily snowfall, only the monthly fields and the daily wind.
     say "the daily snowfall series for: $MOVED"
     python3 -u fetch_snow_daily.py --auto --only "$MOVED" \
         >>"logs_fetch_snow_daily.log" 2>&1
     SNOW_RC=$?
 
-    say "the daily 10 hPa wind series for: $MOVED"
-    python3 -u fetch_models_daily.py --auto --only "$MOVED" \
-        >>"logs_fetch_models_daily.log" 2>&1
-    WIND_RC=$?
+    # THE DAILY 10 hPa WIND is the pool's (u10d, in 72-day chunks), so
+    # the watcher only pulls it when the pool is not there to do it.
+    if pool_alive; then
+        say "the daily 10 hPa wind is the pool's - it is left to the pool"
+        WIND_RC=0
+    else
+        say "the daily 10 hPa wind series for: $MOVED"
+        python3 -u fetch_models_daily.py --auto --only "$MOVED" \
+            >>"logs_fetch_models_daily.log" 2>&1
+        WIND_RC=$?
+    fi
 
     say "the polar-cap series of the seasonal systems"
     python3 -u fetch_polar_models.py >>"data/polar_models.log" 2>&1 || true
@@ -221,9 +277,14 @@ python3 -u tools/seasonal_release_times.py --check $DUE 2>&1 | tee -a "$LOG"
 
 # ------------------------------------------------------------------
 # 4. the rebuild and the publish, with the init audit as the gate
-say "the rebuild and the publish"
-./refresh_site.sh "" "the seasonal: the $(date -u +%B) init" >>"$LOG" 2>&1
-PUB_RC=$?
+if [ "$DRY" = "1" ]; then
+    say "DRY RUN - the rebuild and the publish are skipped"
+    PUB_RC=0
+else
+    say "the rebuild and the publish"
+    ./refresh_site.sh "" "the seasonal: the $(date -u +%B) init" >>"$LOG" 2>&1
+    PUB_RC=$?
+fi
 
 # ------------------------------------------------------------------
 # 5. one line
