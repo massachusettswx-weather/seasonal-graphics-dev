@@ -91,6 +91,10 @@ TAG = "ec46"
 # the levels the S2S catalogue serves (ten of the reference's twelve: the
 # catalogue has no 30 hPa and no 400 hPa)
 LEVELS = [10, 50, 100, 200, 300, 500, 700, 850, 925, 1000]
+# the length of the run, in days: the weekly windows below run from 24 h to
+# 1080 h, which is 45 days, and a run that carries fewer of them is a part
+# of a run.
+EXPECTED_DAYS = 45
 AREA = [90.0, -180.0, 60.0, 180.0]
 
 # The catalogue has no `system` parameter: the product is picked by the RUN
@@ -145,6 +149,30 @@ S2S_REVISION = 5
 
 
 # ------------------------------------------------------------------ licences
+def parse_run(text):
+    """The run as the store wants it: a date and a cycle of "HH:MM".
+
+    The run is given in several shapes - "2026-11-27", "2026-11-27 00Z",
+    "2026-11-27 00:00", "2026-11-27T00:00" - and the old code took the
+    first sixteen characters and hoped: a bare date gave the cycle ":00",
+    and the state was then written with the run "2026-11-26 :0Z", which
+    matched nothing and matched the wrong thing at the same time.
+    """
+    t = (text or "").strip().replace("T", " ")
+    parts = t.split()
+    if not parts:
+        raise ValueError("no run given")
+    d = parts[0]
+    run_date = date(int(d[0:4]), int(d[5:7]), int(d[8:10]))
+    run_time = "00:00"
+    if len(parts) > 1 and parts[1]:
+        c = parts[1].replace("Z", "").replace(":", "")
+        if c:
+            run_time = "%02d:%02d" % (int(c[:2]),
+                                      int(c[2:4]) if len(c) > 2 else 0)
+    return run_date, run_time
+
+
 def accepted_licences(s):
     """-> the licences the account has accepted."""
     r = s.get("%s/profiles/v1/account/licences" % ECDS, timeout=60)
@@ -673,8 +701,7 @@ def main():
     if "--run" in sys.argv:
         forced = sys.argv[sys.argv.index("--run") + 1]
     if forced:
-        run_date = date(int(forced[0:4]), int(forced[5:7]), int(forced[8:10]))
-        run_time = forced[11:16] + ":00"
+        run_date, run_time = parse_run(forced)
         print("   the S4S run: %s %s (given)" % (run_date, run_time), flush=True)
     else:
         run_date, run_time, _ = latest_run(s)
@@ -691,12 +718,26 @@ def main():
     # them; a second request for it would take one of the account's two
     # queue slots away from the seasonal requests (the December rollover
     # wants them).  A field that is already on disk is not re-queued.
-    have = (out.get(TAG) or {}).get("run")
+    #
+    # BUT ONLY A WHOLE ONE.  The series takes the run's name the moment
+    # the FIRST chunk decodes, so a pull that was cut short - the sandbox
+    # is rebuilt every hour or so, and the pull takes longer than that -
+    # left a series with the run's name on it and a third of its days in
+    # it.  The check below read the NAME and said "already on disk", so
+    # the rest of the run was never asked for: the section sat on a
+    # half window until the next run replaced it.  The days are counted
+    # now, and a part-finished run is finished.
+    have_rec = out.get(TAG) or {}
+    have = have_rec.get("run")
     want = "%s %sZ" % (run_date, run_time[:2])
-    if have == want and not forced:
-        print("   the %s run is already on disk - nothing is asked of the "
-              "archive" % want)
+    have_days = len(have_rec.get("times") or [])
+    if have == want and have_days >= EXPECTED_DAYS and not forced:
+        print("   the %s run is already on disk (%d days) - nothing is asked "
+              "of the archive" % (want, have_days))
         return
+    if have == want and have_days < EXPECTED_DAYS and not forced:
+        print("   the %s run is on disk but only %d of %d days - the rest of "
+              "it is asked for" % (want, have_days, EXPECTED_DAYS))
 
     # The weekly windows in chunks: the archive caps the RESPONSE SIZE, and
     # a chunk that carries fewer members than the model has is a broken
@@ -899,7 +940,12 @@ def main():
             with open(tmp, "w") as f:
                 json.dump(cache, f)
             os.replace(tmp, CACHE)
-        st["jobs"].append({"chunk": i, "job": jid, "status": "decoded"})
+        # THE MARKER CARRIES THE RUN.  The check that decides whether a
+        # chunk is already done looks for a decoded chunk OF THIS RUN: the
+        # marker used to carry no run at all, so it never matched, and a
+        # run that was cut short pulled its first chunks again.
+        st["jobs"].append({"chunk": i, "job": jid, "run": want_run,
+                           "status": "decoded"})
         save_state(st)
         print("   the chunk decoded: %d times so far" % len(rec["times"]),
               flush=True)

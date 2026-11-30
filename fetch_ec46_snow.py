@@ -82,9 +82,15 @@ MDIR = os.path.join(DATA, "models")
 TAG = "ec46"
 OUT = os.path.join(MDIR, TAG)
 CACHE = os.path.join(DATA, "ec46_snow_cache")
+# the decoded answer: the run's daily snowfall
+SNOW = os.path.join(OUT, "snowfall_daily.npz")
 
 # the run's length, in days
 NDAYS = 46
+# THE POLAR SECTION'S WINDOW: the series the charts are drawn from carries
+# 45 days, and the map may only move to a run the section already has in
+# hand - the map is the newer of the two only when the section is whole.
+POLAR_DAYS = 45
 # how many days one request asks for.  A week of the ensemble is about
 # eighty megabytes, which the store serves happily, and the queue holds
 # two jobs at a time.
@@ -103,28 +109,51 @@ def log(msg):
 
 
 def site_run():
-    """The run the site's EC46 section is on, read from the polar
-    section's own state - the two halves of the site must be on the same
-    init, or the charts and the map disagree about what day it is."""
-    p = os.path.join(DATA, "polar_ec46_jobs.json")
+    """The run the site's EC46 section is on.
+
+    IT IS READ FROM THE POLAR SERIES - the file the charts are drawn from
+    and the file the publisher reads - and not from the jobs state.  The
+    jobs state keeps every run it ever touched, so the FIRST entry in it
+    is the OLDEST run the site ever had: the map was drawn for the
+    2026-11-25 run while the section itself was on 2026-11-27, and the
+    two halves of the same product were two days apart.  That is the one
+    thing this house checks for, and it was checked against the wrong
+    file.
+
+    THE SERIES MUST BE WHOLE.  A run that is still being downloaded is
+    not a run the site is on yet, and the map must not move ahead of the
+    charts: the map keeps the run it has until the section has the new
+    one.
+    """
+    p = os.path.join(DATA, "polar_ec46_z.json")
     if not os.path.exists(p):
         return None
     try:
         st = json.load(open(p))
     except Exception:
         return None
-    for job in st.get("jobs", []):
-        run = job.get("run")
-        if run:
-            d, t = run.split()
-            # THE POLAR SECTION'S STATE WRITES THE CYCLE AS "00Z"; THE
-            # STORE WANTS "00:00", and a request with the wrong form of
-            # the time is ACCEPTED and then FAILS - so the cycle is put
-            # into the store's own shape here.
-            if t.endswith("Z"):
-                t = t[:-1] + ":00"
-            return datetime.date(int(d[:4]), int(d[5:7]), int(d[8:10])), t
-    return None
+    rec = st.get(TAG) or {}
+    run = rec.get("run")
+    days = len(rec.get("times") or [])
+    if not run:
+        return None
+    if days < POLAR_DAYS:
+        log("the polar series is only %d of %d days - the map keeps the run"
+            " it has" % (days, POLAR_DAYS))
+        return None
+    try:
+        d, t = run.split()
+    except ValueError:
+        return None
+    # THE POLAR SERIES WRITES THE CYCLE AS "00Z"; THE STORE WANTS "00:00",
+    # and a request with the wrong form of the time is ACCEPTED and then
+    # FAILS - so the cycle is put into the store's own shape here.
+    if t.endswith("Z"):
+        t = t[:-1] + ":00"
+    try:
+        return datetime.date(int(d[:4]), int(d[5:7]), int(d[8:10])), t
+    except ValueError:
+        return None
 
 
 def day_steps(k0, n):
@@ -331,7 +360,9 @@ def main():
     run_time = "00:00"
     if "--run" in sys.argv:
         v = sys.argv[sys.argv.index("--run") + 1]
-        run_date = datetime.date(int(v[:4]), int(v[5:7]), int(v[8:10]))
+        # the run's own parser, so that a run named on the command line
+        # comes out in the store's shape whichever way it was written
+        run_date, run_time = FP.parse_run(v)
     ndays = NDAYS
     if "--days" in sys.argv:
         ndays = int(sys.argv[sys.argv.index("--days") + 1])
@@ -348,6 +379,24 @@ def main():
         else:
             run_date, run_time = found
     log("the run: %s %s" % (run_date, run_time))
+
+    # THE RUN ON DISK.  The polar fetch does not ask the archive for a
+    # run it already has, and neither does this one: the snowfall of a
+    # run is half a gigabyte, and the store's queue is slow.
+    if os.path.exists(SNOW):
+        try:
+            z = np.load(SNOW, allow_pickle=True)
+            meta = json.loads(str(z["meta"]))
+            days = int(len(z["days"]))
+            # the run must be the run AND it must be WHOLE: a file
+            # written by an interrupted pull carries fewer days and
+            # would publish a map with a hole in it.
+            if meta.get("init") == run_date.isoformat() and days == NDAYS:
+                log("the snowfall of that run is already on disk (%d days) - "
+                    "nothing to pull" % days)
+                return 0
+        except Exception:
+            pass
 
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(CACHE, exist_ok=True)
@@ -425,7 +474,7 @@ def main():
     # can be put side by side.)
     # the water equivalent in METRES, the site's convention
     np.savez_compressed(
-        os.path.join(OUT, "snowfall_daily.npz"),
+        SNOW,
         days=np.array(all_days),
         lat=np.asarray(lat, float),
         lon=np.asarray(lon, float),
@@ -438,7 +487,7 @@ def main():
             note="the ensemble mean's daily snowfall: the day's "
                  "precipitation times the fraction of the day cold enough "
                  "to snow, from the model's own 2 m temperature"))))
-    log("wrote %s" % os.path.join(OUT, "snowfall_daily.npz"))
+    log("wrote %s" % SNOW)
     # THE RAW GRIB IS DELETED NOW: the run is decoded and the answer is
     # written, and the store keeps the run for anybody else who asks.
     import shutil

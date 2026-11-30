@@ -51,6 +51,7 @@ exactly as it was.
 """
 import argparse
 import copy
+import glob
 import json
 import os
 import re
@@ -614,6 +615,20 @@ def publish_body(src, target, args, is_operational):
         if os.path.realpath(s_path) != os.path.realpath(d_path):
             shutil.copyfile(s_path, d_path)
         written.append(rel)
+    # THE EC46's SNOWFALL ON THE MAP - the manifest and the rasters the
+    # interactive map draws.  They belong to the SAME run as the polar
+    # section above, so the two halves of the EC46 on the site are never
+    # a day apart.  They go to the development copy only: the maps are a
+    # development-copy feature, and the operational build takes them out
+    # again.
+    if not args.prod:
+        for rel in sorted(glob.glob(os.path.join(src, "docs", "data",
+                                                  "snowmap_ec46*"))):
+            d_path = os.path.join(target, os.path.relpath(rel, src))
+            os.makedirs(os.path.dirname(d_path), exist_ok=True)
+            if os.path.realpath(rel) != os.path.realpath(d_path):
+                shutil.copyfile(rel, d_path)
+            written.append(os.path.relpath(rel, src))
     json.dump(newreg, open(regp, "w"), indent=1)
     written.append(os.path.join("docs", "data", "models.json"))
     if newpub is not None:

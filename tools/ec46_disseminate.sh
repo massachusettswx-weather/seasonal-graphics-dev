@@ -178,9 +178,47 @@ python3 -u tools/publish_polar_archive.py --repo "$DEV" --apply --push >>"$LOG" 
 python3 -u tools/publish_polar_archive.py --repo "$LIVE" --apply --push --prod --approved >>"$LOG" 2>&1 || true
 
 # ------------------------------------------------------------------
-# 5. one line
+# 5. THE EC46's SNOWFALL, FOR THE SAME RUN, AND THE MAP.
+#
+# The interactive map carries the run's snowfall and its 5-day and 7-day
+# anomalies, and it has to be on the SAME run as the polar section above:
+# two halves of the same product on two different days is the thing this
+# house checks for.  The fetch reads the run from the polar SERIES - the
+# series the charts are drawn from - so the two cannot drift apart.
+#
+# IT COMES AFTER THE PUBLICATION, ON PURPOSE.  The owner's window is
+# 20:00-22:00 UTC, and the polar section is what the window is for.  The
+# snowfall of a run is a quarter of an hour of the store's queue, and the
+# map is a development-copy feature: so the section goes out first, inside
+# the window, and the map follows an hour or so behind it.
+#
+# It is not fatal if any of it fails: the map keeps the run it has, and
+# the polar section - the owner's own window - goes out all the same.
+say "the EC46's snowfall"
+python3 -u fetch_ec46_snow.py >>"logs_fetch_ec46_snow.log" 2>&1
+SNOW_RC=$?
+MAP_RC=0
+if [ "$SNOW_RC" = "0" ]; then
+    say "   the snowfall is on disk - exporting the map"
+    python3 -u export_ec46_map.py >>"$LOG" 2>&1 || true
+    # the map goes to the DEVELOPMENT COPY only: the maps are a
+    # development-copy feature, and the operational build takes them out
+    # again.  --force because the section itself is already published by
+    # the time the map is ready, and the map's own files still have to go
+    # up.
+    python3 -u tools/publish_polar_ec46.py --repo "$DEV" --apply --push \
+        --force >>"$LOG" 2>&1
+    MAP_RC=$?
+    say "   the map's publication rc=$MAP_RC"
+else
+    say "   the snowfall fetch did not finish (rc=$SNOW_RC) - the map keeps"
+    say "   the run it has"
+fi
+
+# ------------------------------------------------------------------
+# 6. one line
 say "done: the fetch rc=$FETCH_RC; the development copy rc=$DEV_RC, the"
 say "operational site rc=$LIVE_RC (0 = published, 2 = nothing to publish,"
 say "3 = the push failed, 4 = the site already carries the newest run the"
 say "store has - the archive holds a run about two days late, so that is a"
-say "normal night)"
+say "normal night); the map rc=$MAP_RC (0 = published)"
