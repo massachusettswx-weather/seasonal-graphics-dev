@@ -2220,3 +2220,81 @@ cycle that is whole at about 08:30.
   working copy - see the note above);
 * the EPS stays on the operational site (the owner's approval of 29
   November).
+
+## The EC46's days, and the pages that stopped following the registry (30 November 2026, 04:45 UTC)
+
+The owner wrote at 23:44 EDT on 29 November: *"our EC46 is supposed to be
+only showing Monday-Thursday and Saturday updates.. ECMWF EPS has not
+updated since 12z 11/28.. whats going on?"*
+
+### 1. THE EC46's DAYS - THE OWNER'S RULE, RESTORED
+
+The owner's days for the EC46 are **Monday, Tuesday, Wednesday, Thursday
+and Saturday** - not Friday, not Sunday.  The gate had been widened to
+all seven days on 29 November, because the archive turned out to hold a
+run every day - but that is not the same thing as the SITE showing one
+every day.  Both gates now say the same five days, and they have to
+agree: `tools/daily_refresh.sh` (which asks the store for the run) and
+`tools/ec46_disseminate.sh` (which publishes it).  They did not agree
+before: the pull was on Monday, Thursday and Saturday - the owner's
+original three days - and the publish was on all seven.
+
+### 2. THE EPS: THE DATA WAS NEVER LATE - THE PAGE WAS SAYING SOMETHING ELSE
+
+**THE EPS's CHARTS, ITS REGISTRY AND ITS ARCHIVE ALL CARRIED THE 29
+NOVEMBER 12Z RUN** (checked on both copies: the chart image itself says
+"2026-11-29 12Z", the registry says run `20261129 12Z`, the archive holds
+the 29 November 00Z run and the current one is the 29 November 12Z).
+The one place on the whole site that said **"20261128 12Z"** was the
+pages' own inlined copy of the registry on the development site.
+
+**WHY IT DRIFTED.** A narrow publisher patches the pages' inlined
+registry instead of rebuilding the page (a fresh clone does not hold the
+build artifacts the pages were built with).  The EPS's entry keeps
+`run` and `cycle`, and the patch brought `init`, `members`, `note` and
+`name` forward but **not the run and the cycle**.  So the development
+copy's pages said "20261128 12Z" beside the 29 November 12Z chart - the
+page said one thing and showed another.  The operational site was right,
+because it is rebuilt rather than patched; only the patched copies
+drifted.  The patch brings the run and the cycle forward now, and the
+pages were brought forward by hand so they are right immediately.
+
+**THE SNOWFALL PAGE WAS NOT IN THE PUBLISHER'S LIST AT ALL.** It carries
+the registry too, so its copy drifted as well.  It is in the list now.
+
+### 3. THE FRONT PAGE'S CARDS WERE NOT PATCHED EITHER
+
+The front page's model cards are static HTML - it carries no inlined
+registry - and no publisher patched them.  The GEFSv12's card said
+"init 2026-11-27" on the development copy and "init 2026-11-28" on the
+operational one, while the registry said **2026-11-29**.  The publisher
+patches the card now (`build_card` and `add_model_card` in
+`tools/publish_polar_subseasonal.py`), and both cards were brought
+forward by hand.
+
+### 4. THE EC46's STATUS LINE UNDER THE CHART CONTRADICTED ITSELF
+
+It said: *"The chart carries the run of 27 November 2026 (00Z), which is
+the newest in ECMWF's archive. The run of 27 November 2026 is not there
+yet - it is pulled the moment it lands."*  It is written into the page
+when the page is **built**, and a narrow publisher does not rebuild the
+page - so it went on saying what was true when the page was built.  The
+note is made again at every EC46 publish now, with the source tree's
+fresh probe and the target's registry, and it no longer claims a run is
+missing when the probe itself is behind the run the page carries.
+
+### THE TEST
+
+`tools/test_inline_registry.py` proves all of it: the EPS's run and
+cycle are brought forward, the front page's card follows the entry, the
+GEFSv12's init is brought forward, and the status line does not
+contradict itself.
+
+### A LESSON WORTH KEEPING
+
+**A PATCHED PAGE IS NOT A REBUILT PAGE, AND A PATCH THAT BRINGS SOME OF
+THE ENTRY FORWARD IS A PATCH THAT DRIFTS.** The pages carry their own
+copy of the registry, and every field the publisher's entry carries has
+to be brought forward - or the page ends up saying one thing and showing
+another.  The whole class of bug is invisible in the chart and obvious
+in the label beside it.
