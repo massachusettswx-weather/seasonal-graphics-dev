@@ -46,7 +46,14 @@
      d3's rotate() puts (-lambda, -phi) at the centre */
   var GLOBE_ROT = [95, -35];
 
-  var state = {view: "globe", rot: GLOBE_ROT.slice(), win3: false,
+  var state = {view: "globe", rot: GLOBE_ROT.slice(),
+               /* THE WINDOW THE RUN IS READ IN.  A seasonal model is
+                  read in its lead months (1) or in the house's own
+                  overlapping three-month windows (3); the EC46 is read
+                  in its 5-day and 7-day windows (5 and 7).  The number
+                  is the window's length in days, and the timeline
+                  shows whatever the model's own list is for it. */
+               win: 1,
                /* THE GLOBE'S TILT: the axis tips over toward the viewer.
                   The owner asked for the tilt alone (22 Nov 2026) - the
                   flat map pans, it does not turn on the screen.  The
@@ -441,6 +448,23 @@
   }
 
   /* ---------------------------------------------------------------- */
+  /* the entries the timeline shows                                     */
+
+  /* A SEASONAL MODEL is read in its lead months; the EC46 is read in
+     its 5-day and 7-day windows, and the window the reader has chosen
+     decides which list is on the timeline.  The two kinds of manifest
+     are told apart by their own "kind" field. */
+  function currentMonths() {
+    var man = state.manifest;
+    if (!man) { return []; }
+    if (man.kind === "windows") {
+      var w = man.windows || {};
+      return w[String(state.win)] || [];
+    }
+    return man.months || [];
+  }
+
+  /* ---------------------------------------------------------------- */
   /* the field files                                                   */
 
   function fieldFile() {
@@ -452,14 +476,13 @@
        anomaly in them is the mean per month.  The map carries the same
        thing: the window's accumulation for the snowfall, and the
        window's mean per month for the anomaly. */
-    if (state.win3) {
-      var g = state.field === "anom" ? "avg3_anom" : "avg3_total";
+    if (state.win === 3) {
       if (state.month < 0) { return null; }
-      var mw = man.months[state.month];
-      return mw ? (mw[g] || null) : null;
+      var mw = currentMonths()[state.month];
+      return mw ? (mw[f === "anom" ? "avg3_anom" : "avg3_total"] || null) : null;
     }
     if (state.month < 0) { return man.total[f]; }
-    var m = man.months[state.month];
+    var m = currentMonths()[state.month];
     return m ? m[f] : null;
   }
 
@@ -468,10 +491,13 @@
   function windowLabel() {
     var man = state.manifest;
     if (!man || state.month < 0) { return null; }
-    var m = man.months[state.month];
+    var m = currentMonths()[state.month];
     if (!m) { return null; }
-    if (!state.win3) { return null; }
-    return m.avg3_label || null;
+    if (state.win === 3) { return m.avg3_label || null; }
+    /* THE EC46's WINDOWS ARE NAMED BY THE DAYS THEY COVER - "26 Nov -
+       30 Nov" - so the caption says which days the field is about. */
+    if (man.kind === "windows") { return m.label || null; }
+    return null;
   }
 
   /* THE RANGE THE FIELD ON THE MAP ACTUALLY REACHES.
@@ -488,9 +514,9 @@
       if (t.max === undefined || t.max === null) { return null; }
       return {max: t.max, min: t.min};
     }
-    var m = man.months[state.month];
+    var m = currentMonths()[state.month];
     if (!m) { return null; }
-    if (state.win3) {
+    if (state.win === 3) {
       if (m.avg3_max === undefined || m.avg3_max === null) { return null; }
       return {max: m.avg3_max, min: m.avg3_min};
     }
@@ -501,16 +527,16 @@
   /* the months that carry a three-month window: the house's own four
      (NDJ, DJF, JFM, FMA) - the ones with a full window */
   function monthHasWindow(i) {
-    var man = state.manifest;
-    if (!man || i < 0 || !man.months || !man.months[i]) { return false; }
-    return !!man.months[i].avg3_total;
+    var list = currentMonths();
+    if (!list || i < 0 || !list[i]) { return false; }
+    return !!list[i].avg3_total;
   }
 
   function firstWindowMonth() {
-    var man = state.manifest;
-    if (!man || !man.months) { return -1; }
-    for (var i = 0; i < man.months.length; i++) {
-      if (man.months[i].avg3_total) { return i; }
+    var list = currentMonths();
+    if (!list) { return -1; }
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].avg3_total) { return i; }
     }
     return -1;
   }
@@ -655,7 +681,7 @@
     /* THE SAME VALID MONTH, NOT THE SAME INDEX: two runs have different
        month lists - a November run starts in December and a December run
        starts in January - so the month is matched by its own label. */
-    var g = state.win3
+    var g = state.win === 3
       ? (state.field === "anom" ? "avg3_anom" : "avg3_total")
       : (state.field === "anom" ? "anom" : "total");
     for (var i = 0; i < man.months.length; i++) {
@@ -774,8 +800,22 @@
     d3.json("data/snowmap_" + tag + ".json").then(function (d) {
       try {
         state.manifest = d;
-        /* a model without its own hindcast climate has no honest anomaly:
-           the toggle is switched off and says why */
+        /* THE WINDOW THE RUN IS READ IN.  A seasonal model is read in
+           its months or in the house's three-month windows; the EC46 is
+           read in its 5-day and 7-day windows, and the buttons say so.
+           The four buttons are in the page; the two that belong to this
+           model are the ones that are shown. */
+        var isWindows = (d.kind === "windows");
+        state.win = isWindows ? (d.window_lengths || [5])[0] : 1;
+        var wbtns = document.querySelectorAll("#snowwindow button");
+        Array.prototype.forEach.call(wbtns, function (b) {
+          var w = parseInt(b.dataset.window, 10);
+          var mine = isWindows ? (d.window_lengths || []).indexOf(w) >= 0
+                               : (w === 1 || w === 3);
+          b.style.display = mine ? "" : "none";
+          b.classList.toggle("on", mine && w === state.win);
+        });
+        /* THE ANOMALY'S BUTTON SAYS WHAT IT IS MEASURED AGAINST. */
         var ab = document.querySelectorAll("#snowfield button");
         Array.prototype.forEach.call(ab, function (b) {
           if (b.dataset.field !== "anom") { return; }
@@ -787,8 +827,9 @@
           } else {
             b.disabled = false;
             b.style.opacity = "";
-            b.title = "";
+            b.title = d.anom_note || "";
           }
+          if (d.anom_label) { b.textContent = d.anom_label; }
         });
         if (d.anom_available === false && state.field === "anom") {
           state.field = "total";
@@ -854,11 +895,11 @@
       });
       box.appendChild(b);
     };
-    mk("Total", -1, -1, state.win3,
-       state.win3 ? "the run total has no three-month window" : "");
-    man.months.forEach(function (m, i) {
-      mk(m.label, i, i, state.win3 && !m.avg3_total,
-         (state.win3 && !m.avg3_total) ?
+    mk("Total", -1, -1, state.win === 3,
+       state.win === 3 ? "the run total has no three-month window" : "");
+    currentMonths().forEach(function (m, i) {
+      mk(m.label, i, i, state.win === 3 && !m.avg3_total,
+         (state.win === 3 && !m.avg3_total) ?
          "this month has no full three-month window" : "");
     });
   }
@@ -874,8 +915,9 @@
     if (state.timer) { stopPlay(); return; }
     var man = state.manifest;
     if (!man) { return; }
+    var n_months = currentMonths().length;
     var next = state.month + 1;
-    if (next > man.months.length - 1) { next = -1; }
+    if (next > n_months - 1) { next = -1; }
     state.month = next;
     markTimeline();
     loadField();
@@ -884,7 +926,7 @@
       var m = state.manifest;
       if (!m) { stopPlay(); return; }
       var n = state.month + 1;
-      if (n > m.months.length - 1) { stopPlay(); return; }
+      if (n > currentMonths().length - 1) { stopPlay(); return; }
       state.month = n;
       markTimeline();
       loadField();
@@ -959,10 +1001,17 @@
       var s = man.anom_scale || 10;
       lo.textContent = "-" + s + " in";
       hi.textContent = "+" + s + " in";
-      cap.textContent = "Snowfall anomaly against the model's own hindcast " +
-        "climate (" + man.name + "), inches - brown is less " +
-        "snow than the model expects, teal is more" +
-        (windowLabel() ? " - " + windowLabel() + ", the 3-month mean" : "");
+      /* WHAT THE ANOMALY IS MEASURED AGAINST.  Every seasonal model is
+         measured against its own hindcast climate; the EC46 has no
+         hindcast, so the manifest says what stands in for it - and says
+         that it is an approximation. */
+      cap.textContent = (man.anom_note
+        ? "Snowfall anomaly " + man.anom_note + " (" + man.name + "), inches"
+        : "Snowfall anomaly against the model's own hindcast climate (" +
+          man.name + "), inches") +
+        " - brown is less snow than the model expects, teal is more" +
+        (windowLabel() ? " - " + windowLabel() +
+          (state.win === 3 ? ", the 3-month mean" : "") : "");
     } else {
       /* the bar: the ladder's intervals, the same boundaries the static
          panels' colour bar is drawn on, and the keys on those boundaries.
@@ -990,7 +1039,8 @@
         ") on the published 0-" + man.levels[man.levels.length - 1] + " in scale" +
         (rng ? " - this map runs " + rng.min.toFixed(1) + " to " +
                rng.max.toFixed(1) + " in" : "") +
-        (windowLabel() ? " - " + windowLabel() + ", 3-month total" : "");
+        (windowLabel() ? " - " + windowLabel() +
+          (state.win === 3 ? ", 3-month total" : "") : "");
       /* THE KEYS: the ladder's own levels, every other one - the same set
          the static panels' colour bar carries, on the same boundaries.
          The boundary of level j is the start of the j-th block, and
@@ -1427,21 +1477,28 @@
     Array.prototype.forEach.call(fbtns, function (b) {
       b.addEventListener("click", function () { setField(b.dataset.field); });
     });
-    /* THE THREE-MONTH WINDOW: the house publishes the overlapping
-       three-month windows of the run (NDJ, DJF, JFM, FMA) and the
-       anomaly in them is the mean per month, so the map carries the same
-       thing. */
+    /* THE WINDOW THE RUN IS READ IN.  The house publishes the
+       overlapping three-month windows of the run (NDJ, DJF, JFM, FMA)
+       and the anomaly in them is the mean per month, so the map carries
+       the same thing; the EC46 is read in its 5-day and 7-day windows,
+       and the window the reader picks decides which list is on the
+       timeline. */
     var wbtns = document.querySelectorAll("#snowwindow button");
     Array.prototype.forEach.call(wbtns, function (b) {
       b.addEventListener("click", function () {
-        state.win3 = (b.dataset.window === "3");
+        state.win = parseInt(b.dataset.window, 10);
         Array.prototype.forEach.call(wbtns, function (o) {
           o.classList.toggle("on", o === b);
         });
         /* the window belongs to a month: the run total has none, so the
            map moves to the first month that has one */
-        if (state.win3 && !monthHasWindow(state.month)) {
+        if (state.win === 3 && !monthHasWindow(state.month)) {
           state.month = firstWindowMonth();
+        }
+        /* a different list of windows is a different set of entries, so
+           the month has to be one the new list has */
+        if (state.month >= currentMonths().length) {
+          state.month = currentMonths().length - 1;
         }
         buildTimeline();
         loadField();

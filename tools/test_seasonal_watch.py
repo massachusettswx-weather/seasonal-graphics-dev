@@ -409,6 +409,110 @@ def test_the_eccc_route():
           "init_info.WIND_SOURCE" in src, True)
 
 
+def test_the_ec46_map():
+    """The EC46 on the interactive map: the route, the baseline, the page.
+
+    The owner's ask (30 November 2026): "create 5 and 7d snowfall
+    anomalies for the 0-46d run as well as regular snowfall, in the
+    snowfall section, but only utilizing the interactive maps".
+
+    Three things are proved here:
+
+    * the ROUTE: the precipitation is asked for one step per day (the
+      store's own accumulation is cumulative, so a day's share is the
+      difference between two steps) and the temperature one 24-hour
+      range per day (a six-hourly request returns only the first day's
+      average);
+    * the BASELINE: ERA5's daily climatology, read as a TRAILING window
+      - the 24 hours ending at the 00Z it is filed under - and with the
+      SAME snow rule as the model's own snowfall;
+    * the PAGE: the map reads the EC46's windows, and the model's own
+      anomaly is measured against ERA5 and says so.
+    """
+    src = open(os.path.join(ROOT, "fetch_ec46_snow.py")).read()
+    check("the precipitation is asked for one step per day",
+          '"%d" % (24 * (k + 1))' in src, True)
+    check("the temperature is asked for one 24-hour range per day",
+          '"%d_%d" % (24 * k, 24 * (k + 1))' in src, True)
+    check("the first day asks for the 0-24 range",
+          '"0_24"' in src or '"%d_%d" % (24 * k, 24 * (k + 1))' in src, True)
+    check("the model's own snowfall is the day's mean temperature",
+          "SNOW_BAND" in src and "T0" in src, True)
+
+    src = open(os.path.join(ROOT, "fetch_era5_snow_daily.py")).read()
+    check("the baseline reads the 24-hour product as a trailing window",
+          "si_t = si_p - 3" in src, True)
+    check("the baseline uses the same snow rule as the model",
+          "SNOW_BAND" in src and "SNOW_BAND = 2.0" in src, True)
+
+    src = open(os.path.join(ROOT, "export_ec46_map.py")).read()
+    check("the exporter builds both windows",
+          "WINDOWS = (5, 7)" in src, True)
+    check("the exporter says the baseline is an approximation",
+          "declared approximation" in src, True)
+
+    js = open(os.path.join(ROOT, "docs", "assets", "js", "maps.js")).read()
+    check("the page reads the EC46's windows",
+          'man.kind === "windows"' in js, True)
+    check("the page says what the anomaly is measured against",
+          "man.anom_note" in js, True)
+    check("the page has no window of its own any more",
+          "state.win3" in js, False)
+
+    p = os.path.join(ROOT, "docs", "data", "snowmap_ec46.json")
+    # THE CHUNK BOUNDARY.  The run is pulled a week at a time, and the
+    # store's accumulation at the step before a chunk's first day is in
+    # the chunk before - so that day's share has to be carried over.  It
+    # was not, and every chunk's first day carried the whole
+    # accumulation since the start of the run: the fields came out with
+    # a spike on the 15th, 22nd, 29th, 36th and 43rd day, and the run
+    # total was three times the climate's.
+    import fetch_ec46_snow as F
+    one = np.ones((121, 240))
+    cold = np.full((121, 240), 250.0)      # well below freezing
+    tp = {24: {0: one * 2.0}, 48: {0: one * 5.0}}
+    t2 = {24: {0: cold}, 48: {0: cold}}
+    snow = F.daily_snowfall(tp, t2, 0, 2)
+    check("the first day's share is its own", round(float(snow[0][0, 0]), 3),
+          2.0)
+    check("the second day's share is the difference",
+          round(float(snow[1][0, 0]), 3), 3.0)
+    # the next chunk, with the carry
+    tp2 = {72: {0: one * 9.0}}
+    t2b = {72: {0: cold}}
+    snow2 = F.daily_snowfall(tp2, t2b, 2, 1, carry={0: one * 5.0})
+    check("a chunk's first day carries the predecessor's value",
+          round(float(snow2[0][0, 0]), 3), 4.0)
+    snow3 = F.daily_snowfall(tp2, t2b, 2, 1)
+    check("without the carry it would be the whole accumulation",
+          round(float(snow3[0][0, 0]), 3), 9.0)
+
+    if not os.path.exists(p):
+        print("   %-58s SKIPPED (the EC46 has not been exported yet)" %
+              "the EC46's manifest")
+        return
+    man = json.load(open(p))
+    check("the EC46's manifest is a windowed one",
+          man.get("kind"), "windows")
+    check("the EC46's manifest carries both window lengths",
+          sorted((man.get("window_lengths") or [])), [5, 7])
+    check("the EC46's manifest names the baseline",
+          "ERA5" in (man.get("anom_note") or ""), True)
+    w5 = (man.get("windows") or {}).get("5") or []
+    w7 = (man.get("windows") or {}).get("7") or []
+    check("the 5-day windows are there", len(w5) > 0, True)
+    check("the 7-day windows are there", len(w7) > 0, True)
+    files = []
+    for w in w5 + w7:
+        files += [w.get("total"), w.get("anom")]
+    files += [man.get("total", {}).get("total"),
+              man.get("total", {}).get("anom")]
+    missing = [f for f in files
+               if not f or not os.path.exists(os.path.join(ROOT, "docs", "data", f))]
+    check("every raster the manifest names is on disk", missing, [])
+
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -422,6 +526,7 @@ def main():
     test_the_daily_snowfall_is_replaced()
     test_the_fetch_takes_only()
     test_the_eccc_route()
+    test_the_ec46_map()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))

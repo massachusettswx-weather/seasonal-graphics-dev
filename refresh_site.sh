@@ -31,6 +31,15 @@ python3 build_spv_panels.py
 echo ">> rebuilding the registry"
 python3 build_registry.py
 
+# THE SITE'S OWN PAGES: the update log and the view-count dashboard are
+# built from the repository's history and from GitHub's own traffic
+# count, so they are read fresh before the site is built.
+echo ">> reading the update log"
+python3 tools/build_changelog.py
+
+echo ">> counting the views"
+python3 tools/fetch_traffic.py || echo "   the traffic count could not be fetched"
+
 echo ">> rebuilding the site"
 python3 build_site.py
 

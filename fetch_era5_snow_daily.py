@@ -20,12 +20,19 @@ the resolution of a day:
 
     snow(day) = precip_24h(day) x fraction of the day cold enough to snow
 
-`total_precipitation_24hr` at 00Z is the calendar day's own
-accumulation (00Z to 00Z), and the day's mean 2 m temperature is the
-mean of its four 6-hourly values (00Z, 06Z, 12Z and 18Z).  The
-fraction is one for a day whose mean temperature is at or below -1 degC,
-half at 0 degC and none at or above +1 degC - the SAME rule the EC46's
-own snowfall is built with, so the model's field and the climate it is
+`total_precipitation_24hr` is a TRAILING window: the value at 00Z on a
+date is the accumulation over the 24 hours that END at that 00Z, so it
+names the day before it (MEASURED 30 November 2026: the four 6-hourly
+accumulations ending at 00Z, 06Z, 12Z and 18Z of the 25th sum exactly
+to the 24-hour product at 18Z of the 25th).  A day is therefore read
+from the product at 00Z on the day after it, and its own temperatures
+are the four 6-hourly values that end with it.  The days here are
+named by the day they COVER.
+
+The fraction of the day cold enough to snow comes from that day's mean
+temperature: one for a day whose mean is at or below -1 degC, half at
+0 degC and none at or above +1 degC - the SAME rule the EC46's own
+snowfall is built with, so the model's field and the climate it is
 measured against are made the same way.
 
 THE GRID.  The ARCO store's own grid: 240 x 121 at 1.5 degrees - the
@@ -96,23 +103,26 @@ def calendar_days(m_from, m_to):
     """The calendar days of the span: (month, day) for each.
 
     The span crosses the turn of the year (November to March), so the
-    months are walked from the first one and the year is rolled over
-    when the month goes past December.
+    months are walked from the first one and the year rolls over when
+    the month goes past December.  The last month stops at its own day,
+    and the walk is bounded - a span that did not end would run for ever
+    and eat the machine.
     """
     out = []
     mo = m_from[0]
-    while True:
-        for d in range(1, 32):
-            try:
-                datetime.date(2001, mo, d)
-            except ValueError:
-                break
+    for _ in range(13):
+        last = 31
+        try:
+            datetime.date(2001, mo, 31)
+        except ValueError:
+            last = 30 if mo in (4, 6, 9, 11) else 28
+        # THE LAST MONTH STOPS AT ITS OWN DAY
+        stop = m_to[1] if mo == m_to[0] else last
+        for d in range(1, stop + 1):
             out.append((mo, d))
-        if (mo, 31) == m_to:
+        if mo == m_to[0] and stop == m_to[1]:
             break
         mo = mo + 1 if mo < 12 else 1
-        if (mo, 1) == m_to:
-            break
     return out
 
 
@@ -155,14 +165,29 @@ def main():
 
     for y in range(args.start, args.end + 1):
         acc = np.zeros((ndays, 121, 240), np.float64)
-        # the chunk that carries each day, for THIS year: the store's
-        # chunks are two days long and are aligned to the epoch, and a
-        # leap year shifts them
+        # WHAT EACH DAY NEEDS.
+        #
+        # ERA5's 24-hour product is a TRAILING window: the value at 00Z on
+        # a date is the accumulation over the 24 hours that END at that
+        # 00Z (MEASURED 30 November 2026: the four 6-hourly accumulations
+        # ending at 00Z, 06Z, 12Z and 18Z of the 25th sum exactly to the
+        # 24-hour product at 18Z of the 25th).  So the day a product
+        # names is the day BEFORE its 00Z, and the day's own temperatures
+        # are the four 6-hourly values that end with it.
+        need = []
         want = {}
-        for mo, d in days:
-            day = datetime.date(y, mo, d)
-            si = step_index(day)
-            want.setdefault(si // NCHUNK_STEPS, []).append((si, mo, d))
+        for i, (mo, d) in enumerate(days):
+            try:
+                covered = datetime.date(y, mo, d)
+            except ValueError:
+                continue                    # the 29th of February, some years
+            D = covered + datetime.timedelta(days=1)
+            si_p = step_index(D)            # the 24-hour product at 00Z on D
+            si_t = si_p - 3                 # the four temperatures ending there
+            need.append((si_p, si_t, i))
+            want.setdefault(si_p // NCHUNK_STEPS, []).append(("p", si_p, i))
+            for k in (si_t // NCHUNK_STEPS, (si_t + 3) // NCHUNK_STEPS):
+                want.setdefault(k, []).append(("t", si_t, i))
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
             futs = {}
             for k in want:
@@ -175,29 +200,40 @@ def main():
                 if arr is not None:
                     got[(v, k)] = arr
         missing = 0
-        for k, items in want.items():
-            p = got.get(("total_precipitation_24hr", k))
-            t = got.get(("2m_temperature", k))
-            if p is None or t is None:
+        for si_p, si_t, i in need:
+            kp = si_p // NCHUNK_STEPS
+            p = got.get(("total_precipitation_24hr", kp))
+            if p is None:
                 missing += 1
                 continue
-            for si, mo, d in items:
-                off = si - k * NCHUNK_STEPS
-                precip = p[off]                       # (240, 121) metres
-                temps = t[off:off + 4]                # (4, 240, 121)
-                # THE DAY'S OWN MEAN TEMPERATURE, and the fraction of the
-                # day cold enough to snow: one at or below -1 degC, half
-                # at 0 degC, none at or above +1 degC.  This is the SAME
-                # rule the EC46's own snowfall is built with, so the
-                # model's field and the climate it is measured against
-                # are made the same way - and the anomaly between them is
-                # the model's, not the rule's.
-                tmean = temps.mean(axis=0)
-                frac = np.clip(0.5 - (tmean - T0) / SNOW_BAND, 0.0, 1.0)
-                snow = (precip * frac) * 1000.0       # mm w.e.
-                acc[index[(mo, d)]] = snow.T
+            precip = p[si_p - kp * NCHUNK_STEPS]        # (240, 121) metres
+            # the four 6-hourly temperatures that end with the day
+            temps = []
+            for j in range(4):
+                si = si_t + j
+                k = si // NCHUNK_STEPS
+                t = got.get(("2m_temperature", k))
+                if t is None:
+                    temps = []
+                    break
+                temps.append(t[si - k * NCHUNK_STEPS])
+            if not temps:
+                missing += 1
+                continue
+            temps = np.stack(temps, axis=0)            # (4, 240, 121)
+            # THE DAY'S OWN MEAN TEMPERATURE, and the fraction of the
+            # day cold enough to snow: one at or below -1 degC, half
+            # at 0 degC, none at or above +1 degC.  This is the SAME
+            # rule the EC46's own snowfall is built with, so the
+            # model's field and the climate it is measured against
+            # are made the same way - and the anomaly between them is
+            # the model's, not the rule's.
+            tmean = temps.mean(axis=0)
+            frac = np.clip(0.5 - (tmean - T0) / SNOW_BAND, 0.0, 1.0)
+            snow = (precip * frac) * 1000.0             # mm w.e.
+            acc[i] = snow.T
         if missing:
-            print("   %d: %d chunk(s) missing" % (y, missing), flush=True)
+            print("   %d: %d day(s) missing" % (y, missing), flush=True)
         total = acc if total is None else total + acc
         nyears += 1
         np.savez_compressed(ckpt, sum=total, nyears=np.array([nyears]))

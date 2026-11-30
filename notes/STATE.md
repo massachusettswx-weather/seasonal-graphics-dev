@@ -1,10 +1,109 @@
-# The state of the project - 27 Nov 2026, 21:40 UTC
+# The state of the project - 30 Nov 2026, 18:40 UTC
 
 Short and factual.  The long history of how it got here is in
 `notes/STATE_LOG.md`; the rules that are not negotiable are in
 `notes/PROTECTION.md` (the data) and `notes/PUBLISHING.md` (the two
 sites).  This file is the handoff: a new session reads this and does not
 need the conversation.
+
+## The EC46 on the interactive maps: the run, its windows, their anomalies (30 Nov 2026)
+
+* **THE OWNER'S ASK** (30 November 2026): *"create 5 and 7d snowfall
+  anomalies for the 0-46d run as well as regular snowfall, in the
+  snowfall section, but only utilizing the interactive maps."*  The EC46
+  was on the site already, but only as the polar-cap height section.
+* **THE ROUTE IS ECMWF'S OWN STORE**, the ECDS `s2s-forecasts` process,
+  the same one the polar section uses - the surface fields instead of
+  the pressure levels.  What the store's own answers turned out to be
+  (all measured 30 November 2026):
+  * the grid is **240 x 121 at 1.5 degrees** - the site's own ERA5 grid;
+  * `total_precipitation` at a single step is the accumulation **since
+    the start of the forecast** (1.44141 mm at 24 h and 2.30859 mm at
+    48 h, the same numbers from the six-hourly pull), so a day's own
+    share is the DIFFERENCE between two steps - and one step per day is
+    enough, four times less data than the six-hourly steps;
+  * `2_m_temperature` comes as the **daily average** over a 24-hour
+    range ("0_24" is the first day, "24_48" the second); a six-hourly
+    request for the temperature returns only the FIRST day's average,
+    so it has to be asked for in ranges;
+  * the store makes **one asset per variable**, and the two fields are
+    written under their own names - the first version of the fetcher
+    wrote both to `chunk_00.grib` and the temperature silently
+    overwrote the precipitation;
+  * the store **fails a job now and then** (the same request failed
+    three times running and then served) and the **asset download can
+    break half way through** - so both are retried;
+  * a request whose `time` is `00Z` instead of `00:00` is ACCEPTED and
+    then FAILS - the polar section's state file writes the cycle as
+    "00Z", and the fetcher has to put it into the store's own shape.
+* **THE SNOWFALL IS DERIVED**, the way every other route derives it:
+  the day's precipitation times the fraction of the day cold enough to
+  snow, from the model's **own** 2 m temperature - one for a day whose
+  mean is at or below -1 degC, half at 0 degC, none at or above +1 degC.
+  The result is the **ensemble mean over the 101 members**.
+* **THE BASELINE IS ERA5, AND IT IS AN APPROXIMATION.**  Every other
+  model on this site is normalised by its OWN hindcast climate; the
+  EC46 has no hindcast, so ERA5's own **daily** snowfall climatology
+  for 1991-2020 stands in for it
+  (`fetch_era5_snow_daily.py`, the whole world on the same 240 x 121
+  grid).  It is built with the **same snow rule** as the model's own
+  field, so the anomaly between them is the model's and not the rule's.
+  The manifest and the legend say out loud that it is an approximation.
+* **ERA5's 24-HOUR PRODUCT IS A TRAILING WINDOW** - the value at 00Z on
+  a date is the accumulation over the 24 hours that END at that 00Z, so
+  it names the day before it.  MEASURED: the four 6-hourly
+  accumulations ending at 00Z, 06Z, 12Z and 18Z of the 25th sum
+  EXACTLY to the 24-hour product at 18Z of the 25th.  The baseline
+  script reads it that way, and the days are named by the day they
+  cover.
+* **THE WINDOWS**: the run is read in 5-day and 7-day windows from its
+  first day - nine windows of five days and six of seven - and the
+  run's total covers the 46 days.  The map's window buttons become
+  "5-day" and "7-day" for the EC46 and stay "Month" and "3-month" for
+  the seasonal models; the manifest carries `"kind": "windows"`.
+* **WHAT IS WHERE**: `fetch_ec46_snow.py` (the run),
+  `fetch_era5_snow_daily.py` (the baseline), `export_ec46_map.py` (the
+  windows and their anomalies onto the map),
+  `docs/assets/js/maps.js` (the page reads the windows), and
+  `tools/probe_ec46_map.py` (a browser probe that says what a reader
+  actually gets).
+
+## The site's own two pages (30 Nov 2026)
+
+* **THE UPDATE LOG** - the owner's ask: *"a site update log on the dev
+  page displaying each version and what changed."*  `tools/
+  build_changelog.py` reads the repository's own history, so the log
+  cannot go stale and cannot claim a change that was not made: every
+  commit that changed the published site is a release, and the changes
+  it carried are listed with it.  355 releases and 322 changes so far.
+  The page is written by `build_site.py` and lives on the development
+  copy only.
+* **THE VIEW-COUNT DASHBOARD** - the owner's ask: *"a dashboard to see
+  how many users viewed the site."*  `tools/fetch_traffic.py` asks
+  GitHub for the traffic to both repositories with the publisher's own
+  token (the operational site: **30 views and 18 unique visitors over
+  the last fortnight**; the development copy: none).  GitHub keeps
+  fourteen days of it, so the dashboard is a fortnight and not a
+  lifetime, and the page says so.
+* **BOTH ARE DEV-ONLY PAGES**, on the dev site's own tab bar.
+
+## The sandbox is a hostile place (30 Nov 2026)
+
+* The sandbox has **3 GB of memory** and it has been rebuilt mid-session
+  twice.  Running the EC46 fetch, the ERA5 pull and a test pull
+  together killed it outright, and the tree came back with a **STALE
+  `docs/assets/js/maps.js`** - the version from before the tooltip fix.
+  So: **push the code**, and check `git status` for a file that should
+  not have changed before building anything.
+* A background process started with `&` inside a command **dies when
+  the command returns** - the tool's own background mode is the one
+  that survives.
+* `nohup ... &` wrote an empty log and left nothing running: same
+  reason.
+* The ERA5 script's span loop **never ended** (it looked for the first
+  day of the last month and the span ended in the middle of one) and
+  ate the memory until the machine killed it.  The span is now bounded
+  and stops at the last month's own day.
 
 ## The EC46: every night, and a status line on the page (28 Nov 2026, 04:45 UTC)
 

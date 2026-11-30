@@ -71,6 +71,7 @@ import datetime
 import json
 import os
 import sys
+import time
 
 import numpy as np
 
@@ -166,13 +167,18 @@ def submit(s, run_date, run_time, variable, leadtimes):
     return j.get("jobID") or j.get("processID")
 
 
-def download_all(s, jid, out_dir):
+def download_all(s, jid, out_dir, prefix):
     """Every asset of a job, one file each.
 
     THE STORE MAKES ONE ASSET PER VARIABLE.  The polar script only ever
     asked for one variable, so it took the first link; a request for two
     variables comes back with two, and the second one has to be fetched as
     well or the precipitation is missing.
+
+    THE FILES ARE NAMED AFTER THE VARIABLE, not after their place in the
+    list: two jobs write into the same directory, and the second job's
+    first asset is the second job's first asset - so the names have to
+    say which field they hold, or one of them is silently overwritten.
     """
     import fetch_polar_ec46 as FP
     os.makedirs(out_dir, exist_ok=True)
@@ -189,13 +195,30 @@ def download_all(s, jid, out_dir):
             links.append(v["href"])
     paths = []
     for i, link in enumerate(links):
-        p = os.path.join(out_dir, "chunk_%02d.grib" % i)
-        with s.get(link, stream=True, timeout=1800) as dr:
-            with open(p + ".part", "wb") as fh:
-                for chunk in dr.iter_content(4 * 1024 * 1024):
-                    if chunk:
-                        fh.write(chunk)
-        os.replace(p + ".part", p)
+        p = os.path.join(out_dir, "%s_%02d.grib" % (prefix, i))
+        # THE ASSET LIVES ON THE STORE'S OWN OBJECT STORE, and that
+        # connection drops now and then (measured 30 November 2026: the
+        # TLS session closed half way through the download).  The file is
+        # written to a .part and only moved into place when it is whole,
+        # so a broken download is simply tried again.
+        for attempt in range(4):
+            try:
+                with s.get(link, stream=True, timeout=1800) as dr:
+                    with open(p + ".part", "wb") as fh:
+                        for chunk in dr.iter_content(4 * 1024 * 1024):
+                            if chunk:
+                                fh.write(chunk)
+                os.replace(p + ".part", p)
+                break
+            except Exception as e:
+                if os.path.exists(p + ".part"):
+                    os.remove(p + ".part")
+                if attempt == 3:
+                    raise RuntimeError("the download of %s failed: %s"
+                                       % (p, str(e)[:160]))
+                print("   the download broke (%s) - trying again"
+                      % str(e)[:80], flush=True)
+                time.sleep(10)
         paths.append(p)
     return paths
 
@@ -212,6 +235,7 @@ def decode(paths):
     t2 = {}
     members = set()
     lat = lon = None
+    shape = None
     for p in paths:
         with open(p, "rb") as f:
             while True:
@@ -228,11 +252,24 @@ def decode(paths):
                     vals = np.asarray(eccodes.codes_get_array(gid, "values"),
                                       np.float32)
                     if lat is None:
+                        # THE GRID IS THE FILE'S OWN: Ni columns and Nj
+                        # rows.  The "latitudes" key gives the value at
+                        # EVERY point, not the axis, so the axis is taken
+                        # from the first row and the first column.
+                        ni = int(eccodes.codes_get(gid, "Ni"))
+                        nj = int(eccodes.codes_get(gid, "Nj"))
                         la = np.asarray(eccodes.codes_get_array(gid, "latitudes"),
-                                        float)
+                                        float).reshape(nj, ni)
                         lo = np.asarray(eccodes.codes_get_array(gid, "longitudes"),
-                                        float)
-                        lat, lon = la, lo
+                                        float).reshape(nj, ni)
+                        lat, lon = la[:, 0], lo[0, :]
+                        # THE VALUES COME FLAT, in the grid's own order: the
+                        # rows from the north pole south, and the columns
+                        # from west to east - which is the order the site's
+                        # own arrays use.
+                        shape = (nj, ni)
+                    if shape is not None:
+                        vals = vals.reshape(shape)
                     members.add(num)
                     if var == "tp":
                         tp.setdefault(int(step), {})[num] = vals
@@ -246,18 +283,27 @@ def decode(paths):
     return tp, t2, members, lat, lon
 
 
-def daily_snowfall(tp, t2, k0, n):
+def daily_snowfall(tp, t2, k0, n, carry=None):
     """-> the ensemble mean's daily snowfall, in mm w.e.
 
     The precipitation of a day is the difference between the step that
     ends the day and the step that ended the day before; the fraction
     that falls as snow comes from the day's own mean temperature.
+
+    `carry` is the cumulative value at the end of the PREVIOUS chunk, per
+    member.  It is needed because a chunk's FIRST day has its
+    predecessor's step in the chunk before - and without it the day's
+    "share" is the whole accumulation since the start of the run, which
+    is a number that grows with every chunk (and the fields came out
+    with a spike on the first day of every chunk).
     """
     out = np.zeros((n, NJ, NI), np.float64)
     for k in range(k0, k0 + n):
         h = 24 * (k + 1)
         cum = tp.get(h)
         prev = tp.get(h - 24)
+        if prev is None:
+            prev = carry or {}
         temp = t2.get(h)
         if cum is None or temp is None:
             raise RuntimeError("day %d: the store sent no %s"
@@ -269,7 +315,7 @@ def daily_snowfall(tp, t2, k0, n):
         acc = np.zeros((NJ, NI), np.float64)
         for num in nums:
             inc = cum[num].astype(np.float64)
-            if prev is not None and num in prev:
+            if num in prev:
                 inc = inc - prev[num].astype(np.float64)
             # the fraction of the day cold enough to snow
             frac = np.clip(0.5 - (temp[num].astype(np.float64) - T0) / SNOW_BAND,
@@ -309,62 +355,74 @@ def main():
     all_days = []
     all_snow = []
     lat = lon = None
+    # the cumulative value at the end of the previous chunk
+    carry = {}
     for k0 in range(0, ndays, CHUNK_DAYS):
         n = min(CHUNK_DAYS, ndays - k0)
         cdir = os.path.join(CACHE, "%s_%02d" % (run_date, k0))
-        paths = sorted([os.path.join(cdir, f) for f in os.listdir(cdir)
-                        if f.endswith(".grib")]) if os.path.isdir(cdir) else []
-        if len(paths) < 2:
-            # THE STORE FAILS A JOB NOW AND THEN (measured 30 November
-            # 2026: the very same request failed three times in a row and
-            # then served the next minute), so a failure is a reason to
-            # ask again, not to give up.
+        os.makedirs(cdir, exist_ok=True)
+        # THE TWO FIELDS ARE FETCHED AND CACHED ON THEIR OWN.  The store
+        # fails a job now and then (measured 30 November 2026: the very
+        # same request failed three times running and then served), and a
+        # download can break half way through, so a field that is already
+        # on disk is not asked for again.
+        for variable, leads, path, what in (
+                ("total_precipitation", day_steps(k0, n),
+                 os.path.join(cdir, "total_precipitation_00.grib"),
+                 "the precipitation"),
+                ("2_m_temperature", day_ranges(k0, n),
+                 os.path.join(cdir, "2_m_temperature_00.grib"),
+                 "the temperature")):
+            if os.path.exists(path):
+                continue
             ok = False
             for attempt in range(6):
-                jid = submit(s, run_date, run_time, "total_precipitation",
-                             day_steps(k0, n))
-                log("submitted the precipitation for days %d-%d (job %s)"
-                    % (k0 + 1, k0 + n, jid[:8]))
-                what = FP.wait(s, jid)
-                if what == "done":
-                    paths = download_all(s, jid, cdir)
-                    ok = True
-                    break
-                log("   the store answered '%s' - asking again" % what)
+                jid = submit(s, run_date, run_time, variable, leads)
+                log("submitted %s for days %d-%d (job %s)"
+                    % (what, k0 + 1, k0 + n, jid[:8]))
+                state = FP.wait(s, jid)
+                if state == "done":
+                    try:
+                        download_all(s, jid, cdir, variable)
+                    except Exception as e:
+                        log("   the download failed (%s) - trying again"
+                            % str(e)[:100])
+                        FP.wait_for_queue(s, 1, tries=60)
+                        continue
+                    if os.path.exists(path):
+                        ok = True
+                        break
+                log("   the store answered '%s' - asking again" % state)
                 FP.wait_for_queue(s, 1, tries=60)
             if not ok:
-                log("   the store would not serve the precipitation for days"
-                    " %d-%d" % (k0 + 1, k0 + n))
+                log("   the store would not serve %s for days %d-%d"
+                    % (what, k0 + 1, k0 + n))
                 return 1
-            jid = None
-            for attempt in range(6):
-                jid = submit(s, run_date, run_time, "2_m_temperature",
-                             day_ranges(k0, n))
-                log("submitted the temperature for days %d-%d (job %s)"
-                    % (k0 + 1, k0 + n, jid[:8]))
-                what = FP.wait(s, jid)
-                if what == "done":
-                    paths = paths + download_all(s, jid, cdir)
-                    break
-                log("   the store answered '%s' for the temperature"
-                    " - asking again" % what)
-                FP.wait_for_queue(s, 1, tries=60)
-            else:
-                log("   the store would not serve the temperature for days"
-                    " %d-%d" % (k0 + 1, k0 + n))
-                return 1
+        paths = [os.path.join(cdir, "total_precipitation_00.grib"),
+                 os.path.join(cdir, "2_m_temperature_00.grib")]
         tp, t2, members, la, lo = decode(paths)
         lat, lon = la, lo
-        snow = daily_snowfall(tp, t2, k0, n)
+        snow = daily_snowfall(tp, t2, k0, n, carry)
+        # THE CARRY: the cumulative value at the last step of this chunk,
+        # which is the predecessor the NEXT chunk's first day needs.
+        last = tp.get(24 * (k0 + n))
+        carry = dict(last) if last else {}
         all_snow.append(snow)
-        all_days += [(run_date + datetime.timedelta(days=k + 1)).isoformat()
+        all_days += [(run_date + datetime.timedelta(days=k)).isoformat()
                      for k in range(k0, k0 + n)]
-        for p in paths:
-            os.remove(p)
+        # THE RAW GRIB IS KEPT until the whole run is decoded, so a
+        # mistake in the arithmetic can be put right without asking the
+        # store for the run again; it is deleted when the answer is
+        # written.
         log("days %d-%d: %d member(s), max %.1f mm w.e."
             % (k0 + 1, k0 + n, len(members), float(np.nanmax(snow))))
 
     snow = np.concatenate(all_snow, axis=0)
+    # A DAY IS NAMED BY THE DAY IT COVERS: the model's day 1 is the
+    # accumulation from the initialisation to the initialisation plus
+    # twenty-four hours, which is the calendar day the initialisation
+    # names.  (The ERA5 baseline names its days the same way, so the two
+    # can be put side by side.)
     # the water equivalent in METRES, the site's convention
     np.savez_compressed(
         os.path.join(OUT, "snowfall_daily.npz"),
@@ -381,6 +439,10 @@ def main():
                  "precipitation times the fraction of the day cold enough "
                  "to snow, from the model's own 2 m temperature"))))
     log("wrote %s" % os.path.join(OUT, "snowfall_daily.npz"))
+    # THE RAW GRIB IS DELETED NOW: the run is decoded and the answer is
+    # written, and the store keeps the run for anybody else who asks.
+    import shutil
+    shutil.rmtree(CACHE, ignore_errors=True)
     with open(os.path.join(OUT, "snowfall_daily.json"), "w") as fh:
         json.dump({"run": run_date.isoformat(), "days": len(all_days),
                    "first": all_days[0] if all_days else None,

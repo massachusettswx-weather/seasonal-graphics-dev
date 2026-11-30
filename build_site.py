@@ -1474,7 +1474,12 @@ def build_maps_page(reg):
   and out with the buttons on the map, with the scroll wheel or with the
   keyboard, drag the flat map to pan it and the globe to spin it, and use
   the tilt slider under the map - or the up and down arrows - to tip the
-  earth over on its side.</p>
+  earth over on its side.<br><br>
+  The EC46 is the one model that is not a seasonal system: it is a 46-day
+  run, so it is read in 5-day and 7-day windows, and its anomaly is
+  measured against ERA5's own climate - which is a declared
+  approximation, because the EC46 has no hindcast of its own. The map
+  says so on the legend.</p>
   <div class="mapviews" id="mapviews">
     <button data-view="flat">2D Map</button>
     <button data-view="globe" class="active">3D Globe</button>
@@ -1489,6 +1494,11 @@ def build_maps_page(reg):
     <div class="seg" id="snowwindow">
       <button class="segbtn ghost on" data-window="1">Month</button>
       <button class="segbtn ghost" data-window="3">3-month</button>
+      <!-- THE EC46'S OWN WINDOWS: a 46-day run is read in 5-day and 7-day
+           windows.  The buttons are in the page for every model and the
+           script shows the two that belong to the model on the map. -->
+      <button class="segbtn ghost" data-window="5" style="display:none">5-day</button>
+      <button class="segbtn ghost" data-window="7" style="display:none">7-day</button>
     </div>
     <label for="snowArchive">Compare with</label>
     <select id="snowArchive" class="ctrl" disabled></select>
