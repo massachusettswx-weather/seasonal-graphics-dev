@@ -67,6 +67,50 @@ CENTRES = {
     "bom-access-s2": ("bom", "2"),
 }
 
+# THE NOAA PRODUCTS HAVE THEIR OWN CLOCKS TOO.
+#
+# They are not in the C3S archive - they are read from NOAA and from
+# NCEP's CPC - and each one is released on its own date, so they do NOT
+# wait for the C3S's 6th and 10th:
+#
+#   the CFSv2 - the init is dated the 1st of the month, and CPC
+#     replaces the seasonal file in place when the run finishes.  The
+#     run has a ten-day initial period, so the arrival drifts: the
+#     November 2026 init landed on 11 November 2026 at 13:33 UTC, the
+#     December one on 29 November 2026 at 21:33:54 UTC (the file's own
+#     Last-Modified).  It is probed, not waited for - the init comes
+#     out of the data (fetch_cfsv2.py reads it from the lead months).
+#
+#   the SFSv1 - NOAA's own words, the SFS Beta near-real-time
+#     specification: "a 31-member ensemble initialized at the start of
+#     each month, delivering a 12-month forecast BY THE 6TH DAY of the
+#     NRT month".  Measured: the November 2026 init was in the store
+#     on 8 November 2026 at 19:25 UTC.
+#
+# The owner's word (30 November 2026): "ECCC CanSIPS comes out today
+# (November 30th) I believe and CFS, tomorrow on the 1st.. have to also
+# factor in when SFS comes in too.. so ECCC and CFS don't have to run
+# on the 10th given they come out earlier."
+NOAA_PRODUCTS = ("cfsv2", "sfsv1")
+NOAA_CLOCKS = {
+    "cfsv2": (1, 0),        # the 1st of the month, at 00:00 UTC
+    "sfsv1": (6, 0),        # the 6th of the month, at 00:00 UTC
+}
+
+
+def clock_of(tag):
+    """The nominal release moment of a tag's monthly init.
+
+    -> (day of the month, hour UTC)
+
+    The C3S centres are on the archive's calendar (the ECMWF on the 6th
+    at 12:00 UTC, every other centre on the 10th at 12:00 UTC) and the
+    NOAA products are on their own.
+    """
+    if tag in NOAA_CLOCKS:
+        return NOAA_CLOCKS[tag]
+    return (release_day(tag), RELEASE_HOUR_UTC)
+
 
 def centre_of(tag):
     """The C3S centre a model tag belongs to."""
@@ -90,13 +134,13 @@ def release_when(tag, when=None):
     """
     import datetime
     when = when or datetime.datetime.now(datetime.timezone.utc)
-    day = release_day(tag)
+    day, hour = clock_of(tag)
     y, m = when.year, when.month
-    if when.day < day or (when.day == day and when.hour < RELEASE_HOUR_UTC):
+    if when.day < day or (when.day == day and when.hour < hour):
         m -= 1
         if m == 0:
             y, m = y - 1, 12
-    return datetime.datetime(y, m, day, RELEASE_HOUR_UTC,
+    return datetime.datetime(y, m, day, hour,
                              tzinfo=datetime.timezone.utc)
 
 
@@ -111,15 +155,15 @@ def next_release(tag, when=None):
     import datetime
     when = when or datetime.datetime.now(datetime.timezone.utc)
     moment = release_when(tag, when)
-    nxt = datetime.datetime(moment.year, moment.month,
-                            release_day(tag), RELEASE_HOUR_UTC,
+    day, hour = clock_of(tag)
+    nxt = datetime.datetime(moment.year, moment.month, day, hour,
                             tzinfo=datetime.timezone.utc)
     if when < nxt:
         return nxt
     y, m = nxt.year, nxt.month + 1
     if m == 13:
         y, m = y + 1, 1
-    return datetime.datetime(y, m, release_day(tag), RELEASE_HOUR_UTC,
+    return datetime.datetime(y, m, day, hour,
                              tzinfo=datetime.timezone.utc)
 
 
@@ -132,9 +176,8 @@ def due(tag, when=None):
     """
     import datetime
     when = when or datetime.datetime.now(datetime.timezone.utc)
-    day = release_day(tag)
-    moment = datetime.datetime(when.year, when.month, day,
-                               RELEASE_HOUR_UTC,
+    day, hour = clock_of(tag)
+    moment = datetime.datetime(when.year, when.month, day, hour,
                                tzinfo=datetime.timezone.utc)
     return when >= moment
 
@@ -148,10 +191,10 @@ def newest_init(tag, when=None):
     """
     import datetime
     when = when or datetime.datetime.now(datetime.timezone.utc)
-    day = release_day(tag)
+    day, hour = clock_of(tag)
     y, m = when.year, when.month
     if (when.day < day or
-            (when.day == day and when.hour < RELEASE_HOUR_UTC)):
+            (when.day == day and when.hour < hour)):
         m -= 1
         if m == 0:
             y, m = y - 1, 12

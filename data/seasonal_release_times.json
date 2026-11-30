@@ -16,6 +16,22 @@
     "seen_at": "2026-11-11T16:00:28Z"
    }
   },
+  "cfsv2": {
+   "2026-11": {
+    "delay_hours": 253.55,
+    "first_checked": "2026-11-11T13:33:00Z",
+    "nominal": "2026-11-01T00:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-11T13:33:00Z"
+   },
+   "2026-12": {
+    "delay_hours": -26.43,
+    "first_checked": "2026-11-29T21:33:54Z",
+    "nominal": "2026-12-01T00:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-29T21:33:54Z"
+   }
+  },
   "cmcc-sps4": {
    "2026-11": {
     "delay_hours": 10.55,
@@ -77,6 +93,15 @@
     "nominal": "2026-11-10T12:00:00Z",
     "seeded": true,
     "seen_at": "2026-11-10T22:33:11Z"
+   }
+  },
+  "sfsv1": {
+   "2026-11": {
+    "delay_hours": 67.42,
+    "first_checked": "2026-11-08T19:25:01Z",
+    "nominal": "2026-11-06T00:00:00Z",
+    "seeded": true,
+    "seen_at": "2026-11-08T19:25:01Z"
    }
   },
   "ukmo-gloseas6": {

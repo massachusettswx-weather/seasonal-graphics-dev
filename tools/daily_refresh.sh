@@ -141,6 +141,26 @@ else
     say "  fetch_polar_ec46.py is not here - skipped"
 fi
 
+# ------------------------------------------------------------------
+# THE RELEASE TIMES OF THE PRODUCTS THAT ARE NOT IN THE C3S ARCHIVE.
+#
+# The NOAA systems are read straight from NOAA and from NCEP's CPC, and
+# each one is released on its own date - the CFSv2's new init turns up
+# around the turn of the month (measured: the December 2026 init
+# replaced the file on 29 November 2026 at 21:33 UTC) and the SFSv1's
+# by the 6th of the month (measured: the November 2026 init was in the
+# store on 8 November 2026 at 19:25 UTC).
+#
+# So they do NOT wait for the C3S's 6th and 10th, and the recorder
+# writes down when each new init actually turned up: the next month's
+# schedule is planned against the measurement and not against the
+# calendar.  The C3S centres' arrival times are recorded by the
+# seasonal watcher, which is the one that watches the release window.
+if [ -f tools/seasonal_release_times.py ]; then
+    python3 -u tools/seasonal_release_times.py --check cfsv2 sfsv1 \
+        >> "$LOG" 2>&1 || true
+fi
+
 if [ "$FAILED" != "0" ]; then
     rm -f "$MARK"
     say "a step failed - the mark is cleared so the next run finishes the job"

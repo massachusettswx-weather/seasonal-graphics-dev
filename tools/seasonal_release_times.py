@@ -84,10 +84,24 @@ def load():
 
 
 def save(d):
+    """Write the record - but only when it has changed.
+
+    The daily refresh runs every couple of minutes and it records the
+    arrival times on every run, so a record that was written every time
+    would leave the working tree permanently dirty and put a change into
+    every publish for no reason.
+    """
     os.makedirs(os.path.dirname(FILE), exist_ok=True)
+    text = json.dumps(d, indent=1, sort_keys=True) + "\n"
+    if os.path.exists(FILE):
+        try:
+            if open(FILE).read() == text:
+                return False
+        except OSError:
+            pass
     with open(FILE, "w") as fh:
-        json.dump(d, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+        fh.write(text)
+    return True
 
 
 def entry(d, tag, init):
@@ -98,13 +112,25 @@ def entry(d, tag, init):
 def check(d, tags, init=None):
     """Record what is actually there for each tag.
 
-    A centre whose new init is on disk is SEEN (the first time it was
-    seen is kept); a centre that does not have it is ABSENT (the first
-    time it was missing is kept - that is the lower bound of the
-    arrival, and it is what the delay is measured from).
+    THE C3S CENTRES HAVE A KNOWN RELEASE MOMENT, so an absence means
+    something: the centre was released and its new init has not turned
+    up yet, and the first absence is the lower bound of the arrival.
+    The delay is measured against the NOMINAL moment.
+
+    THE NOAA PRODUCTS ARE DIFFERENT.  Their init comes out of the DATA
+    (fetch_cfsv2.py reads it from the lead months; fetch_sfs.py probes
+    the store for the newest init that opens), so the data is the
+    authority and the clock is only a guide - the CFSv2's December init
+    arrived on 29 November 2026 at 21:33 UTC, two and a half hours
+    BEFORE the 1st of December, and its November one arrived on the
+    11th, ten days after ITS 1st.  So for them the recorder watches for
+    A NEWER INIT THAN THE ONE WE HAD, and records when it turned up.
     """
     at = now()
     for tag in tags:
+        if tag in init_info.NOAA_PRODUCTS:
+            check_noaa(d, tag, at)
+            continue
         want = init or init_info.newest_init(tag)
         m = entry(d, tag, want)
         nominal = init_info.release_when(tag, at)
@@ -113,9 +139,8 @@ def check(d, tags, init=None):
             # an init that is not the newest one any more - its release
             # was in an earlier month
             y, mth = want.split("-")
-            nominal = datetime.datetime(int(y), int(mth),
-                                        init_info.release_day(tag),
-                                        init_info.RELEASE_HOUR_UTC,
+            day, hour = init_info.clock_of(tag)
+            nominal = datetime.datetime(int(y), int(mth), day, hour,
                                         tzinfo=datetime.timezone.utc)
         m["nominal"] = stamp(nominal)
         m.setdefault("first_checked", stamp(at))
@@ -132,6 +157,31 @@ def check(d, tags, init=None):
     return d
 
 
+def check_noaa(d, tag, at):
+    """Record the arrival of a NOAA product's new init.
+
+    The init is whatever the DATA says it is.  When it is newer than
+    the one already recorded, the arrival is now.
+    """
+    have = init_info.recorded_init(tag)
+    if not have:
+        return
+    measured = d.setdefault("measured", {}).setdefault(tag, {})
+    if have in measured and measured[have].get("seen_at"):
+        return                      # already recorded
+    y, mth = have.split("-")
+    day, hour = init_info.clock_of(tag)
+    nominal = datetime.datetime(int(y), int(mth), day, hour,
+                                tzinfo=datetime.timezone.utc)
+    m = entry(d, tag, have)
+    m["nominal"] = stamp(nominal)
+    m["seen_at"] = stamp(at)
+    m["first_checked"] = stamp(at)
+    m["delay_hours"] = round(
+        (at - nominal).total_seconds() / 3600.0, 2)
+    m["from_data"] = True
+
+
 def seed(d, pairs):
     """Record an arrival that was MEASURED, not watched.
 
@@ -139,17 +189,28 @@ def seed(d, pairs):
     arrival times are known exactly and are seeded here - the record
     starts with what we measured rather than with an empty file.
 
-        --seed ecmwf-seas5=2026-11-07T20:52:16Z
+        --seed cfsv2=2026-12@2026-11-29T21:33:54Z
+
+    The format is TAG=INIT@TIMESTAMP.  The init is given because it
+    cannot always be worked out: the CFSv2's December init turned up on
+    29 November, two and a half hours BEFORE its own 1st, so the clock
+    would have said "November".
     """
     at_now = now()
     for pair in pairs:
-        tag, _, when = pair.partition("=")
+        tag, _, rest = pair.partition("=")
         tag = tag.strip()
+        init, _, when = rest.partition("@")
+        if not when:
+            init, when = "", init
         when = when.strip().replace("+00:00", "Z")
         t = parse(when)
-        init = init_info.newest_init(tag, t)
+        init = (init.strip() or init_info.newest_init(tag, t))
         m = entry(d, tag, init)
-        nominal = init_info.release_when(tag, t)
+        y, mth = init.split("-")
+        day, hour = init_info.clock_of(tag)
+        nominal = datetime.datetime(int(y), int(mth), day, hour,
+                                    tzinfo=datetime.timezone.utc)
         m["nominal"] = stamp(nominal)
         m["seen_at"] = stamp(t)
         m["first_checked"] = stamp(t)
@@ -160,14 +221,17 @@ def seed(d, pairs):
 
 
 def show(d):
-    print("THE CALENDAR (the nominal time, from Copernicus):")
+    print("THE CALENDAR (the nominal time):")
     seen_days = {}
     for tag in sorted(init_info.CENTRES):
         centre = init_info.centre_of(tag)
-        seen_days.setdefault(centre, init_info.release_day(tag))
-    for centre, day in sorted(seen_days.items()):
-        print("   %-14s the %2d at %02d UTC" % (centre, day,
-                                                 init_info.RELEASE_HOUR_UTC))
+        seen_days.setdefault(centre, init_info.clock_of(tag))
+    for centre, (day, hour) in sorted(seen_days.items()):
+        print("   %-14s the %2d at %02d UTC" % (centre, day, hour))
+    for tag in sorted(init_info.NOAA_PRODUCTS):
+        day, hour = init_info.clock_of(tag)
+        print("   %-14s the %2d at %02d UTC   (not the C3S archive - it "
+              "has its own release)" % (tag, day, hour))
 
     print("\nWHAT WAS MEASURED (the nominal time and the arrival):")
     measured = d.get("measured") or {}
@@ -180,9 +244,11 @@ def show(d):
             m = measured[tag][init]
             delay = m.get("delay_hours")
             if m.get("seen_at"):
-                print("   %-18s %s  nominal %s  ARRIVED %s  (+%s h)"
+                late = ("+%s h" % delay if delay >= 0
+                        else "%s h EARLY" % (-delay))
+                print("   %-18s %s  nominal %s  ARRIVED %s  (%s)"
                       % (tag, init, m.get("nominal", "?"),
-                         m["seen_at"], delay))
+                         m["seen_at"], late))
             else:
                 print("   %-18s %s  nominal %s  not yet (first looked for "
                       "%s)" % (tag, init, m.get("nominal", "?"),
@@ -213,15 +279,29 @@ def main():
         save(d)
         for pair in args.seed:
             tag = pair.split("=")[0]
-            for init in d["measured"].get(tag, {}):
+            for init in sorted(d["measured"].get(tag, {})):
                 m = d["measured"][tag][init]
-                print("   %-18s %s: arrived %s (+%s h)"
-                      % (tag, init, m.get("seen_at"), m.get("delay_hours")))
+                dl = m.get("delay_hours") or 0
+                late = ("+%s h" % dl if dl >= 0 else "%s h EARLY" % (-dl))
+                print("   %-18s %s: arrived %s (%s from the nominal)"
+                      % (tag, init, m.get("seen_at"), late))
 
     if args.check:
         check(d, args.check, args.init)
         save(d)
         for tag in args.check:
+            if tag in init_info.NOAA_PRODUCTS:
+                # the DATA says which init it is on, and the clock cannot
+                # be trusted to: the CFSv2's December init arrived before
+                # its own 1st
+                want = init_info.recorded_init(tag)
+                measured = d.get("measured", {}).get(tag, {})
+                for init in sorted(measured):
+                    m = measured[init]
+                    state = ("there since %s" % m["seen_at"]
+                             if m.get("seen_at") else "not there yet")
+                    print("   %-18s %s: %s" % (tag, init, state))
+                continue
             want = args.init or init_info.newest_init(tag)
             m = d["measured"][tag][want]
             state = ("there" if m.get("seen_at") else "NOT there yet")

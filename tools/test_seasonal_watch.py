@@ -280,13 +280,70 @@ def test_the_daily_snowfall_is_replaced():
     check("a new init replaces the old one", float(acc[0, 0, 0, 0]), 2.0)
 
 
+def test_the_noaa_clocks():
+    print("== the NOAA products are on their own clocks, not the C3S's")
+    check("the CFSv2 is on the 1st", init_info.clock_of("cfsv2"), (1, 0))
+    check("the SFSv1 is on the 6th", init_info.clock_of("sfsv1"), (6, 0))
+    check("the ECMWF is on the 6th at 12 UTC",
+          init_info.clock_of("ecmwf-seas5"), (6, 12))
+    check("the UKMO is on the 10th at 12 UTC",
+          init_info.clock_of("ukmo-gloseas6"), (10, 12))
+    check("the SFSv1 is not due before the 6th",
+          init_info.due("sfsv1", at(2026, 12, 5, 23)), False)
+    check("the SFSv1 is due on the 6th",
+          init_info.due("sfsv1", at(2026, 12, 6)), True)
+    check("the CFSv2 is not due before the 1st",
+          init_info.due("cfsv2", at(2026, 12, 1, 0, 0)), True)
+    # the C3S centres' clock is untouched
+    check("the ECMWF still moves at 12:00 UTC on the 6th",
+          init_info.newest_init("ecmwf-seas5", at(2026, 11, 6, 11)),
+          "2026-10")
+
+
+def test_the_noaa_recorder():
+    print("== the NOAA arrivals are recorded from the DATA")
+    import tools.seasonal_release_times as rel
+
+    tmp = tempfile.mkdtemp()
+    old = rel.FILE
+    rel.FILE = os.path.join(tmp, "seasonal_release_times.json")
+    real_rec = init_info.recorded_init
+    try:
+        d = rel.load()
+        # the CFSv2 is on the December init and the recorder has never
+        # seen it: the arrival is recorded now, against its own 1st
+        init_info.recorded_init = lambda tag, default=None: (
+            "2026-12" if tag == "cfsv2" else "2026-11")
+        d = rel.check(d, ["cfsv2", "sfsv1"])
+        m = d["measured"]["cfsv2"]["2026-12"]
+        check("the CFSv2's arrival is recorded", bool(m.get("seen_at")), True)
+        check("the CFSv2's nominal is its own 1st",
+              m.get("nominal", "")[:10], "2026-12-01")
+        check("the CFSv2's arrival is flagged as from the data",
+              m.get("from_data"), True)
+        m = d["measured"]["sfsv1"]["2026-11"]
+        check("the SFSv1's arrival is recorded", bool(m.get("seen_at")), True)
+        check("the SFSv1's nominal is the 6th",
+              m.get("nominal", "")[:10], "2026-11-06")
+        # a second look does not move the arrival
+        before = m["seen_at"]
+        d = rel.check(d, ["cfsv1" if False else "sfsv1"])
+        check("the arrival does not move once it is recorded",
+              d["measured"]["sfsv1"]["2026-11"]["seen_at"], before)
+    finally:
+        rel.FILE = old
+        init_info.recorded_init = real_rec
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
     test_due()
     test_next_release()
+    test_the_noaa_clocks()
     test_the_due_list()
     test_the_recorder()
+    test_the_noaa_recorder()
     test_the_pull_files_move()
     test_the_daily_snowfall_is_replaced()
     test_the_fetch_takes_only()
