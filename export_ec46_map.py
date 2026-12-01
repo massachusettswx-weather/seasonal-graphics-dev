@@ -106,6 +106,26 @@ def window_sums(n, length):
     return out
 
 
+def series_run():
+    """-> the run the polar section is on, or "" when there is no series.
+
+    THE MAP AND THE SECTION ARE THE SAME RUN.  That is the one thing
+    this house checks for the EC46: the section is published first and
+    the map follows it, so a map drawn from a different run puts two
+    halves of one product on two different days.
+
+    So the export refuses to draw a map for a run the section is not on.
+    """
+    p = os.path.join(DATA, "polar_ec46_z.json")
+    if not os.path.exists(p):
+        return ""
+    try:
+        rec = (json.load(open(p)).get("ec46") or {})
+    except Exception:
+        return ""
+    return str(rec.get("run") or "")
+
+
 def main():
     import export_snow_map as ESM
     import plot_snow_models as PSM
@@ -128,6 +148,21 @@ def main():
     nlat, nlon = vals.shape[1], vals.shape[2]
     log("the run: %s, %d day(s), grid %dx%d, %s member(s)"
         % (meta.get("init"), len(days), nlat, nlon, meta.get("members")))
+
+    # THE MAP IS DRAWN FOR THE RUN THE SECTION IS ON.  A snowfall file
+    # from an earlier run - the one that is on the disk when the night's
+    # pull has not happened yet - would put the map a day out of date
+    # with the section beside it, and the export says so instead.
+    sec = series_run()
+    mine = str(meta.get("init") or "")[:10]
+    theirs = sec[:10]
+    if theirs and mine and mine != theirs:
+        print("   THE SNOWFALL IS THE %s RUN AND THE POLAR SECTION IS THE %s"
+              % (mine, theirs))
+        print("   RUN - the map is not drawn.  The section is published")
+        print("   first and the map follows it; the night's pull brings")
+        print("   the snowfall up to the section's run.")
+        return 3
 
     # THE HOUSE'S UNITS: inches of snow depth, the 10:1 ratio.
     # A DAY'S SHARE IS A DIFFERENCE OF TWO CUMULATIVE VALUES, and the
