@@ -2787,3 +2787,98 @@ until the route is opened.
   publishes the section before the map, and - on the live tree - that
   **the map's run IS the section's run**.  It failed on the live tree
   when it was written and passed when the map was drawn again.
+
+## ECCC's OWN canSIPS IS ON THE CARD (1 December 2026, 23:30 - 02:00 UTC)
+
+* **THE OWNER'S WORD (30 November 2026):** *"whatever you think its best
+  to get the data out today and in consolidated from (ECCC CanSIPS)"* -
+  the ECCC's own release, out today, consolidated from ECCC's CanSIPS.
+  It is out on both copies.
+
+* **THE ROUTE WAS NOT DEAD - ONE HOST WAS.**  Every Government of Canada
+  host this sandbox names is refused by the TLS gateway (the handshake
+  reads 0 bytes), and the route had never been exercised against the
+  real datamart.  But the **collection's own host**,
+  `hpfx.collab.science.gc.ca`, serves the SAME tree: its listing of
+  `forecast/2026/12` carried the same **1452 files** as
+  `forecast/2026/11` - the same inventory, so the product is whole -
+  and the files' own `Last-Modified` was **12:36:38 GMT on 30 November
+  2026**.  The fetch tries the canonical host first and falls back to
+  the second.
+
+* **THE PRODUCT WAS OUT ON THE DAY.**  ECCC's readme says the forecasts
+  are issued on the first of the month; the measurement says the product
+  for the month M is written on the **LAST DAY of the month before**
+  (the December product at 12:36 GMT on 30 November 2026; the November
+  one at 13:38 on 31 October 2026) - and that is the owner's own
+  "November 30th" ✓.  It is also **ten days** before the C3S archive
+  releases the same two systems on the 10th ✓.
+
+* **THE CARD IS ON 2026-12 AND THE MEAN'S MEMBER IS STILL ON 2026-11.**
+  The card carries ECCC's own product - the forty members, the seven
+  lead months **December 2026 to June 2027** - and the multi-model
+  mean's ECCC member keeps the archive's pooled pair, which arrives on
+  the 10th.  That is the owner's arrangement exactly: *"the C3S mean
+  wouldn't update until the 10th"*.  `audit_inits.py --gate` says
+  **COHERENT**: the card is not one of the six C3S centres, so the six
+  stay together on 2026-11 ✓.
+
+* **THE ROUTE HAD NEVER BEEN EXERCISED, AND IT SHOWED - FIVE FAULTS.**
+  1. **The 850 hPa AirTemp was mixed into the surface temperature**
+     the snow fraction is made of: ECCC publishes the 2 m temperature
+     AND the 850 hPa one under the same variable name, and the release
+     carries both.
+  2. **The leads went one past the list**: P08M through a list of eight
+     leads ("more than eight" instead of "eight or more").
+  3. **The GRIB values come back FLAT** - one long array of the grid,
+     row by row, with the longitude varying fastest - and were taken
+     for a field; the latitudes and the longitudes come back the same
+     way, so the grid's edges are the first row and the first column.
+  4. **The baseline was ERA5's CONUS climatology for a global model**
+     (the file list started at the CONUS one), and the interpolation
+     matched each SOURCE longitude to its own nearest target, so its
+     index pointed past the end of the source's own 240 longitudes.
+  5. **The sea surface temperature carries no level segment** in its
+     name ("..._SeaSfcHeight-Geoid_LatLon1.0_P00M.grib2"), so a
+     level-qualified pattern found nothing and the card's own SST was
+     never fetched - which left the ARCHIVE's SST in the card's
+     directory and the audit rightly complained about two inits on one
+     card.
+
+* **THE CARD'S INIT IS THE PRODUCT'S MONTH (2026-12), not the
+  initialization day.**  ECCC's own GRIBs carry the reference date of
+  the forecast's FIRST MONTH (the datamart's file names are `202612_`
+  and the messages are stamped 2026-12-01), so the card's init is
+  "2026-12" and the note says the rest: that the members are
+  initialized on the last day of the month before, that the product was
+  written on 30 November 2026 at 12:36 UTC, and that the mean waits
+  for the 10th.
+
+* **THE PANELS.**  "ECCC canSIPS Snowfall Total - December 2026",
+  "Init 2026-12-01 00Z - 40-member ensemble mean - 1 deg x 1 deg grid -
+  lead month 1 - inches" ✓; the total's caption reads "Total
+  accumulation 12/01/2026 to 07/01/2027" ✓ (the window is the panels'
+  own, and this card's first lead month is a month after the others').
+  The November 2026 anomaly panel, which belonged to the archive's
+  release, is cleared away ✓.
+
+* **THE ANOMALY BASELINE IS ERA5's, AND THE FIGURE SAYS SO** ✓ - the
+  same declared approximation the CFSv2 card carries.  The model's own
+  1991-2020 hindcast is the better baseline and the `--hindcast` path
+  is written, but it is a one-off pull of thirty years of forty
+  members for every lead (about 1.7 GB) and **it is not yet correct**:
+  it builds a climatology of the PRECIPITATION and never applies the
+  model's own temperature, and it used the base URL that is now a
+  list.  It must not be run until it does.
+
+* **THE PUBLISH RETRY TOOK THE WHOLE REGISTRY.**  When the remote moves
+  under a publish, the retry takes the remote's registry so that the
+  OTHER run's entry survives - and the model THIS run had advanced went
+  back with it: the ECCC card was put back to 2026-11 while its panels
+  were the 2026-12 ones.  The registry is **merged per model** now, and
+  for each model the entry with the **newer init** wins
+  (`tools/merge_registry.py`) ✓.  The same retry also puts the tree
+  back on the remote's history, which for the operational site means
+  the working tree ends up on the OPS repository's commits: the tree
+  has to be put back on the development copy by hand afterwards
+  (`git reset --hard <the dev commit>`) ✓.
