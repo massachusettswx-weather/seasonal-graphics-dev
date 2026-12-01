@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Update log &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
 <link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html">
-<link rel="stylesheet" href="assets/css/style.css?v=20261201000119"><link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/css/style.css?v=20261201001736"><link rel="icon" href="favicon.ico">
 
 <script>
 /* the theme is read back before anything is drawn, so a dark screen never
@@ -20,7 +20,7 @@
   <span class="sub">ECMWF SEAS5 &amp; C3S seasonal systems &middot; December 2026 &amp; November 2026 inits &middot; <strong>DEVELOPMENT COPY</strong></span>
   <span class="spacer"></span>
   <button class="themebtn" id="themebtn" type="button">Dark</button>
-  <a href="https://github.com/massachusettswx-weather/seasonal-graphics" target="_blank"
+  <a href="https://github.com/massachusettswx-weather/seasonal-graphics-dev.git" target="_blank"
      rel="noopener">GitHub</a>
 </header>
 <nav class="tabs"><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/">Home</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/model.html">Model</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/snow.html">Snowfall</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/spv.html">Stratosphere</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/enso.html">ENSO</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/maps.html">Maps</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html" class="active">Update log</a><a href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/traffic.html">Traffic</a></nav>
@@ -33,20 +33,80 @@
   <p class="lead">Every published version of this site and what changed in it.
   The versions are the site's own builds and the commits that carried them; the
   notes are the repository's, so what the log says is what was done.</p>
-  <div class="logmeta">This build: <strong>20261130235917</strong> &middot; 2026-11-30 &middot;
-    commit <span class="logsha">2ca41ac</span> &middot; 362 version(s) in the log</div>
+  <div class="logmeta">This build: <strong>20261201001736</strong> &middot; 2026-12-01 &middot;
+    commit <span class="logsha">92c6f76</span> &middot; 374 version(s) in the log</div>
 </div>
 <div class="card" id="loglist">
 <div class="logentry">
-  <div class="loghead"><span class="logver">20261130235634</span>
+  <div class="loghead"><span class="logver">20261201001654</span>
+    <span class="logdate">1 December 2026</span>
+    <span class="logsha">92c6f76</span></div>
+  <h3>The ECCC's snowfall on the HOUSE'S snow rule</h3><p class='logdetail'>The card derived its snowfall with its own rule - half snow only at -5 degC - and the card's numbers came out about half of every other card's for the same month, so a reader comparing the ECCC with the ECMWF on the same map was comparing two rules and not two forecasts. The rule is the house's now: one at or below -1 degC, half at 0 degC, none at or above +1 degC - the same as the ERA5 route's.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261201000403</span>
+    <span class="logdate">1 December 2026</span>
+    <span class="logsha">3504ed7</span></div>
+  <h3>The card's old November panel, cleared away</h3><p class='logdetail'>The card's months are December 2026 to June 2027 now, and the anomaly panel for November 2026 belonged to the archive's release that the card carried before. It is not named by the registry and it is not shown.</p><ul class='logchanges'><li><span class='logsha'>8b75319</span> The publish retry merges the registry, model by model &mdash; When the remote has moved under a publish, the retry took the remote's registry WHOLE, so that the other run's entry survives - and the model THIS run had advanced went back with it. On 1 December 2026 that put the ECCC card back to the archive's 2026-11 release while its panels were the 2026-12 ones, and the site's card and its own data disagreed about the month.</li><li><span class='logsha'>cb4cb1b</span> The state: ECCC's own canSIPS on the card, and the route to it</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261201000200</span>
+    <span class="logdate">1 December 2026</span>
+    <span class="logsha">d112d76</span></div>
+  <h3>The site: the ECCC card on ECCC's own 2026-12 product</h3><p class='logdetail'>The card's entry is this run's; the other entries are the ones the nightly jobs published while this run was working (the EPS's 2026-11-30 run and the EC46's 2026-11-28 run), so nothing is put back.</p>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130235955</span>
     <span class="logdate">30 November 2026</span>
-    <span class="logsha">2ca41ac</span></div>
-  <h3>ECCC's own canSIPS on the card: the 2026-12 product</h3><p class='logdetail'>The card now carries ECCC's own release - the forty members, the seven lead months from December 2026 - and the multi-model mean's ECCC member keeps the archive's pooled pair, which arrives on the 10th. The panels are drawn, the map is exported, the registry carries the card's own init, and the audit says COHERENT: the card on 2026-12 and the mean's member on 2026-11.</p>
+    <span class="logsha">bd167e4</span></div>
+  <h3>Publish the site (after the remote moved under this run)</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130213816</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">2896226</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130213803</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">0b546f1</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130213403</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">ed15144</span></div>
+  <h3>The EC46's map label: the 2026-11-28 run</h3><ul class='logchanges'><li><span class='logsha'>521a518</span> The EC46's map label: the picker follows the run the map is drawn from &mdash; The maps page's model picker is built from docs/data/maps_index.json, and only export_snow_map.py wrote that file - so the EC46's own export drew a new run while the picker kept naming the old one: the map and its section a day apart, which is the thing this house checks for.</li><li><span class='logsha'>8f5d2fa</span> The EC46 job: the credentials come back with the packages &mdash; The python packages are put back after a sandbox rebuild because they disappear; the credentials were not, and they are gitignored too, so a rebuilt sandbox produced a night that fetched nothing and published nothing - the fetch could not ask the store for a run without a key.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130213141</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">60bb255</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130212207</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">f8a6dab</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130212148</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">170b69d</span></div>
+  <h3>The ECMWF EC46 polar-cap section: the 2026-11-28 run</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130210531</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">8b72d6b</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130203419</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">703cccb</span></div>
+  <h3>the polar cap: the archive of earlier runs</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261130203358</span>
+    <span class="logdate">30 November 2026</span>
+    <span class="logsha">12b3161</span></div>
+  <h3>The ECMWF EPS polar-cap section: the 2026-11-30 run</h3>
 </div><div class="logentry">
   <div class="loghead"><span class="logver">20261130191555</span>
     <span class="logdate">30 November 2026</span>
     <span class="logsha">bca2599</span></div>
-  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>71c9777</span> The state: the EC46's map and its section were two days apart &mdash; The measurement, the cause (the jobs state, whose first entry is the oldest run the site ever had), the polar fetch that could not finish a run that was cut short, the run's own parser and its ':0Z' cycle, the nightly job that published the map before the section and could hold the owner's window up, and the test that now holds the two halves of the product to the same run.</li><li><span class='logsha'>eef0f73</span> ECCC's own canSIPS on the card, and the route to it &mdash; THE ROUTE WAS NOT DEAD, ONLY ONE HOST WAS. Every Government of Canada host that this sandbox names is refused by the TLS gateway - the handshake reads 0 bytes - but the collection's own host serves the same tree, and the December product was on it at 12:36:38 GMT on 30 November 2026: the same 1452 files as the November product, so it is whole. The fetch tries the canonical host first and falls back to the second.</li></ul>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>71c9777</span> The state: the EC46's map and its section were two days apart &mdash; The measurement, the cause (the jobs state, whose first entry is the oldest run the site ever had), the polar fetch that could not finish a run that was cut short, the run's own parser and its ':0Z' cycle, the nightly job that published the map before the section and could hold the owner's window up, and the test that now holds the two halves of the product to the same run.</li></ul>
 </div><div class="logentry">
   <div class="loghead"><span class="logver">20261130191548</span>
     <span class="logdate">30 November 2026</span>
