@@ -214,15 +214,27 @@ def lead_month(init, k):
     return (y, m)
 
 
-def snow_fraction(temp, below=273.15):
+def snow_fraction(temp, below=273.15, band=2.0):
     """The fraction of the month that is cold enough to snow.
 
-    THE APPROXIMATION IS DECLARED: the fraction of the MONTHLY MEAN
-    2 m temperature below freezing, where the ERA5 route uses the
-    fraction of the day's six-hourly steps.  The model's own
-    temperature is used, not ERA5's, so the pattern is the model's own.
+    THE HOUSE'S RULE, THE SAME ONE EVERY OTHER CARD USES: one at or
+    below -1 degC, half at 0 degC, none at or above +1 degC (the ERA5
+    route's `clip(0.5 - (tmean - T0) / SNOW_BAND, 0, 1)` with a band of
+    two).
+
+    The rule here used to be its own - `clip((273.15 - t) / 10, 0, 1)`,
+    half snow only at -5 degC - and the card's snowfall came out about
+    HALF of every other card's for the same month, so a reader comparing
+    the ECCC with the ECMWF on the same map was comparing two rules and
+    not two forecasts.  A card that is not the house's rule is not a
+    card of this site.
+
+    The approximation that remains is declared: the fraction comes from
+    the MONTHLY MEAN 2 m temperature, where the ERA5 route uses the
+    fraction of the day's six-hourly steps.  The model's own temperature
+    is used, not ERA5's, so the pattern is the model's own.
     """
-    return np.clip((below - temp) / 10.0, 0.0, 1.0)
+    return np.clip(0.5 - (temp - below) / band, 0.0, 1.0)
 
 
 def pack(values, months, lat, lon):
