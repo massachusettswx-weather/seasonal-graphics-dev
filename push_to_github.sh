@@ -97,6 +97,17 @@ if [ "$TARGET" = "prod" ]; then
   # its tab and its files are in the operational build.
   SKIP_MAPS=0
   echo ">> target: the OPERATIONAL site (${SITE_URL})"
+  # THE OPERATIONAL SITE CAN BE PAUSED.  The owner's word (1 December
+  # 2026): "Pause all ops and lock site down from the public view for
+  # now."  The mark at the root of the repository (OPS_PAUSED) stops the
+  # publication here, and says why, instead of a job in the night
+  # quietly putting a locked site back on the public.
+  if [ -f "$HERE/OPS_PAUSED" ]; then
+    echo "!! THE OPERATIONAL SITE IS PAUSED (the OPS_PAUSED mark at the root"
+    echo "   of the repository).  Nothing is published there." >&2
+    echo "   The development copy is not affected." >&2
+    exit 4
+  fi
 else
   REPO="$DEV_REPO_NAME"
   # The account that OWNS the development copy.  It is the account whose

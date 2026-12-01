@@ -82,6 +82,17 @@ FILES = ("docs/assets/polar/polar_cap_gefsv12.png",
          "docs/model.html", "docs/snow.html", "docs/spv.html")
 # the live site: a push to it needs the approval flags
 OPERATIONAL_REPO = ("massachusettswx-weather", "seasonal-graphics")
+# THE OPERATIONAL SITE CAN BE PAUSED.  The mark at the root of the
+# repository (OPS_PAUSED) stops every publication to it, so the owner can
+# take the site off the public for a while without the night jobs
+# quietly putting it back.
+OPS_MARK = "OPS_PAUSED"
+
+
+def ops_paused(root=None):
+    """-> True when the operational site is paused."""
+    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.exists(os.path.join(root, OPS_MARK))
 # THE LENGTH OF THE FORECAST SERIES THE PUBLISHER NEEDS.
 #
 # The GEFSv12's 00Z cycle carries 35 days (f012 to f840).  The DAILY values
@@ -414,6 +425,15 @@ def push_to(target, args):
     if args.prod and remote_repo(url) != OPERATIONAL_REPO:
         say("   the remote is %s, which is not the operational site." % url)
         return 2
+    # THE OPERATIONAL SITE IS PAUSED.  The owner's word (1 December 2026):
+    # "Pause all ops and lock site down from the public view for now."
+    # The mark at the root of the repository says so, and every
+    # publication to the operational site stops here and says why.
+    if args.prod and ops_paused():
+        say("   THE OPERATIONAL SITE IS PAUSED (the OPS_PAUSED mark at the")
+        say("   root of the repository).  Nothing is published there.")
+        say("   The development copy is not affected.")
+        return 4
     token = token_for(target)
     if "github.com" in url and not token:
         say("   there is no GitHub token - nothing is pushed.")

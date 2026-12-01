@@ -1,0 +1,30 @@
+# THE OPERATIONAL SITE IS PAUSED.
+
+The owner's word (1 December 2026): *"Pause all ops and lock site down
+from the public view for now."*
+
+The operational site - github.com/massachusettswx-weather/seasonal-graphics
+and the pages it serves - is off the public while the figures are being
+put right.  On the same evening the operational repository was made
+private and its GitHub Pages site was switched off, so the public URL
+answers 404 and the files themselves cannot be read.
+
+WHAT THIS FILE DOES.  Every publication to the operational site checks
+for it and stops:
+
+  * tools/publish_polar_subseasonal.py's push_to() - the one gate all
+    the narrow publishers (the EC46's section, the EPS's, the GEFSv12's
+    and the polar archive) go through;
+  * push_to_github.sh - the general publisher, for a --prod run.
+
+The development copy keeps updating.  That is where the work happens,
+and it is behind its own password gate.
+
+TO RESUME.  Delete this file.  The operational repository has to be
+made public again and its Pages site switched back on - one API call
+each - and the site has to be published there once, which is
+`./push_to_github.sh --prod --approved`.
+
+This file is a MARK, not a switch: it is here so that a job that runs
+in the night says why it stopped, instead of publishing a site the
+owner has locked down.

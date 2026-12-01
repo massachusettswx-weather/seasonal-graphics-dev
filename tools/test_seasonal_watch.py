@@ -764,6 +764,33 @@ def test_the_polar_sections_are_current():
                   os.path.getmtime(chart) >= os.path.getmtime(src), True)
 
 
+def test_the_ops_site_is_paused():
+    print("== the operational site is paused")
+    # THE OWNER'S WORD (1 December 2026): "Pause all ops and lock site
+    # down from the public view for now."  The mark at the root of the
+    # repository is what every publication to the operational site checks,
+    # and it has to be checked by BOTH of them - the narrow publishers
+    # and the general one.
+    mark = os.path.join(ROOT, "OPS_PAUSED")
+    check("the pause is marked", os.path.exists(mark), True)
+    src = open(os.path.join(ROOT, "tools", "publish_polar_subseasonal.py"),
+               encoding="utf-8").read()
+    check("the narrow publishers check the mark",
+          "ops_paused()" in src, True)
+    src2 = open(os.path.join(ROOT, "push_to_github.sh"),
+                encoding="utf-8").read()
+    check("the general publisher checks the mark",
+          "OPS_PAUSED" in src2, True)
+    # AND IT REALLY STOPS A PUBLICATION.
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import publish_polar_subseasonal as P
+        check("the mark is seen by the publishers",
+              P.ops_paused(ROOT), True)
+    except Exception as e:
+        check("the publishers can be read", str(e)[:60], "")
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -781,6 +808,7 @@ def main():
     test_the_ec46_is_one_run()
     test_the_anomaly_baseline()
     test_the_polar_sections_are_current()
+    test_the_ops_site_is_paused()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))
