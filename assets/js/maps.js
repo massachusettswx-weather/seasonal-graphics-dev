@@ -46,6 +46,14 @@
      d3's rotate() puts (-lambda, -phi) at the centre */
   var GLOBE_ROT = [95, -35];
 
+  /* WHAT THE ANOMALY BUTTON SAYS WHEN THE MODEL SAYS NOTHING.
+     Most seasonal models are measured against their own hindcast
+     climate, so this is the honest default - and the page's own button
+     carries the same words, so the two agree before any model is
+     picked.  A card whose baseline is ERA5's says so in its manifest,
+     and the button takes that label instead. */
+  var ANOM_BUTTON_LABEL = "Anomaly vs the model's own climate";
+
   var state = {view: "globe", rot: GLOBE_ROT.slice(),
                /* THE WINDOW THE RUN IS READ IN.  A seasonal model is
                   read in its lead months (1) or in the house's own
@@ -815,7 +823,13 @@
           b.style.display = mine ? "" : "none";
           b.classList.toggle("on", mine && w === state.win);
         });
-        /* THE ANOMALY'S BUTTON SAYS WHAT IT IS MEASURED AGAINST. */
+        /* THE ANOMALY'S BUTTON SAYS WHAT IT IS MEASURED AGAINST.
+           THE LABEL IS SET EVERY TIME, NOT ONLY WHEN THE MODEL HAS ONE.
+           It used to be written only when the manifest carried a label,
+           so a model with its own hindcast kept the label of the ERA5
+           card that was on the map before it - the button said "Anomaly
+           vs the ERA5 climate" for a model measured against its own
+           hindcast. */
         var ab = document.querySelectorAll("#snowfield button");
         Array.prototype.forEach.call(ab, function (b) {
           if (b.dataset.field !== "anom") { return; }
@@ -829,7 +843,7 @@
             b.style.opacity = "";
             b.title = d.anom_note || "";
           }
-          if (d.anom_label) { b.textContent = d.anom_label; }
+          b.textContent = d.anom_label || ANOM_BUTTON_LABEL;
         });
         if (d.anom_available === false && state.field === "anom") {
           state.field = "total";
