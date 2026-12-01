@@ -1664,12 +1664,12 @@
    ],
    "run": "20261201 00Z",
    "polar": {
-    "file": "assets/polar/polar_cap_eps.png?v=20261201121232",
+    "file": "assets/polar/polar_cap_eps.png?v=20261201122514",
     "caption": "Polar cap (60-90N) geopotential height anomaly - ECMWF EPS.",
     "ok": true
    },
    "polar_sectors": {
-    "file": "assets/polar/polar_sectors_eps.png?v=20261201121232",
+    "file": "assets/polar/polar_sectors_eps.png?v=20261201122514",
     "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - ECMWF EPS."
    },
    "snow_ok": false,
