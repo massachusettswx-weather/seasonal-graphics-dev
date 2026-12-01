@@ -9,6 +9,7 @@ Run after any re-render:  python3 build_registry.py
 import os, re, json, shutil, time
 
 import init_info
+from snow_baseline import clim_baseline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
@@ -20,6 +21,28 @@ ENSODIR = os.path.join(SITE, "assets", "enso")
 os.makedirs(ENSODIR, exist_ok=True)
 SPVDIR = os.path.join(ASSETS, "spv")
 DATA = os.path.join(SITE, "data")
+MDIR = os.path.join(HERE, "data", "models")
+
+
+def anomaly_baseline(tag):
+    """What this card's anomaly is measured against, in the card's words.
+
+    THE CAPTION USED TO SAY "anomaly vs this model's own hindcast
+    climate" for every model, and that is a lie for the two cards whose
+    baseline is ERA5's (a declared approximation, because the model has
+    no hindcast of its own).  The declaration is read out of the
+    climatology file's own metadata - the same place the map's legend and
+    the panel's descriptor read it from, so the three cannot drift apart.
+    """
+    d = os.path.join(MDIR, tag)
+    cg = os.path.join(d, "snowfall_hindcast.grib")
+    if not os.path.exists(cg):
+        cg = os.path.join(d, "snowfall_hindcast.npz")
+    b = clim_baseline(cg)
+    if b and b.get("caption"):
+        return b["caption"]
+    return "anomaly vs this model's own hindcast climate"
+
 
 FULLMONTHS = ["January", "February", "March", "April", "May", "June", "July",
               "August", "September", "October", "November", "December"]
@@ -459,14 +482,15 @@ def main():
         if d.get("anom"):
             rev = {v: k for k, v in MONTH_ABBR.items()}   # full -> abbr
             bybase = {}
+            abase = anomaly_baseline(tag)
             for (mon, yr, fn) in sorted(d["anom"],
                                         key=lambda a: (a[1], list(MONTH_ABBR).index(rev[a[0]]))):
                 info = info_of_file(fn)
                 fr = {
                     "label": info["label"] or ("%s %d" % (mon, yr)),
                     "file": copy(os.path.join(OUT, fn), os.path.join(MAPDIR, fn)),
-                    "caption": "Lead month %d - anomaly vs this model's own "
-                               "hindcast climate, in inches." % info["lead"]}
+                    "caption": "Lead month %d - %s, in inches." % (info["lead"],
+                                                                  abase)}
                 frames.append(fr)
                 bybase[fn] = fr
         if frames:

@@ -479,16 +479,17 @@ SITE_URL = os.environ.get(
 SITE_REPO_URL = os.environ.get(
     "SITE_REPO_URL", "https://github.com/massachusettswx-weather/seasonal-graphics")
 SITE_DEV = os.environ.get("SITE_DEV", "") not in ("", "0", "no", "false")
-# THE INTERACTIVE MAPS ARE A DEVELOPMENT-COPY FEATURE.
+# THE INTERACTIVE MAPS GO TO THE OPERATIONAL SITE TOO.
 #
-# The owner's word (29 November 2026): "we need to push everything we've
-# done except interactive maps to ops page".  The Maps page, its tab and its
-# assets therefore stay on the development copy, and the operational build
-# leaves them out.
+# The owner's word (29 November 2026) was "we need to push everything
+# we've done except interactive maps to ops page", and the Maps page, its
+# tab and its assets stayed on the development copy.  On 1 December 2026
+# the owner said the opposite - "no interactive maps yet on ops site" -
+# and the operational build now carries them.
 #
-# SKIP_MAPS=1 is the switch.  It removes the page, the tab and the files
-# the page needs - so a build that skips the maps does not leave a stale
-# copy of them behind either.
+# SKIP_MAPS=1 is still the switch, and it removes the page, the tab and
+# the files the page needs - so a build that skips the maps does not
+# leave a stale copy of them behind either.
 SKIP_MAPS = os.environ.get("SKIP_MAPS", "") not in ("", "0", "no", "false")
 # the marker that says "this is not the operational site".  The browser tab
 # can only carry plain text; the header line can be marked up.
@@ -835,7 +836,9 @@ def build_home(reg):
 <div class="grid c3">%s</div>
 <div class="card">
   <p class="note">Snowfall is accumulated snow in inches.
-  Anomalies are computed against each model's own hindcast climate.
+  Anomalies are computed against each model's own hindcast climate, or against
+  ERA5's 1991&ndash;2020 snowfall climatology where the model has no hindcast of its own
+  &mdash; a declared approximation.
   The 10&nbsp;hPa charts show every ensemble member, the ensemble mean, the
   ERA5 daily climatology with 10&ndash;90th and 30&ndash;70th percentile bands,
   the 1959&ndash;2020 record bounds and the model's own climate mean where
@@ -860,7 +863,9 @@ def build_model_page(reg):
 
 <div class="card">
   <p class="note">Snowfall is accumulated snow in inches.
-  Anomalies are measured against the model's own hindcast climate.
+  Anomalies are measured against the model's own hindcast climate, or against
+  ERA5's 1991&ndash;2020 snowfall climatology where the model has no hindcast of its own
+  &mdash; a declared approximation.
   The 10&nbsp;hPa chart shows every ensemble member, the ensemble mean, the
   ERA5 1991&ndash;2020 daily climatology with 10&ndash;90th and 30&ndash;70th
   percentile bands, the 1959&ndash;2020 record bounds and the model's own
@@ -951,7 +956,9 @@ def build_snow(reg):
   <p class="lead">Accumulated snowfall over the continental United States, in
   inches, on a 0&ndash;300&nbsp;in colour scale. Each model is shown over the
   lead months its own forecast covers, with the season cut at 01 July 2027.
-  Anomalies are measured against the model's own hindcast climate.</p>
+  Anomalies are measured against the model's own hindcast climate, or against
+  ERA5's 1991&ndash;2020 snowfall climatology where the model has no hindcast of its own
+  &mdash; a declared approximation. Each card says which one it uses.</p>
   <div class="picker">
     <label for="modelSel">Model</label>
     <select id="modelSel" class="ctrl">%s</select>
@@ -977,7 +984,8 @@ def build_snow(reg):
   <h2 class="sec">Monthly anomaly</h2>
   <p class="lead">Drag the bar to step through the lead months. Values are
   the anomaly against the model's own hindcast climate, in the units selected
-  above.</p>
+  above &mdash; or against ERA5's 1991&ndash;2020 snowfall climatology, a declared
+  approximation, where the model has no hindcast of its own.</p>
   <div class="stage"><img id="anomImg" alt="Monthly snowfall anomaly"></div>
   <div class="slider">
     <span class="frameLabel" id="anomLabel">&mdash;</span>
@@ -1479,7 +1487,12 @@ def build_maps_page(reg):
   run, so it is read in 5-day and 7-day windows, and its anomaly is
   measured against ERA5's own climate - which is a declared
   approximation, because the EC46 has no hindcast of its own. The map
-  says so on the legend.</p>
+  says so on the legend.<br><br>
+  Two of the seasonal cards have no hindcast of their own either - ECCC's
+  canSIPS and NOAA's CFSv2 - and their anomaly is measured against
+  ERA5's 1991-2020 snowfall climatology, which is a declared approximation. Every
+  card says which baseline it uses, on the panel, on the card and on the
+  map's legend.</p>
   <div class="mapviews" id="mapviews">
     <button data-view="flat">2D Map</button>
     <button data-view="globe" class="active">3D Globe</button>

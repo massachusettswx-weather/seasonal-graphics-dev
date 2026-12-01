@@ -1001,10 +1001,12 @@
       var s = man.anom_scale || 10;
       lo.textContent = "-" + s + " in";
       hi.textContent = "+" + s + " in";
-      /* WHAT THE ANOMALY IS MEASURED AGAINST.  Every seasonal model is
-         measured against its own hindcast climate; the EC46 has no
-         hindcast, so the manifest says what stands in for it - and says
-         that it is an approximation. */
+      /* WHAT THE ANOMALY IS MEASURED AGAINST.  Most seasonal models are
+         measured against their own hindcast climate, but not all of them
+         have one: where the baseline is ERA5's, the manifest says so and
+         says that it is a declared approximation.  The legend used to
+         claim a hindcast for every model, and that was a lie on the two
+         cards whose baseline is ERA5's. */
       cap.textContent = (man.anom_note
         ? "Snowfall anomaly " + man.anom_note + " (" + man.name + "), inches"
         : "Snowfall anomaly against the model's own hindcast climate (" +

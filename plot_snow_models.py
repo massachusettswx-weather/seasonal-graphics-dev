@@ -199,6 +199,15 @@ def latlon_to_ij(lat, lon, lats, lons):
     return i, j
 
 
+# WHAT THE ANOMALY IS MEASURED AGAINST.
+#
+# The declaration lives in snow_baseline.py, which is where the routes
+# that fetch a model write it into the climatology file's metadata.  The
+# renderer reads it back from there, so the panel's descriptor and the
+# map's legend cannot drift apart.
+from snow_baseline import ERA5_BASELINE, clim_baseline   # noqa: E402,F401
+
+
 def read_any(path):
     """GRIB or npz -> list of (step, (year, month), lat, lon, values).
 
@@ -414,6 +423,13 @@ def main():
         if not os.path.exists(fg):
             print("skip %s (no snowfall)" % tag)
             continue
+        # WHAT THE ANOMALY IS MEASURED AGAINST.  The declaration comes
+        # from the climatology file itself, so a card whose baseline is
+        # ERA5's (a declared approximation) says so on the panel instead
+        # of claiming a hindcast the model does not have.
+        base = clim_baseline(cg)
+        anom_caption = (base["caption"] if base
+                        else "anomaly vs %s hindcast climate" % name)
         name = meta.get("name", tag)
         init = meta.get("init") or init_info.recorded_init(tag)
         # THE MONTH OF THE INIT IS ALWAYS THE FIFTH AND SIXTH CHARACTERS -
@@ -569,9 +585,9 @@ def main():
             draw_map(os.path.join(OUT, af),
                      "%s Snowfall Anomaly  %s %d" % (name, MONTH_NAMES[m - 1], y),
                      "Init %s · %d-member ensemble mean%s · lead month %d · "
-                     "anomaly vs %s hindcast climate · %s" % (
+                     "%s · %s" % (
                          initlabel, int(meta.get("members", len(by_step[yms[0]]))),
-                         resnote, lead, name, unit_label()),
+                         resnote, lead, anom_caption, unit_label()),
                      a, X, Y, in_us, relief, states, provs, countries,
                      acmap, anorm, ANOM_LEVELS * unit_mult(),
                      "Snowfall anomaly (%s)" % unit_label(),

@@ -66,6 +66,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)          # tools/seasonal_release_times.py
+from snow_baseline import ERA5_BASELINE   # noqa: E402
 DATA = os.path.join(HERE, "data")
 MDIR = os.path.join(DATA, "models")
 TAG = "eccc-cansips"
@@ -545,19 +546,39 @@ def fetch(init=None, do_hindcast=False):
     if do_hindcast:
         clim = hindcast_climatology(init, months, lat, lon)
     if clim is None:
-        clim = era5_climatology(lo, la, months)
+        # THE GRID THE BASELINE IS BUILT ON IS THE DATAMART'S OWN GRID -
+        # THE SAME ONE THE FORECAST IS PACKED ON.
+        #
+        # The baseline used to be built on the grid pack() had just
+        # REWRITTEN (the pack returns the latitudes descending), and then
+        # packed again with the datamart's own ascending latitudes.  That
+        # is two flips where there should be one, so the baseline ended up
+        # on the NORTHERN hemisphere's values sitting over the SOUTHERN
+        # one's places - and the anomaly panel came out blank, because the
+        # ERA5 snowfall the mask looks for was nowhere to be found.
+        #
+        # The hindcast route above is given the same grid, and so is this
+        # one: `lat` and `lon` are the datamart's own, untouched by the
+        # pack of the forecast.
+        clim = era5_climatology(lon, lat, months)
         note = ("the anomaly is against ERA5's 1991-2020 climatology - an "
                 "approximation, until the model's own hindcast is pulled "
                 "(--hindcast)")
+        # THE DECLARATION THE FIGURES READ.  The baseline is ERA5's, not
+        # the model's own, and the map's legend, the panel's descriptor
+        # and the card's caption all have to say so - they read it from
+        # here, so the three of them can never drift apart.
+        baseline = ERA5_BASELINE
     else:
         note = "the anomaly is against the model's own 1991-2020 hindcast"
+        baseline = None
     if clim is not None:
         packed, la, lo = pack(clim, months, lat, lon)
         np.savez_compressed(os.path.join(d, "snowfall_hindcast.npz"),
                             months=np.array(["%04d-%02d" % mm for mm in months]),
                             values=packed, lat=la, lon=lo,
                             meta=np.array(json.dumps(
-                                dict(init=label, note=note))))
+                                dict(init=label, note=note, baseline=baseline))))
 
     # the sea surface temperature the ENSO plume is built on
     if sst:
@@ -601,11 +622,75 @@ def fetch(init=None, do_hindcast=False):
     return 0
 
 
+def rebuild_clim(init=None):
+    """Rebuild the anomaly baseline alone, from what is already here.
+
+    THE BASELINE IS LOCAL.  It is ERA5's climatology, read from
+    data/era5_snow_clim_arco_global.npz, and the only thing it needs from
+    the datamart is the grid - which is in the cache, because the
+    forecast was fetched from the same place.
+
+    So a fault in the baseline can be repaired without pulling the
+    forecast again: the grid comes from the cached file and the baseline
+    is built on it.
+
+    usage: python3 fetch_eccc_cansips.py --clim-only
+    """
+    d = os.path.join(MDIR, TAG)
+    sp = os.path.join(DATA, "models_fetched.json")
+    st = json.load(open(sp)) if os.path.exists(sp) else {}
+    label = (init or st.get(TAG, {}).get("init") or "")
+    if not label:
+        print("no init is known - pass --init")
+        return 1
+
+    # THE GRID, FROM THE CACHE.
+    lat = lon = None
+    cache = os.path.join(CACHE, "forecast", label.replace("-", ""))
+    for root, _dirs, files in os.walk(cache):
+        for fn in sorted(files):
+            if not fn.endswith(".grib2"):
+                continue
+            la, lo, _recs = decode(os.path.join(root, fn))
+            if la is not None:
+                lat, lon = la, lo
+                break
+        if lat is not None:
+            break
+    if lat is None:
+        print("no cached datamart file to read the grid from (%s)" % cache)
+        return 1
+    log("the grid: %d latitudes, %d longitudes (ascending)"
+        % (len(lat), len(lon)))
+
+    y, m = int(label[:4]), int(label[5:7])
+    months = [lead_month((y, m), k) for k in range(LEADS)]
+    clim = era5_climatology(lon, lat, months)
+    if clim is None:
+        print("no ERA5 climatology to build the baseline from")
+        return 1
+    packed, la, lo = pack(clim, months, lat, lon)
+    np.savez_compressed(os.path.join(d, "snowfall_hindcast.npz"),
+                        months=np.array(["%04d-%02d" % mm for mm in months]),
+                        values=packed, lat=la, lon=lo,
+                        meta=np.array(json.dumps(
+                            dict(init=label,
+                                 note=("the anomaly is against ERA5's 1991-2020 "
+                                      "climatology - an approximation, until "
+                                      "the model's own hindcast is pulled "
+                                      "(--hindcast)"),
+                                 baseline=ERA5_BASELINE))))
+    log("the baseline is rebuilt on the datamart's own grid")
+    return 0
+
+
 def main():
     do_hindcast = "--hindcast" in sys.argv
     init = None
     if "--init" in sys.argv:
         init = sys.argv[sys.argv.index("--init") + 1]
+    if "--clim-only" in sys.argv:
+        return rebuild_clim(init)
     return fetch(init, do_hindcast)
 
 

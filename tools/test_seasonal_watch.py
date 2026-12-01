@@ -408,6 +408,53 @@ def test_the_eccc_route():
     check("the wind panel knows where its wind comes from",
           "init_info.WIND_SOURCE" in src, True)
 
+    # THE BASELINE AND THE FORECAST MUST BE ON THE SAME GRID.
+    #
+    # The baseline used to be built on the grid pack() had just rewritten
+    # and then packed again with the datamart's own latitudes: two flips
+    # where there should be one.  The ERA5 snowfall then sat over the
+    # wrong hemisphere, the mask found nothing where the snow was, and
+    # the anomaly panel came out blank.
+    fp = os.path.join(ROOT, "data", "models", "eccc-cansips",
+                       "snowfall_monthly.npz")
+    cp = os.path.join(ROOT, "data", "models", "eccc-cansips",
+                       "snowfall_hindcast.npz")
+    if os.path.exists(fp) and os.path.exists(cp):
+        f = np.load(fp, allow_pickle=True)
+        c = np.load(cp, allow_pickle=True)
+        check("the forecast and the baseline share their grid",
+              (tuple(np.asarray(f["lat"]).shape),
+               tuple(np.asarray(f["lon"]).shape)),
+              (tuple(np.asarray(c["lat"]).shape),
+               tuple(np.asarray(c["lon"]).shape)))
+        check("the forecast and the baseline share their latitudes",
+              np.allclose(np.asarray(f["lat"], float),
+                          np.asarray(c["lat"], float)), True)
+        # THE DECEMBER FIELDS MUST AGREE ON WHERE THE SNOW IS.
+        fm = [str(x) for x in f["months"]]
+        cm = [str(x) for x in c["months"]]
+        if "2026-12" in fm and "2026-12" in cm:
+            fi = fm.index("2026-12")
+            ci = cm.index("2026-12")
+            a = np.asarray(f["values"], float)[0, fi]
+            b = np.asarray(c["values"], float)[0, ci]
+            lat = np.asarray(f["lat"], float)
+            nh = lat > 20.0
+            av = a[nh].ravel()
+            bv = b[nh].ravel()
+            if av.std() > 0 and bv.std() > 0:
+                r = float(np.corrcoef(av, bv)[0, 1])
+                check("the baseline lies where the forecast's snow lies",
+                      r > 0.3, True)
+            # AND THE BASELINE MUST NOT BE NEARLY EMPTY OVER THE CONUS,
+            # WHICH IS WHAT A FLIPPED GRID LOOKS LIKE.
+            lon = np.asarray(f["lon"], float)
+            box = np.ix_(np.where((lat >= 25) & (lat <= 50))[0],
+                         np.where((lon >= 235) & (lon <= 290))[0])
+            check("the baseline over the CONUS is not empty",
+                  float(np.asarray(b)[box].mean()) >
+                  0.5 * float(np.asarray(a)[box].mean()), True)
+
 
 def test_the_ec46_map():
     """The EC46 on the interactive map: the route, the baseline, the page.
@@ -617,6 +664,71 @@ def test_the_ec46_is_one_run():
               man.get("init"), (rec.get("run") or " ")[:10])
 
 
+def test_the_anomaly_baseline():
+    print("== what the anomaly is measured against")
+    from snow_baseline import ERA5_BASELINE, clim_baseline
+
+    # THE DECLARATION IS IN THE CLIMATOLOGY FILE'S OWN METADATA.
+    p = os.path.join(ROOT, "data", "models", "eccc-cansips",
+                     "snowfall_hindcast.npz")
+    if os.path.exists(p):
+        b = clim_baseline(p)
+        check("the ECCC's climatology declares its baseline",
+              (b or {}).get("kind"), "era5")
+        check("the ECCC's declaration names ERA5",
+              "ERA5" in ((b or {}).get("note") or ""), True)
+    # A MODEL WITH ITS OWN HINDCAST DECLARES NOTHING: the default
+    # wording is the honest one for it.
+    p2 = os.path.join(ROOT, "data", "models", "cmcc-sps4",
+                      "snowfall_hindcast.grib")
+    if os.path.exists(p2):
+        check("a C3S hindcast declares nothing", clim_baseline(p2), None)
+
+    # THE MAP'S MANIFEST CARRIES IT: the legend must not claim a hindcast
+    # the model does not have.
+    mp = os.path.join(ROOT, "docs", "data", "snowmap_eccc-cansips.json")
+    if os.path.exists(mp):
+        man = json.load(open(mp))
+        check("the ECCC's map names its baseline",
+              "ERA5" in (man.get("anom_note") or ""), True)
+        check("the ECCC's map's button says so",
+              "ERA5" in (man.get("anom_label") or ""), True)
+    mp2 = os.path.join(ROOT, "docs", "data", "snowmap_cmcc-sps4.json")
+    if os.path.exists(mp2):
+        man2 = json.load(open(mp2))
+        check("a model with its own hindcast claims nothing",
+              man2.get("anom_note"), None)
+
+    # THE CARD'S CAPTION SAYS THE SAME THING AS THE MAP.
+    rp = os.path.join(ROOT, "docs", "data", "models.json")
+    if os.path.exists(rp):
+        reg = json.load(open(rp))
+        for tag, want_era5 in (("eccc-cansips", True), ("cmcc-sps4", False)):
+            m = [x for x in reg.get("models", []) if x.get("id") == tag]
+            if not m:
+                continue
+            caps = [f.get("caption", "") for f in m[0].get("frames", [])]
+            if not caps:
+                continue
+            says_era5 = any("ERA5" in c for c in caps)
+            check("the %s card's caption %s ERA5" % (
+                tag, "names" if want_era5 else "does not name"), says_era5,
+                want_era5)
+            if not want_era5:
+                check("the %s card still claims its own hindcast" % tag,
+                      any("this model's own hindcast climate" in c
+                          for c in caps), True)
+
+    # AND THE SOURCE THAT DRAWS THE LEGEND FALLS BACK ONLY WHEN THERE IS
+    # NOTHING TO SAY.
+    js = open(os.path.join(ROOT, "assets", "js", "maps.js"),
+              encoding="utf-8").read()
+    check("the legend reads the manifest's note",
+          "man.anom_note" in js, True)
+    check("the legend's fallback names the model's own hindcast",
+          "the model's own hindcast climate" in js, True)
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -632,6 +744,7 @@ def main():
     test_the_eccc_route()
     test_the_ec46_map()
     test_the_ec46_is_one_run()
+    test_the_anomaly_baseline()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))

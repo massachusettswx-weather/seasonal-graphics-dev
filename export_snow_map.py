@@ -529,6 +529,10 @@ def main():
         if not has_clim:
             print("  %s: no hindcast climate - the anomaly cannot be drawn"
                   % tag, flush=True)
+        # and what it is, when it is not the model's own: the two cards
+        # with no hindcast of their own measure against ERA5's, which is
+        # a declared approximation and has to be named on the map.
+        base = PSM.clim_baseline(cg) if has_clim else None
 
         monthly_in = []
         labels = []
@@ -741,9 +745,20 @@ def main():
                                  PSM.ANOM_LEVELS * PSM.unit_mult()),
             "anom_scale": float(scale),
             "anom_available": bool(has_clim),
+            # WHAT THE ANOMALY IS MEASURED AGAINST.  The legend used to
+            # say "the model's own hindcast climate" for every model, and
+            # that is a lie for the two cards whose baseline is ERA5's
+            # (a declared approximation).  The declaration is read out of
+            # the climatology file's own metadata, so the map, the panel
+            # and the card all say the same thing.  A model with no
+            # declaration is measured against its own hindcast, and the
+            # legend's default wording is right for it.
             "months": files,
             "total": dict({"total": fn_t, "anom": fn_a}, **total_range),
         }
+        if base:
+            out["anom_label"] = base["label"]
+            out["anom_note"] = base["note"]
         path = os.path.join(OUT, "snowmap_%s.json" % tag)
         with open(path, "w") as f:
             json.dump(out, f)

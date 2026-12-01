@@ -89,11 +89,13 @@ if [ "$TARGET" = "prod" ]; then
   SITE_URL="https://massachusettswx-weather.github.io/seasonal-graphics/"
   SITE_REPO_URL="https://github.com/massachusettswx-weather/seasonal-graphics"
   SITE_DEV=0
-  # THE INTERACTIVE MAPS STAY ON THE DEVELOPMENT COPY.  The owner's word
-  # (29 November 2026): "we need to push everything we've done except
-  # interactive maps to ops page".  The build leaves the Maps page, its tab
-  # and its files out of the operational site.
-  SKIP_MAPS=1
+  # THE INTERACTIVE MAPS GO TO THE OPERATIONAL SITE TOO.  They were kept
+  # off it on the owner's word of 29 November 2026 ("we need to push
+  # everything we've done except interactive maps to ops page"); on 1
+  # December 2026 the owner said the opposite - "no interactive maps yet
+  # on ops site" - and that is what the site does now.  The Maps page,
+  # its tab and its files are in the operational build.
+  SKIP_MAPS=0
   echo ">> target: the OPERATIONAL site (${SITE_URL})"
 else
   REPO="$DEV_REPO_NAME"
