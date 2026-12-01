@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Update log &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
 <link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html">
-<link rel="stylesheet" href="assets/css/style.css?v=20261201024532"><link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/css/style.css?v=20261201024701"><link rel="icon" href="favicon.ico">
 
 <script>
 /* the theme is read back before anything is drawn, so a dark screen never
@@ -33,11 +33,26 @@
   <p class="lead">Every published version of this site and what changed in it.
   The versions are the site's own builds and the commits that carried them; the
   notes are the repository's, so what the log says is what was done.</p>
-  <div class="logmeta">This build: <strong>20261201001736</strong> &middot; 2026-12-01 &middot;
-    commit <span class="logsha">92c6f76</span> &middot; 374 version(s) in the log</div>
+  <div class="logmeta">This build: <strong>20261201024701</strong> &middot; 2026-12-01 &middot;
+    commit <span class="logsha">9661949</span> &middot; 377 version(s) in the log</div>
 </div>
 <div class="card" id="loglist">
 <div class="logentry">
+  <div class="loghead"><span class="logver">20261201024609</span>
+    <span class="logdate">1 December 2026</span>
+    <span class="logsha">9661949</span></div>
+  <h3>The ECCC's anomaly, on the right grid</h3>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261201001807</span>
+    <span class="logdate">1 December 2026</span>
+    <span class="logsha">ff47b25</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>5564e3f</span> The state: the ECCC's card was on its own snow rule</li><li><span class='logsha'>8bfe476</span> The ECCC's baseline on the forecast's own grid, and the map on ops &mdash; THE BLANK PANEL. The ECCC's anomaly panels came out empty, and so did its anomaly on the interactive map. The baseline was ERA5's snowfall climatology, built on the grid pack() had just rewritten and then packed again with the datamart's own latitudes - two flips where there should be one - so the northern hemisphere's snowfall sat over the southern hemisphere's places. The mask that hides the places a model expects no snow then found nothing where the snow was, and the panel was white.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261201001800</span>
+    <span class="logdate">1 December 2026</span>
+    <span class="logsha">b5991cd</span></div>
+  <h3>The ECCC's snowfall on the house's snow rule</h3>
+</div><div class="logentry">
   <div class="loghead"><span class="logver">20261201001654</span>
     <span class="logdate">1 December 2026</span>
     <span class="logsha">92c6f76</span></div>

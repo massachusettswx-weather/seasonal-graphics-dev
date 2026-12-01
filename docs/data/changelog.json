@@ -1,10 +1,47 @@
 {
  "current": {
-  "version": "20261201001736",
-  "sha": "92c6f76",
+  "version": "20261201024701",
+  "sha": "9661949",
   "date": "2026-12-01"
  },
  "entries": [
+  {
+   "version": "20261201024609",
+   "date": "2026-12-01",
+   "sha": "9661949",
+   "subject": "The ECCC's anomaly, on the right grid",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201001807",
+   "date": "2026-12-01",
+   "sha": "ff47b25",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5564e3ff70880d4cc9d26967dc73a9d505dcebd7",
+     "date": "2026-12-01",
+     "subject": "The state: the ECCC's card was on its own snow rule",
+     "detail": ""
+    },
+    {
+     "sha": "8bfe476cf67d94584e218b199e5c452389fb8efd",
+     "date": "2026-12-01",
+     "subject": "The ECCC's baseline on the forecast's own grid, and the map on ops",
+     "detail": "THE BLANK PANEL. The ECCC's anomaly panels came out empty, and so did its anomaly on the interactive map. The baseline was ERA5's snowfall climatology, built on the grid pack() had just rewritten and then packed again with the datamart's own latitudes - two flips where there should be one - so the northern hemisphere's snowfall sat over the southern hemisphere's places. The mask that hides the places a model expects no snow then found nothing where the snow was, and the panel was white."
+    }
+   ]
+  },
+  {
+   "version": "20261201001800",
+   "date": "2026-12-01",
+   "sha": "b5991cd",
+   "subject": "The ECCC's snowfall on the house's snow rule",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261201001654",
    "date": "2026-12-01",
