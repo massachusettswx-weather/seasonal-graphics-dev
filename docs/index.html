@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
 <link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/">
-<link rel="stylesheet" href="assets/css/style.css?v=20261201001803"><link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/css/style.css?v=20261201024532"><link rel="icon" href="favicon.ico">
 
 <script>
 /* the theme is read back before anything is drawn, so a dark screen never
@@ -100,7 +100,9 @@
 </a></div>
 <div class="card">
   <p class="note">Snowfall is accumulated snow in inches.
-  Anomalies are computed against each model's own hindcast climate.
+  Anomalies are computed against each model's own hindcast climate, or against
+  ERA5's 1991&ndash;2020 snowfall climatology where the model has no hindcast of its own
+  &mdash; a declared approximation.
   The 10&nbsp;hPa charts show every ensemble member, the ensemble mean, the
   ERA5 daily climatology with 10&ndash;90th and 30&ndash;70th percentile bands,
   the 1959&ndash;2020 record bounds and the model's own climate mean where
