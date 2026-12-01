@@ -326,10 +326,24 @@ def write_index(tags, state):
     index = []
     for tag in keep:
         meta = state.get(tag, {})
+        # THE NAME AND THE INIT OF A MODEL THAT IS NOT A SEASONAL ONE.
+        # The fetch state knows the seasonal models; the EC46 is a 46-day
+        # run and has no entry there, so the picker was calling it
+        # "ec46" with no init.  Its own manifest knows both.
+        name = meta.get("name")
+        init = meta.get("init", "")
+        if not name or not init:
+            try:
+                man = json.load(open(os.path.join(OUT,
+                                                 "snowmap_%s.json" % tag)))
+                name = name or man.get("name")
+                init = init or man.get("init", "")
+            except Exception:
+                pass
         index.append({"tag": tag,
                       "name": "C3S Multi-Model Mean" if tag == "c3s-multi"
-                      else meta.get("name", tag),
-                      "init": meta.get("init", "")})
+                      else (name or tag),
+                      "init": init})
 
     # THE ORDER OF THE PICKER IS THE ORDER THE PAGE OPENS IN: the page
     # loads the FIRST model in this file, so the multi-model mean has to

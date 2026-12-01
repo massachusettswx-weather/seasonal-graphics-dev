@@ -151,6 +151,12 @@ fi
 # the build, for THIS target
 # ----------------------------------------------------------------------
 echo ">> building the site for this target"
+# THE POLAR-CAP SECTIONS ARE REDRAWN FROM THE SERIES FIRST.  The
+# registry copies them into the site, and a chart left over from an
+# earlier cycle would overwrite the published one with a day-old
+# run - and with holes in its forecast half.
+python3 -u build_polar_charts.py | sed 's/^/   /'
+
 # The registry carries the version string that busts the browser's cache on
 # every asset URL, so it is rebuilt first: a re-rendered figure then gets a
 # new URL instead of being served from the cache.

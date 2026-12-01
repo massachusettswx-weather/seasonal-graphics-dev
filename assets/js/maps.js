@@ -815,6 +815,12 @@
            model are the ones that are shown. */
         var isWindows = (d.kind === "windows");
         state.win = isWindows ? (d.window_lengths || [5])[0] : 1;
+        /* A RUN READ IN WINDOWS OPENS ON A WINDOW, NOT ON THE RUN'S
+           WHOLE TOTAL.  The total belongs to no window at all: it is
+           the 46 days added together, and a reader who has just been
+           offered "5-day" and "7-day" is looking for a window.  The
+           total is still on the timeline, one click away. */
+        if (isWindows) { state.month = 0; }
         var wbtns = document.querySelectorAll("#snowwindow button");
         Array.prototype.forEach.call(wbtns, function (b) {
           var w = parseInt(b.dataset.window, 10);
@@ -1510,6 +1516,16 @@
            map moves to the first month that has one */
         if (state.win === 3 && !monthHasWindow(state.month)) {
           state.month = firstWindowMonth();
+        }
+        /* THE SAME FOR A RUN READ IN ITS OWN WINDOWS.  The EC46's run
+           total is the 46 days added together; it belongs to no 5-day
+           and no 7-day window, so a map that kept drawing it while the
+           timeline said "28 Nov - 2 Dec" was drawing the wrong field.
+           Picking the window the run is read in puts the map on the
+           first window of that list. */
+        var man2 = state.manifest;
+        if (man2 && man2.kind === "windows" && state.month < 0) {
+          state.month = 0;
         }
         /* a different list of windows is a different set of entries, so
            the month has to be one the new list has */

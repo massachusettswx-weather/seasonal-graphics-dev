@@ -729,6 +729,41 @@ def test_the_anomaly_baseline():
           "the model's own hindcast climate" in js, True)
 
 
+def test_the_polar_sections_are_current():
+    print("== the polar-cap sections are on the run they say")
+    import plot_polar_cap as PPC
+
+    sp = os.path.join(ROOT, "data", "polar_charts_state.json")
+    if not os.path.exists(sp):
+        print("   (no record of what was drawn - the sections have not been"
+              " drawn on this machine)")
+        return
+    state = json.load(open(sp))
+    rp = os.path.join(ROOT, "docs", "data", "models.json")
+    reg = json.load(open(rp)) if os.path.exists(rp) else {"models": []}
+    cards = {m.get("id"): m for m in reg.get("models", [])}
+
+    def digits(s):
+        return "".join(ch for ch in str(s or "") if ch.isdigit())[:8]
+
+    for tag, rec in sorted(state.items()):
+        run = digits(rec.get("run"))
+        card = cards.get(tag)
+        if card and run and digits(card.get("init")):
+            check("the %s section and its card are on the same day" % tag,
+                  run == digits(card.get("init")), True)
+        # AND THE CHART MUST BE AT LEAST AS NEW AS THE SERIES IT WAS
+        # DRAWN FROM.  A chart left over from an earlier cycle is a day
+        # out of date - and the forecast half of it had holes in it,
+        # because that run had only just been fetched.
+        src = PPC.cache_for(tag)
+        chart = os.path.join(ROOT, "docs", "assets", "polar",
+                             "polar_cap_%s.png" % tag)
+        if os.path.exists(src) and os.path.exists(chart):
+            check("the %s section is newer than its series" % tag,
+                  os.path.getmtime(chart) >= os.path.getmtime(src), True)
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -745,6 +780,7 @@ def main():
     test_the_ec46_map()
     test_the_ec46_is_one_run()
     test_the_anomaly_baseline()
+    test_the_polar_sections_are_current()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))

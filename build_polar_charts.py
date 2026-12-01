@@ -12,6 +12,7 @@ extended range - and a system with no series is not drawn.
     here, so it cannot be left behind on the site.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -28,7 +29,23 @@ MODELS = [
     ("ecmwf-seas5", "ECMWF SEAS5", "SEAS5"),
     ("gefsv12", "NOAA GEFSv12", "GEFSv12"),
     ("ec46", "ECMWF EC46", "EC46"),
+    ("eps", "ECMWF EPS", "EPS"),
 ]
+
+# WHAT WAS DRAWN, AND FROM WHICH RUN.
+#
+# The general build copies these charts into the site, and the copy is
+# only as good as the file it copies: a chart left over from an earlier
+# run overwrote the published one with an older cycle - the EC46's
+# section said "2026-11-27 00Z" while the site's own card said the
+# 28th, and the forecast half of it had holes in it because that run
+# had only just been fetched.
+#
+# So the run each chart was drawn from is written down here, and the
+# check in tools/test_seasonal_watch.py compares it with the series and
+# with the card.  A chart that is a day out of date is a fault the
+# tests can see.
+STATE = os.path.join(HERE, "data", "polar_charts_state.json")
 
 # the charts that used to be here and are not any more
 RETIRED = ["meteo-france-s9"]
@@ -55,8 +72,28 @@ def tags():
     return out, any_file
 
 
+def series_run(tag):
+    """-> the run a system's own series is on, and the days it covers.
+
+    It is the same file the plotter reads, so the record written down is
+    the record of what was drawn.
+    """
+    import plot_polar_cap as PPC
+    p = PPC.cache_for(tag)
+    if not os.path.exists(p):
+        return None
+    try:
+        d = json.load(open(p))
+    except Exception:
+        return None
+    rec = d.get(tag) or {}
+    times = rec.get("times") or []
+    return {"run": rec.get("run", ""),
+            "first": times[0] if times else "",
+            "last": times[-1] if times else ""}
+
+
 def remove_retired():
-    """Take out the charts of the systems that are no longer shown."""
     for tag in RETIRED:
         for p in (os.path.join(OUT, "polar_cap_%s.png" % tag),
                   os.path.join(HERE, "docs", "assets", "polar",
@@ -69,6 +106,12 @@ def remove_retired():
 def main():
     remove_retired()
     have, any_file = tags()
+    state = {}
+    if os.path.exists(STATE):
+        try:
+            state = json.load(open(STATE))
+        except Exception:
+            state = {}
     for tag, label, short in MODELS:
         if tag not in have:
             # No series on this machine.  The chart that is already published
@@ -88,6 +131,12 @@ def main():
         if r.returncode != 0:
             print("   the %s section failed: %s"
                   % (tag, (r.stderr or "").strip().splitlines()[-1][:160]))
+        # WHAT THIS CHART WAS DRAWN FROM.
+        rec = series_run(tag)
+        if rec:
+            state[tag] = rec
+            print("   the %s section is the %s run (%s to %s)"
+                  % (tag, rec.get("run"), rec.get("first"), rec.get("last")))
         # the same section split into the North Pacific and the North
         # Atlantic, when the sector means are on disk
         args2 = [sys.executable, "-u", "plot_polar_sectors.py", tag, label]
@@ -97,6 +146,9 @@ def main():
         out2 = (r2.stdout or "").strip().splitlines()
         for line in out2[-2:]:
             print("   %s" % line)
+    if state:
+        with open(STATE, "w") as f:
+            json.dump(state, f, indent=1, sort_keys=True)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,15 @@ fi
 echo ">> rendering SPV panels"
 python3 build_spv_panels.py
 
+# THE POLAR-CAP SECTIONS ARE REDRAWN FROM THE SERIES BEFORE THE SITE
+# IS BUILT.  The registry copies them into the site, and the copy is
+# only as good as the file it copies: a chart left over from an
+# earlier cycle overwrote the published EC46 section with an older
+# run - a day out of date, and with holes in its forecast half,
+# because that run had only just been fetched.
+echo ">> drawing the polar-cap sections"
+python3 build_polar_charts.py
+
 echo ">> rebuilding the registry"
 python3 build_registry.py
 

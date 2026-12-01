@@ -1,134 +1,89 @@
-"""Drive the EC46 on the maps page in a browser and report what a reader gets.
+"""Drive the EC46 on the interactive map and report what the reader gets.
 
     python3 tools/probe_ec46_map.py [url]
 
-The EC46 is the one model that is not a seasonal system: a 46-day run,
-read in 5-day and 7-day windows, with its anomaly measured against
-ERA5's own climate.  So the probe checks the things that are different
-about it:
-
-* the WINDOW BUTTONS: the Month and 3-month buttons go away, and the
-  5-day and 7-day ones come in their place
-* the TIMELINE: one button per window of the chosen length, and the
-  run's total
-* the LEGEND: what the anomaly is measured against, and the range the
-  field on the map actually reaches
-* THE MAP: does the field paint at all
-* the CONSOLE: does anything throw
+The EC46 is a 46-day run, so the map reads it in 5-day and 7-day
+windows.  This picks it, walks the windows, reads the legend and the
+controls, and takes a picture of each - an EC46 that is drawn on the
+wrong grid, with the wrong window or with an empty anomaly looks fine
+in the manifest and wrong on the page.
 """
 import asyncio
-import glob
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from probe_gate import open_gated                        # noqa: E402
+
 URL = sys.argv[1] if len(sys.argv) > 1 else \
     "https://massachusettswx-weather.github.io/seasonal-graphics-dev/maps.html"
-
-
-def chrome():
-    for p in sorted(glob.glob("/root/.cache/ms-playwright/chromium-*/chrome-linux*/chrome")):
-        return p
-    return None
+OUT = os.path.join(ROOT, "output")
 
 
 async def main():
     from playwright.async_api import async_playwright
-    out = {}
+    os.makedirs(OUT, exist_ok=True)
+    errs = []
     async with async_playwright() as pw:
-        br = await pw.chromium.launch(executable_path=chrome(),
-                                      args=["--use-gl=swiftshader",
-                                            "--enable-unsafe-swiftshader"])
-        pg = await br.new_page(viewport={"width": 1600, "height": 1000})
-        errs = []
+        br, pg = await open_gated(pw, URL)
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errs.append("pageerror: %s" % e))
-        await pg.goto(URL, wait_until="networkidle", timeout=90000)
-        await pg.wait_for_timeout(3000)
-
-        out["models"] = await pg.evaluate(
-            "() => [].slice.call(document.querySelectorAll('#snowModel option'))"
-            ".map(function (o) { return o.value; })")
-
-        # pick the EC46
-        await pg.evaluate("""() => {
-          var s = document.getElementById('snowModel');
-          for (var i = 0; i < s.options.length; i++) {
-            if (s.options[i].value === 'ec46') { s.selectedIndex = i; break; }
-          }
-          s.dispatchEvent(new Event('change'));
-        }""")
-        await pg.wait_for_timeout(4000)
-
-        out["windows"] = await pg.evaluate("""() => {
-          return [].slice.call(document.querySelectorAll('#snowwindow button'))
-            .map(function (b) {
-              return {label: b.textContent, w: b.dataset.window,
-                      shown: b.style.display !== 'none', on: b.classList.contains('on')};
-            });
-        }""")
-        out["fields"] = await pg.evaluate("""() => {
-          return [].slice.call(document.querySelectorAll('#snowfield button'))
-            .map(function (b) { return {label: b.textContent, on: b.classList.contains('on')}; });
-        }""")
-        out["timeline"] = await pg.evaluate(
-            "() => [].slice.call(document.querySelectorAll('#maptimeline .tlbtn'))"
-            ".map(function (b) { return b.textContent; })")
-        out["legend_total"] = await pg.evaluate(
-            "() => document.getElementById('maplegend') ? "
-            "document.getElementById('maplegend').innerText : null")
-
-        # the first window of the timeline, and then the 7-day windows
-        btns = await pg.query_selector_all("#maptimeline .tlbtn")
-        if len(btns) > 1:
-            await btns[1].click()
-            await pg.wait_for_timeout(2500)
-            out["legend_window"] = await pg.evaluate(
-                "() => document.getElementById('maplegend') ? "
-                "document.getElementById('maplegend').innerText : null")
-        await pg.evaluate("""() => {
-          var b = document.querySelector('#snowwindow button[data-window="7"]');
-          if (b) { b.click(); }
-        }""")
-        await pg.wait_for_timeout(3000)
-        out["timeline_7day"] = await pg.evaluate(
-            "() => [].slice.call(document.querySelectorAll('#maptimeline .tlbtn'))"
-            ".map(function (b) { return b.textContent; })")
-        out["state_7day"] = await pg.evaluate("""() => {
-          var s = window.__maps;
-          return {win: s.win, month: s.month, tag: s.tag,
-                  hasRaster: !!s.raster,
-                  rasterSize: s.raster ? (s.raster.w + 'x' + s.raster.h) : null,
-                  window: s.manifest ? (s.manifest.kind || 'months') : null};
-        }""")
-        # the anomaly, and what the legend says it is measured against
-        await pg.evaluate("""() => {
-          var b = document.querySelector('#snowfield button[data-field="anom"]');
-          if (b) { b.click(); }
-        }""")
         await pg.wait_for_timeout(2500)
-        out["legend_anom"] = await pg.evaluate(
-            "() => document.getElementById('maplegend') ? "
-            "document.getElementById('maplegend').innerText : null")
-        # does the map actually have paint on it?  The map is drawn on a
-        # WebGL canvas, so the picture is read from a screenshot.
-        shot = await pg.screenshot()
-        try:
-            from PIL import Image
-            import io
-            im = Image.open(io.BytesIO(shot)).convert("RGB")
-            colours = im.getcolors(maxcolors=1000000)
-            out["canvas"] = {"distinct_colours": len(colours) if colours else None,
-                             "size": list(im.size)}
-        except Exception as e:
-            out["canvas"] = {"error": str(e)[:120]}
-        out["console"] = errs
+
+        await pg.select_option("#snowModel", "ec46")
+        await pg.wait_for_timeout(3000)
+
+        ctl = await pg.evaluate("""() => {
+          var wins = [].slice.call(document.querySelectorAll('#snowwindow button'))
+                        .map(b => [b.dataset.window, b.textContent.trim(),
+                                   b.style.display !== 'none']);
+          var tl = [].slice.call(document.querySelectorAll('#maptimeline button, #maptimeline .tl'))
+                      .map(b => b.textContent.trim()).slice(0, 14);
+          var b = document.querySelector('#snowfield button[data-field="anom"]');
+          return {windows: wins, timeline: tl,
+                  anomButton: b ? b.textContent.trim() : null,
+                  anomTitle: b ? b.getAttribute('title') : null};
+        }""")
+        print("the window buttons:")
+        for w, t, shown in ctl["windows"]:
+            print("   %s-day  %-10s %s" % (w, t, "shown" if shown else "hidden"))
+        print("the timeline: %s" % ctl["timeline"])
+        print("the anomaly button: %s" % ctl["anomButton"])
+
+        # THE FIELDS, one window at a time.
+        for length in ("5", "7"):
+            await pg.click('#snowwindow button[data-window="%s"]' % length)
+            await pg.wait_for_timeout(2500)
+            for field in ("total", "anom"):
+                await pg.click('#snowfield button[data-field="%s"]' % field)
+                await pg.wait_for_timeout(2500)
+                got = await pg.evaluate("""() => {
+                  var box = document.getElementById('maplegend');
+                  var wrap = box ? box.querySelector('div') : null;
+                  var cap = wrap ? wrap.querySelector('div:last-child') : null;
+                  var ends = box ? [].slice.call(box.querySelectorAll('.ends span'))
+                                    .map(s => s.textContent) : [];
+                  var on = document.querySelector('#snowfield button.on');
+                  return {cap: cap ? cap.textContent.trim() : null,
+                          ends: ends,
+                          field: on ? on.textContent.trim() : null,
+                          note: (document.getElementById('mapnote')||{}).innerText};
+                }""")
+                path = os.path.join(OUT, "probe_ec46_w%s_%s.png" % (length, field))
+                await pg.screenshot(path=path)
+                print("\n%s-day %s" % (length, field))
+                print("   the legend: %s" % (got["cap"] or "")[:200])
+                print("   the scale : %s" % got["ends"])
+                if got["note"]:
+                    print("   the note  : %s" % got["note"][:160])
+
+        print("\nconsole errors: %d" % len(errs))
+        for e in errs[:8]:
+            print("   %s" % e[:200])
         await br.close()
-    print(json.dumps(out, indent=1))
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    asyncio.run(main())
