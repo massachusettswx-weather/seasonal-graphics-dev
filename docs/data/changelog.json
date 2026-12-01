@@ -1,10 +1,80 @@
 {
  "current": {
-  "version": "20261201024701",
-  "sha": "9661949",
+  "version": "20261201032053",
+  "sha": "ab36333",
   "date": "2026-12-01"
  },
  "entries": [
+  {
+   "version": "20261201031821",
+   "date": "2026-12-01",
+   "sha": "708e661",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-29 cycle",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ab36333cdf4622246cbc43b8bb8ab6e981cf97fb",
+     "date": "2026-12-01",
+     "subject": "The operational site is paused, and the mark says so",
+     "detail": "The owner's word (1 December 2026): \"Pause all ops and lock site down from the public view for now.\""
+    }
+   ]
+  },
+  {
+   "version": "20261201031118",
+   "date": "2026-12-01",
+   "sha": "c8820f7",
+   "subject": "The polar-cap sections, redrawn from their series",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201030900",
+   "date": "2026-12-01",
+   "sha": "f5ad3f4",
+   "subject": "The EC46's map and section: the run they say, and the window they show",
+   "detail": "THE MAP WAS DRAWING THE RUN'S TOTAL. A run read in windows opens on the run's whole total, and picking the 5-day or the 7-day window left it there - so the map showed 46 days of snowfall under a timeline that said '28 Nov - 2 Dec', and the legend quoted the total's range. A run read in windows now opens on its first window, and picking the other window length moves the map with it.",
+   "changes": []
+  },
+  {
+   "version": "20261201025551",
+   "date": "2026-12-01",
+   "sha": "760db38",
+   "subject": "The development copy's password gate is back on",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201025322",
+   "date": "2026-12-01",
+   "sha": "8f06554",
+   "subject": "The anomaly button's label is set every time",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201024732",
+   "date": "2026-12-01",
+   "sha": "940f400",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "940f40087d47c13186acff1a095b5761c6618e8a",
+     "date": "2026-12-01",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261201024726",
+   "date": "2026-12-01",
+   "sha": "7619475",
+   "subject": "The ECCC's baseline on the forecast's own grid",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261201024609",
    "date": "2026-12-01",
