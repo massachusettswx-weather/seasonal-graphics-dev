@@ -539,136 +539,141 @@
   {
    "id": "eccc-cansips",
    "name": "ECCC canSIPS",
-   "note": "Environment Canada canSIPS \u00b7 40-member multi-model ensemble \u00b7 ECCC's own release, issued on the 1st of the month \u00b7 CanESM5.1p1bc and GEM5.2-NEMO, twenty members each. Both systems run on the same grid and the same lead months, so every panel on this card is the mean over all forty members. ECCC's own product carries no upper-air field and no Nino indices of its own, so this card's 10 hPa wind and its ENSO plume are the C3S archive's release of the same two systems \u2014 the one of the 10th \u2014 while the snowfall follows ECCC's own release on the 1st.",
+   "note": "Environment Canada canSIPS \u00b7 40-member multi-model ensemble \u00b7 ECCC's own release, init 1 Dec 2026 \u00b7 written on the last day of the month before the forecast starts (measured: the December product was written on 30 November 2026 at 12:36 UTC) and ten days before the C3S archive releases the same two systems on the 10th \u00b7 CanESM5.1p1bc and GEM5.2-NEMO, twenty members each. Both systems run on the same grid and the same lead months, so every panel on this card is the mean over all forty members. ECCC's own product carries no upper-air field and no Nino indices of its own, so this card's 10 hPa wind and its ENSO plume are the C3S archive's release of the same two systems \u2014 the one of the 10th \u2014 while the snowfall follows ECCC's own release.",
    "members": 40,
-   "init": "2026-11",
+   "init": "2026-12",
    "total": {
-    "file": "assets/maps/snow_eccc-cansips_total_run_in.png?v=20261130191552",
-    "caption": "Total accumulation 11/01/2026 to 06/01/2027, in inches."
+    "file": "assets/maps/snow_eccc-cansips_total_run_in.png?v=20261201000119",
+    "caption": "Total accumulation 12/01/2026 to 07/01/2027, in inches."
    },
    "months": [
     {
-     "label": "November 2026",
-     "file": "assets/maps/snow_eccc-cansips_month01_in.png?v=20261130191552",
+     "label": "December 2026",
+     "file": "assets/maps/snow_eccc-cansips_month01_in.png?v=20261201000119",
      "caption": "Lead month 1 - inches."
     },
     {
-     "label": "December 2026",
-     "file": "assets/maps/snow_eccc-cansips_month02_in.png?v=20261130191552",
+     "label": "January 2027",
+     "file": "assets/maps/snow_eccc-cansips_month02_in.png?v=20261201000119",
      "caption": "Lead month 2 - inches."
     },
     {
-     "label": "January 2027",
-     "file": "assets/maps/snow_eccc-cansips_month03_in.png?v=20261130191552",
+     "label": "February 2027",
+     "file": "assets/maps/snow_eccc-cansips_month03_in.png?v=20261201000119",
      "caption": "Lead month 3 - inches."
     },
     {
-     "label": "February 2027",
-     "file": "assets/maps/snow_eccc-cansips_month04_in.png?v=20261130191552",
+     "label": "March 2027",
+     "file": "assets/maps/snow_eccc-cansips_month04_in.png?v=20261201000119",
      "caption": "Lead month 4 - inches."
     },
     {
-     "label": "March 2027",
-     "file": "assets/maps/snow_eccc-cansips_month05_in.png?v=20261130191552",
+     "label": "April 2027",
+     "file": "assets/maps/snow_eccc-cansips_month05_in.png?v=20261201000119",
      "caption": "Lead month 5 - inches."
     },
     {
-     "label": "April 2027",
-     "file": "assets/maps/snow_eccc-cansips_month06_in.png?v=20261130191552",
+     "label": "May 2027",
+     "file": "assets/maps/snow_eccc-cansips_month06_in.png?v=20261201000119",
      "caption": "Lead month 6 - inches."
     },
     {
-     "label": "May 2027",
-     "file": "assets/maps/snow_eccc-cansips_month07_in.png?v=20261130191552",
+     "label": "June 2027",
+     "file": "assets/maps/snow_eccc-cansips_month07_in.png?v=20261201000119",
      "caption": "Lead month 7 - inches."
     }
    ],
    "frames": [
     {
-     "label": "November 2026",
-     "file": "assets/maps/SNOW_ECCC-CANSIPS_November2026_anom_in.png?v=20261130191552",
+     "label": "December 2026",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_December2026_anom_in.png?v=20261201000119",
      "caption": "Lead month 1 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "December 2026",
-     "file": "assets/maps/SNOW_ECCC-CANSIPS_December2026_anom_in.png?v=20261130191552",
+     "label": "January 2027",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_January2027_anom_in.png?v=20261201000119",
      "caption": "Lead month 2 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "January 2027",
-     "file": "assets/maps/SNOW_ECCC-CANSIPS_January2027_anom_in.png?v=20261130191552",
+     "label": "February 2027",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_February2027_anom_in.png?v=20261201000119",
      "caption": "Lead month 3 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "February 2027",
-     "file": "assets/maps/SNOW_ECCC-CANSIPS_February2027_anom_in.png?v=20261130191552",
+     "label": "March 2027",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_March2027_anom_in.png?v=20261201000119",
      "caption": "Lead month 4 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "March 2027",
-     "file": "assets/maps/SNOW_ECCC-CANSIPS_March2027_anom_in.png?v=20261130191552",
+     "label": "April 2027",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_April2027_anom_in.png?v=20261201000119",
      "caption": "Lead month 5 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "April 2027",
-     "file": "assets/maps/SNOW_ECCC-CANSIPS_April2027_anom_in.png?v=20261130191552",
+     "label": "May 2027",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_May2027_anom_in.png?v=20261201000119",
      "caption": "Lead month 6 - anomaly vs this model's own hindcast climate, in inches."
+    },
+    {
+     "label": "June 2027",
+     "file": "assets/maps/SNOW_ECCC-CANSIPS_June2027_anom_in.png?v=20261201000119",
+     "caption": "Lead month 7 - anomaly vs this model's own hindcast climate, in inches."
     }
    ],
    "enso": [
     {
      "basin": "Nino 3.4",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3.4_ONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3.4_ONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 3.4 ONI plume"
     },
     {
      "basin": "Nino 3.4",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3.4_RONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3.4_RONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 3.4 RONI plume"
     },
     {
      "basin": "Nino 3",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3_ONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3_ONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 3 ONI plume"
     },
     {
      "basin": "Nino 3",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3_RONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino3_RONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 3 RONI plume"
     },
     {
      "basin": "Nino 4",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino4_ONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino4_ONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 4 ONI plume"
     },
     {
      "basin": "Nino 4",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino4_RONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino4_RONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 4 RONI plume"
     },
     {
      "basin": "Nino 1+2",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino1p2_ONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino1p2_ONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 1+2 ONI plume"
     },
     {
      "basin": "Nino 1+2",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino1p2_RONI.png?v=20261130191552",
+     "file": "assets/enso/ENSO_ECCC_CANSIPS_Nino1p2_RONI.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 Nino 1+2 RONI plume"
     }
    ],
    "enso_ok": true,
    "spv": {
     "60": {
-     "file": "assets/spv/SPV_eccc-cansips_60N.png?v=20261130191552",
+     "file": "assets/spv/SPV_eccc-cansips_60N.png?v=20261201000119",
      "caption": "ECCC canSIPS \u00b7 10 hPa zonal-mean zonal wind (60\u00b0N)",
      "table": {
       "head": [
@@ -1615,19 +1620,23 @@
    }
   },
   {
-   "id": "gefsv12",
-   "name": "NOAA GEFSv12",
-   "note": "NOAA GEFS v12 sub-seasonal ensemble \u00b7 35 days, from the 00Z cycle, which is the one that carries the extended range \u00b7 the ensemble mean of all 31 members (the control and the thirty perturbations), which the archive serves at every one of those 35 days, so the mean does not change membership half way through the chart \u00b7 the polar cap's geopotential height anomaly on the same scale as the reanalysis",
-   "members": 31,
+   "id": "ec46",
+   "name": "ECMWF EC46",
+   "note": "ECMWF sub-seasonal ensemble (EC46) \u00b7 101 members \u00b7 a daily run with a 48-hour delay \u00b7 the whole 46-day extended range, so this section covers the run to its end rather than whole seasons. The polar-cap geopotential height is read from ECMWF's own climate store, which carries ten pressure levels rather than the twelve the seasonal archive carries.",
+   "members": 101,
    "init": "2026-11-28",
    "polar": {
-    "file": "assets/polar/polar_cap_gefsv12.png?v=20261130191552",
-    "caption": "Polar cap (60-90N) geopotential height anomaly - NOAA GEFSv12."
+    "file": "assets/polar/polar_cap_ec46.png?v=20261130213816",
+    "caption": "Polar cap (60-90N) geopotential height anomaly - ECMWF EC46.",
+    "ok": true
    },
    "polar_sectors": {
-    "file": "assets/polar/polar_sectors_gefsv12.png?v=20261130191552",
-    "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - NOAA GEFSv12."
-   }
+    "file": "assets/polar/polar_sectors_ec46.png?v=20261130191552",
+    "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - ECMWF EC46."
+   },
+   "snow_ok": false,
+   "spv_ok": false,
+   "polar_ok": true
   },
   {
    "id": "eps",
@@ -1653,23 +1662,19 @@
    "polar_ok": true
   },
   {
-   "id": "ec46",
-   "name": "ECMWF EC46",
-   "note": "ECMWF sub-seasonal ensemble (EC46) \u00b7 101 members \u00b7 a daily run with a 48-hour delay \u00b7 the whole 46-day extended range, so this section covers the run to its end rather than whole seasons. The polar-cap geopotential height is read from ECMWF's own climate store, which carries ten pressure levels rather than the twelve the seasonal archive carries.",
-   "members": 101,
+   "id": "gefsv12",
+   "name": "NOAA GEFSv12",
+   "note": "NOAA GEFS v12 sub-seasonal ensemble \u00b7 35 days, from the 00Z cycle, which is the one that carries the extended range \u00b7 the ensemble mean of all 31 members (the control and the thirty perturbations), which the archive serves at every one of those 35 days, so the mean does not change membership half way through the chart \u00b7 the polar cap's geopotential height anomaly on the same scale as the reanalysis",
+   "members": 31,
    "init": "2026-11-28",
    "polar": {
-    "file": "assets/polar/polar_cap_ec46.png?v=20261130213816",
-    "caption": "Polar cap (60-90N) geopotential height anomaly - ECMWF EC46.",
-    "ok": true
+    "file": "assets/polar/polar_cap_gefsv12.png?v=20261130191552",
+    "caption": "Polar cap (60-90N) geopotential height anomaly - NOAA GEFSv12."
    },
    "polar_sectors": {
-    "file": "assets/polar/polar_sectors_ec46.png?v=20261130191552",
-    "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - ECMWF EC46."
-   },
-   "snow_ok": false,
-   "spv_ok": false,
-   "polar_ok": true
+    "file": "assets/polar/polar_sectors_gefsv12.png?v=20261130191552",
+    "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - NOAA GEFSv12."
+   }
   }
  ]
 }
