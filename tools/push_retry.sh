@@ -92,6 +92,21 @@ while [ "$attempt" -le "$ATTEMPTS" ]; do
         exit 1
     fi
 
+    # THIS RUN's REGISTRY, KEPT BEFORE THE REMOTE's IS TAKEN.  The
+    # registry is merged per model afterwards: the model this run
+    # advanced keeps this run's entry, and the model the OTHER job
+    # advanced keeps the other job's.  Taking the remote's registry
+    # whole put the ECCC card back to the archive's release on 1
+    # December 2026, and the site's own card and its panels then
+    # disagreed about the month.
+    MINE="$(mktemp -d)"
+    for f in docs/data/models.json docs/data/models_public.json; do
+        if [ -f "$f" ]; then
+            mkdir -p "$MINE/$(dirname "$f")"
+            cp "$f" "$MINE/$f"
+        fi
+    done
+
     paths="$(site_paths)"
     if [ -n "$paths" ]; then
         # shellcheck disable=SC2086
@@ -100,9 +115,21 @@ while [ "$attempt" -le "$ATTEMPTS" ]; do
             log "site keeps the old build."
             exit 1
         fi
-        log "the registry and the pages are taken from the remote, so the"
-        log "other run's entry survives"
+        log "the pages are taken from the remote, so the other run's"
+        log "entry survives"
     fi
+
+    # THE REGISTRY IS MERGED, MODEL BY MODEL.
+    for f in docs/data/models.json docs/data/models_public.json; do
+        if [ -f "$MINE/$f" ] && [ -f "$f" ]; then
+            if ! python3 tools/merge_registry.py "$MINE/$f" "$f" "$f.new"; then
+                log "the registries cannot be merged - the remote's is kept"
+                continue
+            fi
+            mv "$f.new" "$f"
+        fi
+    done
+    rm -rf "$MINE"
 
     # the pages are rebuilt from that registry, so the site is coherent
     if [ -f build_site.py ]; then
