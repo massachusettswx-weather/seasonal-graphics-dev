@@ -2882,3 +2882,43 @@ until the route is opened.
   the working tree ends up on the OPS repository's commits: the tree
   has to be put back on the development copy by hand afterwards
   (`git reset --hard <the dev commit>`) ✓.
+
+## THE ECCC's CARD WAS ON ITS OWN SNOW RULE (1 December 2026, 00:10 - 02:30 UTC)
+
+* **WHAT THE OWNER SAW (a screenshot taken at 00:06 UTC).**  The
+  interactive map on the development copy, with the ECCC canSIPS
+  (2026-12) chosen, the legend reading "Accumulated snowfall, inches
+  (ECCC canSIPS, 40 members, 2026-12 init) ... this map runs 0.0 to
+  264.2 in" - and, on the operational site, **no ECCC update at all**.
+  Two faults, one of them a timing.
+
+* **THE TIMING.**  The ECCC's own release went to the development copy
+  at about 23:30 UTC and to the operational copy at **01:45 UTC** - the
+  owner looked at the operational site at 00:06, in between.  The card
+  is on both copies now, and the operational site's panel is byte for
+  byte the one in the tree.
+
+* **THE NUMBERS WERE ON THE CARD'S OWN RULE.**  The card derived its
+  snowfall with `clip((273.15 - t) / 10, 0, 1)` - half snow only at
+  -5 degC - where **the house's rule is** `clip(0.5 - (t - 273.15) / 2,
+  0, 1)`: one at or below -1 degC, half at 0 degC, none at or above
+  +1 degC (the ERA5 route's).  So the ECCC's card was about **half** of
+  every other card for the same month: December over the CONUS was
+  **26.2 in** where the ECMWF SEAS5's was **64.0 in**.  A reader
+  comparing two cards on one map was comparing two rules and not two
+  forecasts.
+
+  On the house's rule now: December over the CONUS is **76.8 in**, the
+  run's total **181.1 in**, and the map's total maximum **390.6 in**
+  against the ECMWF's 761.8, the CMCC's 605.5 and the DWD's 571.3 -
+  the same family, and the differences are the models' differences.
+
+  **THE RULE IS NOT DECLARED ANYWHERE ELSE, SO IT WAS EASY TO GET
+  WRONG.**  It is written down in the ERA5 route and nowhere else; the
+  ECCC route now names it and says where it comes from.
+
+* **THE INTERACTIVE MAP IS STILL OFF THE OPERATIONAL SITE**, by the
+  owner's own word of 29 November 2026 ("everything except interactive
+  maps to ops page").  The operational site carries the card's panels,
+  its registry entry and its init - and the map itself is a
+  development-copy feature.
