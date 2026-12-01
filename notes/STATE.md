@@ -2922,3 +2922,97 @@ until the route is opened.
   maps to ops page").  The operational site carries the card's panels,
   its registry entry and its init - and the map itself is a
   development-copy feature.
+
+---
+
+## 1 December 2026 - the site was wrong, and it was taken off the public
+
+**THE OWNER'S WORD:** *"EC46 snowfall map on interactive isn't even right
+either.. plots on polar cap height isn't correct and more.. wtf is going
+on?! Pause all ops and lock site down from the public view for now."*
+
+### THE SITE IS OFF THE PUBLIC
+
+* The operational repository was made **private** and its GitHub Pages
+  site was **switched off**.  The public URL answers **404** and the
+  files cannot be read from outside (raw.githubusercontent.com answers 404
+  too).
+* The mark **OPS_PAUSED** at the root of the repository stops every
+  publication to it: the narrow publishers through the one `push_to`
+  they share (tools/publish_polar_subseasonal.py), and the general
+  publisher in push_to_github.sh.  A job in the night reports the
+  refusal instead of quietly putting a locked site back on the public.
+  The four nightly jobs that publish to ops carry the pause in their
+  prompts as well.
+* **The development copy's password gate is OFF** (the owner's word on
+  the same evening: "remove the password for the dev page").  The gate
+  is the mark `data/.no_gate`; the pages carry no hash and there is no
+  login page.
+
+### THE THREE FAULTS THAT WERE FOUND
+
+1. **THE ECCC's ANOMALY PANELS WERE BLANK.**  The baseline was ERA5's
+   snowfall climatology built on the grid `pack()` had just rewritten
+   and then packed again with the datamart's own latitudes - two flips
+   where there should be one - so the northern hemisphere's snowfall sat
+   over the southern hemisphere's places.  The mask that hides the
+   places a model expects no snow then found nothing where the snow
+   was, and the panel was white.  The baseline is now built on the
+   datamart's own grid, exactly as the forecast is, and the route can
+   rebuild it without pulling the forecast again (`--clim-only`).
+
+   December over the CONUS now: the forecast 6.95 in, the baseline
+   7.76 in, the anomaly **-0.81 in** - a number, and a small one.
+
+2. **THE LEGEND LIED ABOUT THE BASELINE.**  The map's legend, the
+   panel's descriptor and the card's caption all claimed that every
+   model is measured against its own hindcast climate.  That is a lie
+   for ECCC's canSIPS, which has no hindcast of its own: its baseline is
+   ERA5's, a declared approximation.  The declaration is now read out of
+   the climatology file's own metadata (snow_baseline.py), so the three
+   of them cannot drift apart.
+
+   **The CFSv2 was left alone on purpose**: its anomaly IS the model's
+   own published hindcast anomaly (CPC publishes the anomaly, and the
+   ERA5 climatology cancels out of the difference), so the default
+   wording is the honest one for it.  What is an approximation for the
+   CFSv2 is the ABSOLUTE snowfall - ERA5's climatology plus the model's
+   anomaly - and that is what its card already says.
+
+3. **THE EC46's MAP WAS DRAWING THE RUN'S TOTAL.**  A run read in
+   windows opened on the run's whole total, and picking the 5-day or the
+   7-day window left it there: 46 days of snowfall under a timeline
+   that said "28 Nov - 2 Dec", and a legend quoting the total's range.
+   A run read in windows now opens on its first window.
+
+   And the map is named: the picker was calling it "ec46" with no init,
+   because it is not a seasonal model and has no entry in the fetch
+   state - its own manifest knows both.
+
+### AND THE ONE THAT WAS NOT THE OWNER'S FAULT AT ALL
+
+**THE POLAR-CAP SECTIONS HAD TWO WRITERS.**  The general build copies
+the charts out of the working directory into the site, and the copy is
+only as good as the file it copies.  A chart left over from an earlier
+cycle overwrote the published EC46 section with the 27th when the
+site's own card said the 28th - and with holes in its forecast half,
+because that run had only just been fetched.
+
+Three of the four sections (the EC46's, the EPS's and the GEFSv12's)
+have their own publishers and their own nightly jobs.  **The general
+build no longer draws them and no longer copies them**, and their
+registry entries are taken from the published registry instead of being
+rebuilt from a working file that can be a run behind.
+
+The GEFS was the worst case: its series lived in the shared
+`data/polar_model_z.json`, which is NOT in the repository, so a tree
+whose copy was a day old put the card a day behind the chart beside it.
+It now keeps its own file, `data/polar_gefs_z.json`, which IS in the
+repository - the way the EC46's and the EPS's do.
+
+**WHAT IS CHECKED NOW** (tools/test_seasonal_watch.py, 148 checks):
+the ECCC's baseline is on the forecast's grid; the ECCC's card, its
+panel and its map name ERA5; the anomaly button's label is set every
+time a model is chosen; each polar section and its card are on the same
+day; each section is newer than its series; the operational site is
+paused.

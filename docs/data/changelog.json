@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261201032053",
-  "sha": "ab36333",
+  "version": "20261201033509",
+  "sha": "7162792",
   "date": "2026-12-01"
  },
  "entries": [
+  {
+   "version": "20261201032139",
+   "date": "2026-12-01",
+   "sha": "50d734a",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "716279297284586fce78d9fd1e85e34675daee7d",
+     "date": "2026-12-01",
+     "subject": "The EC46's map is not drawn for a run the section is not on",
+     "detail": "The snowfall file on the disk can be a run behind the polar section - the night's pull brings it up, and until then it is the previous run's. Drawing the map from it put two halves of one product on two different days, which is the one thing this house checks for the EC46. The export now says so and draws nothing."
+    }
+   ]
+  },
+  {
+   "version": "20261201031949",
+   "date": "2026-12-01",
+   "sha": "0b49d3f",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261201031821",
    "date": "2026-12-01",

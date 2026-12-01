@@ -24,6 +24,16 @@ DATA = os.path.join(SITE, "data")
 MDIR = os.path.join(HERE, "data", "models")
 
 
+# THE POLAR-CAP CHARTS THE GENERAL BUILD OWNS.  The other three have
+# their own publishers and their own nightly jobs.
+try:
+    from build_polar_charts import OWNED as OWNED_POLAR
+except Exception:                       # the list is a constant; this only
+    OWNED_POLAR = ("ecmwf-seas5",)      # keeps the build from stopping
+# AND THE THREE THAT HAVE THEIR OWN PUBLISHER.
+NARROW_POLAR = ("ec46", "eps", "gefsv12")
+
+
 def anomaly_baseline(tag):
     """What this card's anomaly is measured against, in the card's words.
 
@@ -522,6 +532,27 @@ def main():
             "init": st.get("init", "?"),
         })
 
+    # THE PUBLISHED REGISTRY, read before this one overwrites it.
+    #
+    # Three of the polar products - the EC46, the EPS and the GEFSv12 -
+    # have their own publishers and their own nightly jobs, and they
+    # write their own entries.  The general build does not own them: it
+    # took the GEFS's entry from the shared series cache, which is a
+    # working file and can be a run behind, so the card said one day and
+    # the chart beside it said another.
+    #
+    # So their entries are taken from the published registry - the one
+    # their own publisher wrote - and the general build leaves them be.
+    published = {}
+    reg_path = os.path.join(DATA, "models.json")
+    if os.path.exists(reg_path):
+        try:
+            for e in (json.load(open(reg_path)).get("models") or []):
+                if e.get("id"):
+                    published[e["id"]] = e
+        except Exception:
+            published = {}
+
     # a model whose only published product is the polar-cap section (the
     # ECMWF sub-seasonal ensemble, EC46) still needs its own entry
     have = {e["id"] for e in reg["models"]}
@@ -532,6 +563,13 @@ def main():
                 continue
             tag = fn[len("polar_cap_"):-4]
             if tag in have:
+                continue
+            # A PRODUCT WITH ITS OWN PUBLISHER KEEPS ITS OWN ENTRY.
+            if tag in NARROW_POLAR and tag in published:
+                reg["models"].append(published[tag])
+                have.add(tag)
+                print("   the %s entry is its own publisher's and is kept"
+                      % tag)
                 continue
             name, note = MODELS.get(tag, (tag.replace("-", " ").title(), ""))
             nmem = "?"
@@ -550,12 +588,13 @@ def main():
             # publisher wrote, while the shared copy still held the 26th.
             # Reading the shared cache first put the card a day behind the
             # chart beside it.
-            own = {"ec46": "polar_ec46_z.json", "eps": "polar_eps_z.json"}
+            own = {"ec46": "polar_ec46_z.json", "eps": "polar_eps_z.json",
+                   "gefsv12": "polar_gefs_z.json"}
             paths = []
             if tag in own:
                 paths.append(os.path.join(HERE, "data", own[tag]))
             for nm in ("polar_model_z.json", "polar_ec46_z.json",
-                       "polar_eps_z.json"):
+                       "polar_eps_z.json", "polar_gefs_z.json"):
                 p = os.path.join(HERE, "data", nm)
                 if p not in paths:
                     paths.append(p)
@@ -591,6 +630,20 @@ def main():
                 entry["cycle"] = list(cyc)
                 entry["run"] = str(z.get("run") or "")
             reg["models"].append(entry)
+
+    # THE THREE PRODUCTS WITH THEIR OWN PUBLISHER ARE IN THE REGISTRY
+    # WHATEVER THE GENERAL BUILD HAS ON THE DISK.  Their charts are
+    # published by their own jobs, and their entries are written by
+    # them; the general build has neither the chart nor the series (for
+    # the GEFS, whose series is a working file), so it takes the entry
+    # from the published registry.
+    have = {e["id"] for e in reg["models"]}
+    for tag in NARROW_POLAR:
+        if tag in have:
+            continue
+        if tag in published:
+            reg["models"].append(published[tag])
+            print("   the %s entry is its own publisher's and is kept" % tag)
 
     # attach the ENSO plume charts
     for entry in reg["models"]:
@@ -675,6 +728,19 @@ def main():
                     }
                 print("   the %s polar-cap chart is published and is kept"
                       % entry["id"])
+            continue
+        # A CHART THE GENERAL BUILD DOES NOT OWN IS NOT COPIED.
+        # The EC46's, the EPS's and the GEFSv12's sections have their own
+        # publishers and their own nightly jobs; they publish their own
+        # file.  The general build used to copy its own drawing of them
+        # over the published one, and - the GEFS's series is a working
+        # file, not a tracked one - that put the published chart back a
+        # day every time the general build ran.
+        if entry["id"] not in OWNED_POLAR:
+            if os.path.exists(pub):
+                print("   the %s polar-cap chart belongs to its own job and"
+                      % entry["id"])
+                print("      is kept as published")
             continue
         shutil.copyfile(src, os.path.join(POLARDIR, fn))
         entry["polar"] = {

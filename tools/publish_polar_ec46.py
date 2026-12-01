@@ -597,6 +597,10 @@ def publish_body(src, target, args, is_operational):
     if os.path.realpath(drawn) != os.path.realpath(dst):
         shutil.copyfile(drawn, dst)
     written.append(os.path.join("docs", "assets", "polar", CHART))
+    # THE RECORD OF WHAT WAS DRAWN - the run the chart is from, so the
+    # general build can tell a chart that is a day out of date from one
+    # that is current.
+    written.append(os.path.join("data", "polar_charts_state.json"))
     dsts = os.path.join(docs, "assets", "polar", SECTOR_CHART)
     os.makedirs(os.path.dirname(dsts), exist_ok=True)
     if os.path.realpath(drawn_sector) != os.path.realpath(dsts):

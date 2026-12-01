@@ -27,10 +27,26 @@ OUT = os.path.join(HERE, "output", "polar_cap")
 # the whole of it, and nothing is drawn that is not on it.
 MODELS = [
     ("ecmwf-seas5", "ECMWF SEAS5", "SEAS5"),
-    ("gefsv12", "NOAA GEFSv12", "GEFSv12"),
-    ("ec46", "ECMWF EC46", "EC46"),
-    ("eps", "ECMWF EPS", "EPS"),
 ]
+
+# THE CHARTS THE GENERAL BUILD OWNS, AND THE ONES IT DOES NOT.
+#
+# Three of the four polar-cap sections have their own publisher and their
+# own nightly job: the EC46's (publish_polar_ec46.py), the EPS's
+# (publish_polar_eps.py) and the GEFSv12's (publish_polar_subseasonal.py).
+# They draw their own chart and publish their own file.
+#
+# So the general build does NOT draw them and does NOT copy them into the
+# site.  It used to, and it was a second writer for the same file: the
+# GEFS's series lives in data/polar_model_z.json, which is NOT in the
+# repository (the working files are not tracked), so a general build on a
+# machine whose copy was a day old overwrote the published chart with the
+# previous cycle - the chart the nightly job had just published went back
+# a day, with no trace of why.
+#
+# One writer for one chart.  The general build owns the seasonal
+# models' sections, and the other three belong to their own jobs.
+OWNED = ("ecmwf-seas5",)
 
 # WHAT WAS DRAWN, AND FROM WHICH RUN.
 #
@@ -131,10 +147,11 @@ def main():
         if r.returncode != 0:
             print("   the %s section failed: %s"
                   % (tag, (r.stderr or "").strip().splitlines()[-1][:160]))
-        # WHAT THIS CHART WAS DRAWN FROM.
+        # WHAT THIS CHART WAS DRAWN FROM.  The drawer writes it - the
+        # narrow publishers draw their charts through the same code - so
+        # the record is always the one of the chart that is on the disk.
         rec = series_run(tag)
         if rec:
-            state[tag] = rec
             print("   the %s section is the %s run (%s to %s)"
                   % (tag, rec.get("run"), rec.get("first"), rec.get("last")))
         # the same section split into the North Pacific and the North
@@ -146,9 +163,6 @@ def main():
         out2 = (r2.stdout or "").strip().splitlines()
         for line in out2[-2:]:
             print("   %s" % line)
-    if state:
-        with open(STATE, "w") as f:
-            json.dump(state, f, indent=1, sort_keys=True)
 
 
 if __name__ == "__main__":

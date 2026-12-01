@@ -43,6 +43,43 @@ EC46_CACHE = os.path.join(DATA, "polar_ec46_z.json")
 # so is the EPS - the medium-range ensemble, which is its own product and
 # its own section
 EPS_CACHE = os.path.join(DATA, "polar_eps_z.json")
+# the GEFS keeps its own series file, which IS in the repository:
+# the shared cache is a working file and can be a run behind
+GEFS_CACHE = os.path.join(DATA, "polar_gefs_z.json")
+# WHAT EACH CHART WAS DRAWN FROM.  See record_run() below.
+CHART_STATE = os.path.join(DATA, "polar_charts_state.json")
+
+
+def record_run(tag, run, first, last):
+    """Write down the run a chart was drawn from.
+
+    The general build copies these charts into the site, and the copy is
+    only as good as the file it copies: a chart left over from an
+    earlier cycle overwrote the published EC46 section with an older run
+    - a day out of date, and with holes in its forecast half, because
+    that run had only just been fetched.
+
+    So the run is written down by the drawer itself - both the general
+    build and the narrow publishers go through here - and the check in
+    tools/test_seasonal_watch.py compares it with the series and with
+    the card.  A chart that is a day out of date is a fault the tests
+    can see.
+    """
+    import json
+    state = {}
+    if os.path.exists(CHART_STATE):
+        try:
+            state = json.load(open(CHART_STATE))
+        except Exception:
+            state = {}
+    state[tag] = {"run": str(run or ""), "first": str(first or ""),
+                  "last": str(last or "")}
+    try:
+        with open(CHART_STATE, "w") as f:
+            json.dump(state, f, indent=1, sort_keys=True)
+    except Exception as e:
+        print("   the record of the drawn run could not be written: %s"
+              % str(e)[:80])
 
 
 def cache_for(tag):
@@ -51,6 +88,8 @@ def cache_for(tag):
         return EC46_CACHE
     if tag == "eps":
         return EPS_CACHE
+    if tag == "gefsv12" and os.path.exists(GEFS_CACHE):
+        return GEFS_CACHE
     return MODEL_CACHE
 CLIM = os.path.join(DATA, "polar_cap_clim.npz")
 # the climatology in the ARCO NATIVE store's own convention.  It is NOT
@@ -533,6 +572,15 @@ def main(tag="ecmwf-seas5", label="ECMWF SEAS5", short=None,
                      short, kind_word, _short_date(init_day)),
                  today=today)
     print("   the figure: %s" % p)
+    # WHAT THIS CHART WAS DRAWN FROM.
+    #
+    # The chart is drawn by two routes - the general build and the narrow
+    # publishers - and the general build copies the result into the site.
+    # A chart left over from an earlier cycle then overwrites the
+    # published one with a day-old run, so the run each chart was drawn
+    # from is written down HERE, by the drawer itself, and the tests
+    # compare it with the series and with the card.
+    record_run(tag, run, init_day, end_day)
     return p
 
 

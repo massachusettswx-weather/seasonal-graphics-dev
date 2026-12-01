@@ -124,15 +124,22 @@ def md5(path):
 # --------------------------------------------------------------------------
 def load_series(src):
     """The GEFSv12 series in the source tree, or None if there is none."""
-    p = os.path.join(src, "data", "polar_model_z.json")
-    if not os.path.exists(p):
-        return None
-    try:
-        d = json.load(open(p))
-    except Exception:
-        return None
-    g = d.get(MODEL_ID)
-    if not isinstance(g, dict):
+    # THE GEFS's OWN FILE FIRST.  It is in the repository and it is the
+    # run that was published; the shared cache is a working file and can
+    # be a run behind - which is what put the card a day behind the
+    # chart beside it.
+    for nm in ("polar_gefs_z.json", "polar_model_z.json"):
+        p = os.path.join(src, "data", nm)
+        if not os.path.exists(p):
+            continue
+        try:
+            d = json.load(open(p))
+        except Exception:
+            continue
+        g = d.get(MODEL_ID)
+        if isinstance(g, dict) and (g.get("times") or []):
+            break
+    else:
         return None
     times = g.get("times") or []
     if not times:
@@ -897,6 +904,15 @@ def publish_body(src, target, args, is_operational):
         written.append(os.path.join("docs", "data", "models.json"))
         written.append(os.path.join("docs", "data", "models_public.json"))
         written.extend(os.path.join("docs", f) for f in hits)
+        # THE RECORD OF WHAT WAS DRAWN.  The drawer writes the run of the
+        # chart into data/polar_charts_state.json, and the file travels
+        # with the chart - so the general build can tell a chart that is a
+        # day out of date from one that is current.
+        written.append(os.path.join("data", "polar_charts_state.json"))
+        # AND THE GEFS's OWN SERIES FILE, which is the run the chart is
+        # drawn from.  It travels with the chart, so the card and the
+        # chart are always the same run.
+        written.append(os.path.join("data", "polar_gefs_z.json"))
 
         # the target's working tree: the OPERATIONAL clone is curated, so
         # anything else in it is somebody else's work and this change is

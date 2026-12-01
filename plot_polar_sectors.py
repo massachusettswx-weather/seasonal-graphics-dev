@@ -51,6 +51,9 @@ RECENT_ERA5 = os.path.join(DATA, "polar_era5_recent.npz")
 EC46_CACHE = os.path.join(DATA, "polar_ec46_z.json")
 # so does the EPS - the medium-range ensemble, which is its own product
 EPS_CACHE = os.path.join(DATA, "polar_eps_z.json")
+# the GEFS keeps its own series file, which IS in the repository:
+# the shared cache is a working file and can be a run behind
+GEFS_CACHE = os.path.join(DATA, "polar_gefs_z.json")
 
 # How many days of analysis to show before the forecast starts - the same
 # fifteen the cap section shows, so the two charts line up.
@@ -62,6 +65,8 @@ def cache_for(tag):
         return EC46_CACHE
     if tag == "eps":
         return EPS_CACHE
+    if tag == "gefsv12" and os.path.exists(GEFS_CACHE):
+        return GEFS_CACHE
     return MODEL_CACHE
 
 

@@ -81,6 +81,18 @@ from polar_cap import LEVELS, SECTORS, read_grib_levels_sectors  # noqa: E402
 # the shared cache the plotter reads; this script only ever touches its own
 # key in it and never rewrites another model's record
 CACHE = os.path.join(DATA, "polar_model_z.json")
+# THE GEFS's OWN SERIES FILE.
+#
+# The shared cache is a working file: it is not in the repository, so a
+# tree that has not run the fetch carries a copy that can be a run
+# behind - and the general build, which draws the seasonal models'
+# sections and writes the registry, read the GEFS's card from it.  The
+# card then said one day and the chart beside it said another.
+#
+# So the GEFS keeps its own file, the way the EC46 and the EPS do, and
+# that file IS in the repository: the run that is published travels with
+# the card that describes it.
+OWN_CACHE = os.path.join(DATA, "polar_gefs_z.json")
 STATE = os.path.join(DATA, "polar_gefs_jobs.json")
 TAG = "gefsv12"
 
@@ -651,6 +663,22 @@ def write_cache(rec):
         with open(tmp, "w") as f:
             json.dump(cache, f)
         os.replace(tmp, CACHE)
+        # AND THE GEFS's OWN FILE, which is the one the repository
+        # carries.  It is written under its own lock, because the shared
+        # cache's lock is held above and the two files are not the same
+        # file.
+        own = {}
+        if os.path.exists(OWN_CACHE):
+            try:
+                with open(OWN_CACHE) as f:
+                    own = json.load(f)
+            except Exception:
+                own = {}
+        own[TAG] = rec
+        tmp2 = "%s.%d.tmp" % (OWN_CACHE, os.getpid())
+        with open(tmp2, "w") as f:
+            json.dump(own, f)
+        os.replace(tmp2, OWN_CACHE)
 
 
 @contextlib.contextmanager
