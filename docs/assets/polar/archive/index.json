@@ -1,6 +1,12 @@
 {
  "gefsv12": [
   {
+   "init": "2026-12-03",
+   "label": "3 December 2026",
+   "cap": "assets/polar/archive/gefsv12/2026-12-03/polar_cap_gefsv12.png",
+   "sectors": "assets/polar/archive/gefsv12/2026-12-03/polar_sectors_gefsv12.png"
+  },
+  {
    "init": "2026-12-02",
    "label": "2 December 2026",
    "cap": "assets/polar/archive/gefsv12/2026-12-02/polar_cap_gefsv12.png",
@@ -35,15 +41,15 @@
    "label": "27 November 2026",
    "cap": "assets/polar/archive/gefsv12/2026-11-27/polar_cap_gefsv12.png",
    "sectors": "assets/polar/archive/gefsv12/2026-11-27/polar_sectors_gefsv12.png"
-  },
-  {
-   "init": "2026-11-26",
-   "label": "26 November 2026",
-   "cap": "assets/polar/archive/gefsv12/2026-11-26/polar_cap_gefsv12.png",
-   "sectors": "assets/polar/archive/gefsv12/2026-11-26/polar_sectors_gefsv12.png"
   }
  ],
  "ec46": [
+  {
+   "init": "2026-12-02",
+   "label": "2 December 2026",
+   "cap": "assets/polar/archive/ec46/2026-12-02/polar_cap_ec46.png",
+   "sectors": "assets/polar/archive/ec46/2026-12-02/polar_sectors_ec46.png"
+  },
   {
    "init": "2026-12-01",
    "label": "1 December 2026",
@@ -79,12 +85,6 @@
    "label": "26 November 2026",
    "cap": "assets/polar/archive/ec46/2026-11-26/polar_cap_ec46.png",
    "sectors": "assets/polar/archive/ec46/2026-11-26/polar_sectors_ec46.png"
-  },
-  {
-   "init": "2026-11-25",
-   "label": "25 November 2026",
-   "cap": "assets/polar/archive/ec46/2026-11-25/polar_cap_ec46.png",
-   "sectors": "assets/polar/archive/ec46/2026-11-25/polar_sectors_ec46.png"
   }
  ],
  "eps": [
