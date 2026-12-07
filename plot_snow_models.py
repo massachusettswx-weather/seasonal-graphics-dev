@@ -381,6 +381,25 @@ def setup_grid():
     return X, Y, LAT, LON, in_us, in_mex, relief, countries, states, provs
 
 
+def anom_caption_for(tag, meta, cg):
+    """The caption the anomaly panel carries.
+
+    WHAT THE ANOMALY IS MEASURED AGAINST.  The declaration comes from
+    the climatology file itself, so a card whose baseline is ERA5's (a
+    declared approximation) says so on the panel instead of claiming a
+    hindcast the model does not have.
+
+    THE NAME IS TAKEN HERE, BEFORE IT IS USED.  The caption's fallback
+    needs it, and the fallback is the branch a model with no declaration
+    takes - so a line that read the name before it was set stopped the
+    whole render on the first such model, and not one panel was drawn.
+    """
+    name = meta.get("name", tag)
+    base = clim_baseline(cg)
+    return base["caption"] if base else \
+        "anomaly vs %s hindcast climate" % name
+
+
 def main():
     global UNIT
     import argparse
@@ -423,14 +442,8 @@ def main():
         if not os.path.exists(fg):
             print("skip %s (no snowfall)" % tag)
             continue
-        # WHAT THE ANOMALY IS MEASURED AGAINST.  The declaration comes
-        # from the climatology file itself, so a card whose baseline is
-        # ERA5's (a declared approximation) says so on the panel instead
-        # of claiming a hindcast the model does not have.
-        base = clim_baseline(cg)
-        anom_caption = (base["caption"] if base
-                        else "anomaly vs %s hindcast climate" % name)
-        name = meta.get("name", tag)
+        # WHAT THE ANOMALY IS MEASURED AGAINST - and the name it uses.
+        anom_caption = anom_caption_for(tag, meta, cg)
         init = meta.get("init") or init_info.recorded_init(tag)
         # THE MONTH OF THE INIT IS ALWAYS THE FIFTH AND SIXTH CHARACTERS -
         # "2026-11" and "2026-11-30" are both read the same way.  The last

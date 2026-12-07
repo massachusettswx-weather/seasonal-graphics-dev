@@ -740,6 +740,25 @@ def test_the_ec46_is_one_run():
               man.get("init"), (rec.get("run") or " ")[:10])
 
 
+def test_the_panel_caption():
+    print("== the anomaly panel's caption")
+    import plot_snow_models as PSM
+
+    # THE FALLBACK NAMES THE MODEL.  A model with no declared baseline
+    # - the CFSv2, whose anomaly IS its own published hindcast anomaly -
+    # takes the fallback, and the fallback needs the model's name.  The
+    # name used to be read BEFORE it was set, and the first model with no
+    # declaration stopped the whole render: not one seasonal panel was
+    # drawn, and the December rollover could not have landed.
+    check("a model with no declaration is named in the caption",
+          PSM.anom_caption_for("cfsv2", {"name": "NOAA CFSv2"},
+                                "/there/is/no/climatology"),
+          "anomaly vs NOAA CFSv2 hindcast climate")
+    check("a model without a name in the state falls back to its tag",
+          PSM.anom_caption_for("sfsv1", {}, "/there/is/no/climatology"),
+          "anomaly vs sfsv1 hindcast climate")
+
+
 def test_the_anomaly_baseline():
     print("== what the anomaly is measured against")
     from snow_baseline import ERA5_BASELINE, clim_baseline
@@ -884,6 +903,7 @@ def main():
     test_the_eccc_route()
     test_the_ec46_map()
     test_the_ec46_is_one_run()
+    test_the_panel_caption()
     test_the_anomaly_baseline()
     test_the_polar_sections_are_current()
     test_the_ops_site_is_paused()
