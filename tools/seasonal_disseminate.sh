@@ -159,6 +159,25 @@ if ! python3 -c "import requests, eccodes, xarray, cdsapi, netCDF4, scipy" \
 fi
 
 # ------------------------------------------------------------------
+# 0c. THE SNAPSHOT - THE INITS AS THEY ARE BEFORE THE FETCH.
+#
+# The watcher has to know WHICH CENTRES MOVED, because a centre whose
+# monthly fields are on the new init while its daily series is still on
+# the old one is two months in one chart, and its daily series has to
+# be pulled again.
+#
+# The obvious test does not work: "the recorded init against the newest
+# one" is empty the moment the fetch succeeds, because the fetch is what
+# records it.  So the watcher used to pull the daily series of NO
+# centre, and every centre that moved kept its old daily series - and
+# the audit cannot see that, because to the audit the monthly fields and
+# the daily series are the same product.
+#
+# The record of what the inits were BEFORE the fetch is the snapshot.
+say "the snapshot"
+python3 -u tools/seasonal_snapshot.py --take 2>&1 | tee -a "$LOG"
+
+# ------------------------------------------------------------------
 # 1. the plan: which init is each centre on, and which are DUE?
 say "the release calendar"
 python3 -u tools/seasonal_init_plan.py --apply 2>&1 | tee -a "$LOG"
@@ -238,16 +257,28 @@ else
 fi
 
 # ------------------------------------------------------------------
-# 2b. WHAT ACTUALLY MOVED.  Only these centres need their daily
-# series pulled again - the wipe above dropped their old jobs.
+# 2b. WHAT ACTUALLY MOVED, AND WHAT IS OUT OF STEP.
+#
+# The centres whose init moved need their daily series pulled again: the
+# daily series and the monthly fields are ONE forecast, and a card that
+# carries the new monthly fields and the old daily series is two months
+# in one chart.
+#
+# And the centres whose daily series is on an OLDER init than their
+# monthly data - the half-old product.  The audit cannot see that (to
+# the audit both are the same product), so the watcher looks for it here.
 MOVED=$(python3 -u tools/seasonal_init_plan.py --moved 2>/dev/null | paste -sd, -)
+STALE=$(python3 -u tools/seasonal_init_plan.py --daily-due 2>/dev/null | paste -sd, -)
+PULL=$(printf '%s\n%s\n' "$MOVED" "$STALE" | tr ',' '\n' | sed '/^$/d' \
+       | sort -u | paste -sd, -)
 say "   the centres that moved: ${MOVED:-none}"
+say "   the daily series that is out of step: ${STALE:-none}"
 
-if [ -n "$MOVED" ]; then
+if [ -n "$PULL" ]; then
     # THE DAILY SNOWFALL is the watcher's own: the pool does not pull the
     # daily snowfall, only the monthly fields and the daily wind.
-    say "the daily snowfall series for: $MOVED"
-    python3 -u fetch_snow_daily.py --auto --only "$MOVED" \
+    say "the daily snowfall series for: $PULL"
+    python3 -u fetch_snow_daily.py --auto --only "$PULL" \
         >>"logs_fetch_snow_daily.log" 2>&1
     SNOW_RC=$?
 
@@ -257,10 +288,37 @@ if [ -n "$MOVED" ]; then
         say "the daily 10 hPa wind is the pool's - it is left to the pool"
         WIND_RC=0
     else
-        say "the daily 10 hPa wind series for: $MOVED"
-        python3 -u fetch_models_daily.py --auto --only "$MOVED" \
+        say "the daily 10 hPa wind series for: $PULL"
+        python3 -u fetch_models_daily.py --auto --only "$PULL" \
             >>"logs_fetch_models_daily.log" 2>&1
         WIND_RC=$?
+    fi
+
+    # ------------------------------------------------------------------
+    # THE ECMWF'S OWN DAILY SERIES.
+    #
+    # The SPV chart's data is the SEAS5 SUBDAILY product -
+    # data/seas5_<init>_daily.npz - and it is the one daily series that
+    # is COMMITTED, so it is the one whose staleness can be seen.  The
+    # panel is drawn with the MODEL's init on the time axis and this
+    # series for the data, so a stale one carries the new run's dates
+    # over the old run's values, and only a line in the log says so.
+    #
+    # The pull is a big one - 215 daily leads for 51 members - and the
+    # npz it writes is what the chart reads, so the npz is kept and the
+    # GRIB behind it is only fetched when the npz is not there.
+    if printf '%s' ",$PULL," | grep -q ",ecmwf-seas5,"; then
+        SEAS5_INIT=$(python3 -c \
+            "import sys;sys.path.insert(0,'.');import init_info;print(init_info.newest_init('ecmwf-seas5'))" \
+            2>>"$LOG")
+        SEAS5_Y="${SEAS5_INIT%%-*}"
+        SEAS5_M="${SEAS5_INIT##*-}"
+        say "the SEAS5 daily 12Z series for $SEAS5_INIT"
+        python3 -u fetch_seas5_daily.py --year "$SEAS5_Y" --month "$SEAS5_M" \
+            --day 01 >>"logs_fetch_seas5_daily.log" 2>&1
+        SEAS5_RC=$?
+    else
+        SEAS5_RC=0
     fi
 
     say "the polar-cap series of the seasonal systems"
@@ -268,12 +326,45 @@ if [ -n "$MOVED" ]; then
 else
     SNOW_RC=0
     WIND_RC=0
+    SEAS5_RC=0
 fi
+
+# ------------------------------------------------------------------
+# 2c. SETTLE THE CENTRES THAT ARE IN STEP.
+#
+# The snapshot is the record of what moved.  A centre whose daily series
+# is now on the same init as its monthly data is finished, and the
+# snapshot moves on to the new init - so the next run does not pull it
+# all over again.  A centre whose pull FAILED keeps its old value, so
+# the next run tries it again.
+python3 -u tools/seasonal_snapshot.py --settle-done 2>&1 | tee -a "$LOG"
 
 # ------------------------------------------------------------------
 # 3. THE MEASUREMENT, AGAIN.  This is the moment the new init is
 # actually on the disk, so this is the arrival time.
 python3 -u tools/seasonal_release_times.py --check $DUE 2>&1 | tee -a "$LOG"
+
+# ------------------------------------------------------------------
+# 3a. THE MEASUREMENT IS COMMITTED ON ITS OWN.
+#
+# The arrival times are a measurement and not part of the site: the
+# calendar says when a centre's new init should turn up, the measurement
+# says when it actually did, and the difference is what the next month's
+# watcher window is planned against.
+#
+# It used to be committed with the site, and the publish gate sits in
+# front of that commit - so during a rollover, when the gate says no
+# because the C3S centres are on two inits at once, the measurement was
+# never committed and every sandbox rebuild threw it away.  A real
+# arrival of +4 h after the release was about to be recorded, over and
+# over, as an arrival a day late.
+#
+# The commit is NARROW: only the measurement and the snapshot, never a
+# `git add -A` - because a `git add -A` in a tree where the build has
+# just drawn a mixed-init panel would put that panel on the site.
+say "the arrival times, committed on their own"
+python3 -u tools/seasonal_state_commit.py 2>&1 | tee -a "$LOG"
+STATE_RC=${PIPESTATUS[0]:-0}
 
 # ------------------------------------------------------------------
 # 4. the rebuild and the publish, with the init audit as the gate
@@ -290,6 +381,7 @@ fi
 # 5. one line
 LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
 say "done: the monthly fetch rc=$FETCH_RC, the daily snowfall rc=$SNOW_RC,"
-say "the daily wind rc=$WIND_RC, the publish rc=$PUB_RC (0 = published,"
+say "the daily wind rc=$WIND_RC, the SEAS5 daily rc=$SEAS5_RC,"
+say "the state commit rc=$STATE_RC, the publish rc=$PUB_RC (0 = published,"
 say "2 = the init audit said no); still missing: ${LEFT:-none}"
 exit "$PUB_RC"

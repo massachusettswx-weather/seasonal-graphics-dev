@@ -117,6 +117,17 @@ def main():
         request(hours[:2], os.path.join(DATA, "seas5_%s_daily_probe.grib" % tag))
         return
 
+    npz = os.path.join(DATA, "seas5_%s_daily.npz" % tag)
+    if os.path.exists(npz):
+        # THE REDUCED PRODUCT IS WHAT THE CHART READS.  The GRIB behind
+        # it is an intermediate, and it is not committed - so a rebuilt
+        # sandbox would otherwise pull 215 daily leads for 51 members
+        # again, an hour of queue time, to arrive at the numbers that
+        # are already on disk.
+        print("the daily npz for %s is already there - nothing to fetch"
+              % tag, flush=True)
+        return 0
+
     target = os.path.join(DATA, "seas5_%s_daily.grib" % tag)
     if not (os.path.exists(target) and os.path.getsize(target) > 1000):
         request(hours, target)

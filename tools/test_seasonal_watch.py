@@ -133,7 +133,7 @@ def test_the_due_list():
     # the clock is pinned: the 5th of the month, before any release
     real_due = init_info.due
     real_new = init_info.newest_init
-    real_rec = init_info.recorded_init
+    real_disk = plan.on_disk_init
     when = at(2026, 11, 5)
 
     def pinned_due(tag, w=None):
@@ -144,7 +144,10 @@ def test_the_due_list():
 
     init_info.due = pinned_due
     init_info.newest_init = pinned_new
-    init_info.recorded_init = lambda tag, default=None: "2026-10"
+    # THE DATA ON DISK is what the due test reads - the state file says
+    # what was fetched and it travels in git, the data stays in the
+    # working tree and does not.
+    plan.on_disk_init = lambda tag: "2026-10"
     try:
         due = plan.due_tags()
         check("nothing is due before the 6th", due, [])
@@ -166,14 +169,87 @@ def test_the_due_list():
         check("the ECMWF is one of them",
               "ecmwf-seas5" in due, True)
 
-        # a centre that has moved is not asked for again
-        init_info.recorded_init = lambda tag, default=None: "2026-11"
+        # a centre whose data is on the init is not asked for again
+        plan.on_disk_init = lambda tag: "2026-11"
         check("a centre that is on the init is not asked for again",
               plan.due_tags(), [])
     finally:
         init_info.due = real_due
         init_info.newest_init = real_new
+        plan.on_disk_init = real_disk
+
+
+def test_the_state_does_not_stop_the_fetch():
+    print("== the state file does not stand in for the data")
+    import tools.seasonal_init_plan as plan
+
+    real_due = init_info.due
+    real_new = init_info.newest_init
+    real_rec = init_info.recorded_init
+    real_disk = plan.on_disk_init
+    when = at(2026, 12, 6, 13)
+
+    init_info.due = lambda tag, w=None: real_due(tag, when)
+    init_info.newest_init = lambda tag, w=None: real_new(tag, when)
+    # the state file says the December init was fetched - it was, in
+    # another sandbox, and it was committed
+    init_info.recorded_init = lambda tag, default=None: "2026-12"
+    # but the data is NOT here: a rebuild took it away
+    plan.on_disk_init = lambda tag: "2026-11"
+    try:
+        check("the ECMWF is due again although the state says December",
+              plan.due_tags(), ["ecmwf-seas5"])
+        plan.on_disk_init = lambda tag: "2026-12"
+        check("and it is not due once the data is here",
+              plan.due_tags(), [])
+    finally:
+        init_info.due = real_due
+        init_info.newest_init = real_new
         init_info.recorded_init = real_rec
+        plan.on_disk_init = real_disk
+
+
+def test_the_moved_list():
+    print("== the watcher knows which centres moved")
+    import tools.seasonal_init_plan as plan
+
+    real_state = init_info.state
+    real_snap = plan.snapshot_inits
+    tmp = tempfile.mkdtemp()
+    snapfile = os.path.join(tmp, "init_snapshot.json")
+    try:
+        with open(snapfile, "w") as fh:
+            json.dump({"ecmwf-seas5": "2026-11", "cmcc-sps4": "2026-11"},
+                      fh)
+        plan.snapshot_inits = lambda: json.load(open(snapfile))
+
+        # THE FETCH MOVED THE ECMWF.  Its recorded init is now the
+        # newest one, so the old test - "the recorded init against the
+        # newest" - found nothing, and the watcher pulled the daily
+        # series of no centre at all.
+        init_info.state = lambda: {"ecmwf-seas5": {"init": "2026-12"},
+                                    "cmcc-sps4": {"init": "2026-11"}}
+        check("the centre that moved is found", plan.moved_tags(),
+              ["ecmwf-seas5"])
+
+        # and the daily series that is older than the monthly data is
+        # found as well - the half-old product
+        real_disk = plan.on_disk_init
+        real_daily = plan.daily_init
+        plan.on_disk_init = lambda tag: ("2026-12" if tag == "ecmwf-seas5"
+                                         else "2026-11")
+        plan.daily_init = lambda tag: ("2026-11" if tag == "ecmwf-seas5"
+                                       else "2026-11")
+        check("the stale daily series is found", plan.daily_due_tags(),
+              ["ecmwf-seas5"])
+        plan.daily_init = lambda tag: "2026-12"
+        check("a daily series in step is not stale", plan.daily_due_tags(),
+              [])
+        plan.on_disk_init = real_disk
+        plan.daily_init = real_daily
+    finally:
+        init_info.state = real_state
+        plan.snapshot_inits = real_snap
 
 
 def test_the_recorder():
@@ -803,6 +879,8 @@ def main():
     test_the_pull_files_move()
     test_the_daily_snowfall_is_replaced()
     test_the_fetch_takes_only()
+    test_the_state_does_not_stop_the_fetch()
+    test_the_moved_list()
     test_the_eccc_route()
     test_the_ec46_map()
     test_the_ec46_is_one_run()

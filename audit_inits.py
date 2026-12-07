@@ -126,6 +126,27 @@ def c3s_centres(inits):
             yield tag, inits[tag]
 
 
+def seas5_daily_init():
+    """The init of the SEAS5's daily 12Z series on disk.
+
+    It is the SPV chart's data and the one daily series that is
+    COMMITTED, so it is the one whose staleness can be seen.  The panel
+    is drawn with the MODEL's init on the time axis and this series for
+    the data, so a stale one carries the new run's dates over the old
+    run's values.
+    """
+    best = None
+    try:
+        for fn in sorted(os.listdir(DATA)):
+            if fn.startswith("seas5_") and fn.endswith("_daily.npz"):
+                t = fn[len("seas5_"):-len("_daily.npz")]
+                if len(t) == 6 and (best is None or t > best):
+                    best = t
+    except OSError:
+        return None
+    return ("%s-%s" % (best[:4], best[4:6])) if best else None
+
+
 def main():
     gate = "--gate" in sys.argv
     allow_mixed = "--allow-mixed" in sys.argv
@@ -216,6 +237,26 @@ def main():
             problems.append(msg)
     elif inits:
         print("   all on %s" % inits[0])
+
+    # THE SEAS5'S DAILY SERIES IS THE SPV PANEL'S DATA.
+    #
+    # The panel is drawn with the MODEL's init on the time axis and the
+    # daily series for the values, so a daily series from another month
+    # is a chart with the new run's dates over the old run's numbers.
+    # The daily series of the 10 hPa centres is a working-tree file and
+    # is not in git, so it cannot be checked from a fresh clone - but the
+    # SEAS5's is committed, and this is the check that sees a centre
+    # whose monthly fields have moved on and whose daily series has not.
+    ec = st.get("ecmwf-seas5", {}).get("init")
+    sd = seas5_daily_init()
+    if ec and sd and sd != ec:
+        msg = ("the SEAS5 daily series is the %s init but the model is on "
+               "%s - the polar panel would be drawn from two months"
+               % (sd, ec))
+        print(msg)
+        problems.append(msg)
+    elif ec and sd:
+        print("   the SEAS5 daily series is on %s, with the model" % sd)
 
     print()
     # A chart must not run past its own model's end.  The ERA5 climatology

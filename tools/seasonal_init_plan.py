@@ -90,6 +90,79 @@ def read_json(path):
         return []
 
 
+# THE MONTHLY PRODUCTS A CENTRE'S FETCH WRITES.  The DAILY series is not
+# in this list: it is pulled separately, and a centre whose monthly data
+# is on the newest init while its daily series is still on the old one is
+# a different problem - a stale daily series - and it has its own list.
+MONTHLY = ("snowfall", "u10", "sst")
+
+
+def on_disk_init(tag):
+    """The init the centre's MONTHLY data on disk is on.
+
+    THE DATA IS THE AUTHORITY, NOT THE STATE FILE.  The state file says
+    what was FETCHED and it is committed to git, so it survives a sandbox
+    rebuild that took the data with it.  A watcher that read the state
+    file would believe the December init was already on disk, find
+    nothing due, and never fetch it again - and the site would stay on
+    November for ever.
+
+    -> the init string, or None when there is nothing on disk or the
+       files that are there are on more than one init.
+    """
+    try:
+        import audit_inits
+    except Exception:                                    # noqa: BLE001
+        return None
+    try:
+        prods = audit_inits.products(tag)
+    except Exception:                                    # noqa: BLE001
+        return None
+    vals = set(prods.get(k) for k in MONTHLY if prods.get(k))
+    if len(vals) != 1:
+        return None
+    return vals.pop()
+
+
+def daily_init(tag):
+    """The init the centre's DAILY series on disk is on.
+
+    The ECMWF's daily 12Z series is the SEAS5 subdaily product, which
+    sits beside the other SEAS5 files and is named for its init
+    (data/seas5_202611_daily.npz).  Every other centre's daily series is
+    the 10 hPa chunk series in its own folder.
+
+    -> the init string, or None when there is no daily series on disk.
+    """
+    try:
+        import audit_inits
+    except Exception:                                    # noqa: BLE001
+        return None
+    if tag == "ecmwf-seas5":
+        best = None
+        try:
+            for fn in os.listdir(DATA):
+                if fn.startswith("seas5_") and fn.endswith("_daily.npz"):
+                    t = fn[len("seas5_"):-len("_daily.npz")]
+                    if len(t) == 6 and (best is None or t > best):
+                        best = t
+        except OSError:
+            return None
+        if not best:
+            return None
+        return "%s-%s" % (best[:4], best[4:6])
+    p = os.path.join(DATA, "models", tag, "u10_daily.npz")
+    if not os.path.exists(p):
+        return None
+    return audit_inits.npz_init(p)
+
+
+def snapshot_inits():
+    """The inits as they were BEFORE the fetch (data/init_snapshot.json)."""
+    d = read_json(os.path.join(DATA, "init_snapshot.json"))
+    return d if isinstance(d, dict) else {}
+
+
 def write_json(path, rows):
     with open(path, "w") as fh:
         json.dump(rows, fh, indent=1)
@@ -134,27 +207,80 @@ def move_init(path, tags):
 
 
 def due_tags():
-    """The centres that are DUE and have not moved yet.
+    """The centres that are DUE and whose new init is not on the disk yet.
 
     "Due" means the centre's own release moment has passed - the
     ECMWF's on the 6th at 12:00 UTC, the others' on the 10th at
     12:00 UTC.  Before that moment the centre is not late; it has not
     been released, and the archive refuses the date.
+
+    THE SECOND TEST IS THE DATA, and it is the plan's own words: a
+    centre is due when it is "released, and not on the disk yet".  The
+    state file says what was fetched and it travels in git; the data
+    stays in the working tree and does not.  Reading the state file
+    instead would let a committed "December" stop the watcher from
+    fetching the December data after a rebuild took it away.
     """
     out = []
     for tag in init_info.CENTRES:
         if not init_info.due(tag):
             continue
-        if init_info.recorded_init(tag) == init_info.newest_init(tag):
+        if on_disk_init(tag) == init_info.newest_init(tag):
             continue
         out.append(tag)
     return out
 
 
+def daily_due_tags():
+    """The centres whose DAILY series is on an older init than their
+    monthly data.
+
+    THIS IS THE HALF-OLD PRODUCT.  The monthly fields and the daily
+    series are one forecast, and a centre whose monthly data is on the
+    December init while its daily series is still on November produces
+    a chart drawn from two different months - the SPV panel is drawn
+    with the MODEL's init on the time axis and the DAILY series for the
+    data, so the chart would carry the new run's dates over the old
+    run's values, and only a line in the log would say so.
+
+    Only a series that is genuinely OLDER counts.  A centre whose daily
+    series is missing (the 10 hPa chunk series is a working-tree file
+    and is not in git) is not "stale", it is simply not here yet, and
+    it is pulled by the centre's own daily job.
+    """
+    out = []
+    for tag in init_info.CENTRES:
+        mon = on_disk_init(tag)
+        day = daily_init(tag)
+        if not mon or not day:
+            continue
+        if day < mon:
+            out.append(tag)
+    return out
+
+
 def moved_tags():
-    """The centres whose init has actually MOVED (the fetch got it)."""
+    """The centres whose init has actually MOVED - the fetch got it.
+
+    THE COMPARISON IS AGAINST THE SNAPSHOT TAKEN BEFORE THE FETCH.  The
+    obvious comparison - the recorded init against the newest one - is
+    empty the moment the fetch succeeds, because the fetch is what
+    records it.  So the watcher used to pull the daily series of NO
+    centre at all, and a centre that moved kept its old daily series
+    while its monthly fields were new.
+
+    The snapshot is the file the wipe uses for the same reason: it is
+    the only record of what the inits were BEFORE.
+    """
+    snap = snapshot_inits()
+    if not snap:
+        # no snapshot to compare against: fall back to the recorded init
+        return [t for t in init_info.CENTRES
+                if init_info.recorded_init(t) != init_info.newest_init(t)]
+    st = init_info.state()
     return [t for t in init_info.CENTRES
-            if init_info.recorded_init(t) != init_info.newest_init(t)]
+            if snap.get(t) and st.get(t, {}).get("init")
+            and snap[t] != st[t]["init"]]
 
 
 def main():
@@ -165,6 +291,9 @@ def main():
                     help="print the centres that are due and unmoved")
     ap.add_argument("--moved", action="store_true",
                     help="print the centres whose init has moved")
+    ap.add_argument("--daily-due", action="store_true",
+                    help="print the centres whose daily series is older "
+                         "than their monthly data")
     args = ap.parse_args()
 
     if args.due:
@@ -177,12 +306,18 @@ def main():
             print(tag)
         return 0
 
+    if args.daily_due:
+        for tag in daily_due_tags():
+            print(tag)
+        return 0
+
     print("== the seasonal release calendar")
     moved, waiting = [], []
     for tag in init_info.CENTRES:
         newest = init_info.newest_init(tag)
         have = init_info.recorded_init(tag)
         when = init_info.release_when(tag)
+        on_disk = on_disk_init(tag)
         if newest != have:
             moved.append((tag, have, newest))
             print("   %-18s %s -> %s   (released %s at %02d UTC)"
@@ -192,6 +327,11 @@ def main():
             waiting.append(tag)
             print("   %-18s %s            (already on it, released %s)"
                   % (tag, have, when.strftime("%d %B")))
+        if on_disk and on_disk != have:
+            # the state file says one thing and the data on disk says
+            # another - the record is the published one, the data is the
+            # working one, and the watcher needs the second
+            print("   %-18s the data on disk is on %s" % ("", on_disk))
     if not moved:
         print("   every centre is already on the init the calendar says")
     else:
@@ -200,6 +340,9 @@ def main():
     due = due_tags()
     print("== due now (released, and not on the disk yet): %s"
           % (", ".join(due) if due else "none"))
+    stale = daily_due_tags()
+    print("== the daily series that is older than the monthly data: %s"
+          % (", ".join(stale) if stale else "none"))
 
     daily = [entry(t) for t in DAILY]
     snow = [entry(t) for t in SNOW]
