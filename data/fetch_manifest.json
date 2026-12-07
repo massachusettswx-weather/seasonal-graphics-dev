@@ -1000,6 +1000,76 @@
     ],
     "data_format": "grib"
    }
+  },
+  {
+   "model": "tmp",
+   "target": "/tmp/probe_init.grib",
+   "job": "85e628ba-6d06-4622-bd09-ac18a759b699",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-single-levels",
+   "request": {
+    "originating_centre": "ecmwf",
+    "system": "51",
+    "variable": "snowfall",
+    "product_type": "monthly_mean",
+    "year": "2026",
+    "month": "12",
+    "leadtime_month": [
+     "1"
+    ],
+    "data_format": "grib"
+   }
+  },
+  {
+   "model": "ecmwf-seas5",
+   "target": "data/models/ecmwf-seas5/snowfall_monthly.grib",
+   "job": "e02668aa-7355-4081-a827-9d178816251b",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-single-levels",
+   "request": {
+    "originating_centre": "ecmwf",
+    "system": "51",
+    "variable": "snowfall",
+    "product_type": "monthly_mean",
+    "year": "2026",
+    "month": "12",
+    "leadtime_month": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "data_format": "grib"
+   }
+  },
+  {
+   "model": "ecmwf-seas5",
+   "target": "data/models/ecmwf-seas5/u10_monthly.grib",
+   "job": "4a11d50b-74a6-4135-96c6-61550795cd8d",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-pressure-levels",
+   "request": {
+    "originating_centre": "ecmwf",
+    "system": "51",
+    "variable": "u_component_of_wind",
+    "pressure_level": "10",
+    "product_type": "monthly_mean",
+    "year": "2026",
+    "month": "12",
+    "leadtime_month": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "data_format": "grib"
+   }
   }
  ]
 }

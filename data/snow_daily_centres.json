@@ -1,5 +1,5 @@
 [
- {"tag":"ecmwf-seas5",      "centre":"ecmwf",        "system":51,  "year":2026,"month":11,"n_days":365},
+ {"tag":"ecmwf-seas5",      "centre":"ecmwf",        "system":51,  "year":2026,"month":12,"n_days":365},
  {"tag":"cmcc-sps4",        "centre":"cmcc",         "system":4,   "year":2026,"month":11,"n_days":365},
  {"tag":"dwd-gcfs2",        "centre":"dwd",          "system":22,  "year":2026,"month":11,"n_days":365},
  {"tag":"eccc-canesm5",     "centre":"eccc",         "system":4,   "year":2026,"month":11,"n_days":365},
