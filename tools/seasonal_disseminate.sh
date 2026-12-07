@@ -367,7 +367,56 @@ python3 -u tools/seasonal_state_commit.py 2>&1 | tee -a "$LOG"
 STATE_RC=${PIPESTATUS[0]:-0}
 
 # ------------------------------------------------------------------
-# 4. the rebuild and the publish, with the init audit as the gate
+# 4. THE RENDER.  THE PANELS, THE MAP AND THE PLUMES.
+#
+# THE SITE IS NOT A SET OF NUMBERS WITH A LABEL ON IT.  The panels are
+# PNGs, the map is a set of rasters, and the two are two renderings of
+# ONE forecast - so a new init has to be rendered into both, or the site
+# shows a card whose picture is a month older than its caption.
+#
+# The watcher used to rebuild only the SITE (refresh_site.sh), which
+# leaves the panels, the map and the plumes exactly as they were - so
+# the seasonal rollover could never have landed on its own, and it was
+# done by hand in November.  These are the same steps the general
+# publisher runs, in the same order.
+#
+# THE PLUMES FOLLOW THE INIT.  The ENSO plume of a centre is drawn from
+# its own SST, and a centre whose SST has been replaced needs its plume
+# rebuilt - otherwise the card would keep the old init's indices under
+# the new init's label.
+say "the ENSO plumes of the centres whose SST is on disk"
+for tag in ecmwf-seas5 ukmo-gloseas6 meteo-france-s9 cmcc-sps4 \
+           dwd-gcfs2 eccc-gem5 eccc-canesm5 jma-jra3 bom-access-s2; do
+    if [ -f "data/models/$tag/sst_monthly.grib" ]; then
+        python3 -u build_enso_json.py "$tag" >>"$LOG" 2>&1 || true
+    fi
+done
+
+say "the ECCC's pooled canSIPS ensemble"
+python3 -u build_cansips.py >>"$LOG" 2>&1 || true
+
+# THE ECMWF'S FIELD IS CARRIED OVER INTO THE MAP.  The map's exporter
+# reads the reduced product, and the reduction is done from the GRIB the
+# fetch has just written when the reduced product for this init is not
+# there yet.
+say "the ECMWF's field, carried over to the map"
+python3 -u tools/carry_over_seas5.py --force >>"$LOG" 2>&1 || true
+
+say "the seasonal panels"
+python3 -u plot_snow_models.py --unit snow >>"$LOG" 2>&1 || true
+
+say "the interactive map"
+python3 -u export_snow_map.py >>"$LOG" 2>&1 || true
+
+say "the multi-model mean"
+python3 -u plot_snow_multi.py >>"$LOG" 2>&1 || true
+python3 -u plot_snow_multi_anom.py >>"$LOG" 2>&1 || true
+
+say "the ENSO plumes"
+python3 -u plot_enso.py >>"$LOG" 2>&1 || true
+
+# ------------------------------------------------------------------
+# 5. the rebuild and the publish, with the init audit as the gate
 if [ "$DRY" = "1" ]; then
     say "DRY RUN - the rebuild and the publish are skipped"
     PUB_RC=0
@@ -378,7 +427,7 @@ else
 fi
 
 # ------------------------------------------------------------------
-# 5. one line
+# 6. one line
 LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
 say "done: the monthly fetch rc=$FETCH_RC, the daily snowfall rc=$SNOW_RC,"
 say "the daily wind rc=$WIND_RC, the SEAS5 daily rc=$SEAS5_RC,"

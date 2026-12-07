@@ -41,7 +41,8 @@ from plot_snow_models import (ANOM_LEVELS, ANOM_MASK_CLIM, anom_cmap,   # noqa: 
                               read_any, read_snowfall, setup_grid, to_2d)
 from plot_snow_ref import (LON0, LON1, LAT0, LAT1, MONTH_NAMES)     # noqa: E402
 from plot_snow_totals import GRID, month_len                        # noqa: E402
-from plot_snow_multi import ALL_MONTHS, MODELS, model_monthly       # noqa: E402
+from plot_snow_multi import (ALL_MONTHS, MODELS, mixed_members,      # noqa: E402
+                             model_monthly)
 
 DATA = os.path.join(HERE, "data")
 MDIR = os.path.join(DATA, "models")
@@ -119,6 +120,15 @@ def multi_window(fields):
 def main():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(MAPS, exist_ok=True)
+    # THE SAME RULE AS THE PANEL: the anomaly is measured month by month
+    # against each member's own climate, so the members have to be on one
+    # init.  A mixed set would be an anomaly of two months.
+    mixed = mixed_members()
+    if mixed:
+        print("the members are on %s - the anomaly is NOT drawn from a "
+              "mixed set" % ", ".join(mixed))
+        print("   (the published panel stays until every member has moved)")
+        return
     X, Y, _LAT, _LON, in_us, in_mex, relief, countries, states, provs = setup_grid()
     acmap = anom_cmap()
     levels = ANOM_LEVELS * RATIO

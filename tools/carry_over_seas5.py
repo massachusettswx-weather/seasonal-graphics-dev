@@ -75,6 +75,70 @@ import plot_snow_models as PSM            # noqa: E402
 import init_info                          # noqa: E402
 
 
+def reduce_grib(init):
+    """The C3S monthly GRIB -> the reduced product, if it is not there yet.
+
+    THE REDUCED PRODUCT IS THE ENSEMBLE MEAN ON THE MODEL'S OWN GRID.
+    The map's exporter reads the reduced product (the GRIB in
+    data/models/ is gitignored, and a sandbox rebuild takes it away), and
+    the reduced product is committed, so the map keeps the ECMWF.
+
+    IT WAS ONLY EVER WRITTEN BY HAND.  The pair for the November init
+    was made once, by the original SEAS5 pipeline, and nothing has
+    written one since - so when the ECMWF moved to a new init the map
+    was still reading the PREVIOUS init's field, the panels were drawn
+    from the new one, and the two halves of the same product were a
+    month apart.  The audit could see it, so the publish was blocked,
+    and the rollover could not land.
+
+    So the reduction is done here, from the GRIB the fetch has just
+    written: the members of each lead month are averaged, and the field
+    is written in the convention the exporter reads - the latitudes
+    descending and the longitudes as the GRIB has them, 0.5 to 359.5.
+
+    The climate is the model's own hindcast and it does NOT change from
+    one init to the next, so the hindcast GRIB is reduced for this init
+    as well - the same numbers under the new init's name.
+    """
+    tag = init.replace("-", "")
+    out_f = os.path.join(DATA, "seas5_%s_snow_em.npz" % tag)
+    out_h = os.path.join(DATA, "seas5_%s_snow_hc.npz" % tag)
+    if os.path.exists(out_f) and os.path.exists(out_h):
+        return out_f, out_h
+
+    grib_f = os.path.join(MDIR, TAG, "snowfall_monthly.grib")
+    grib_h = os.path.join(MDIR, TAG, "snowfall_hindcast.grib")
+
+    def reduce_one(path, out):
+        recs = PSM.read_any(path)
+        if not recs:
+            return None
+        lats = np.unique(recs[0][2])[::-1]          # descending, like the GRIB
+        lons = np.unique(recs[0][3])                # 0.5 .. 359.5
+        steps = sorted(set(r[0] for r in recs))
+        rates = []
+        for st in steps:
+            rs = [r for r in recs if r[0] == st]
+            stack = np.array([r[4].reshape(len(lats), len(lons))
+                              for r in rs])
+            rates.append(stack.mean(axis=0))
+        rates = np.asarray(rates, np.float32)
+        np.savez_compressed(out, rates=rates, lat=lats, lon=lons,
+                            steps=np.asarray(steps, np.int64))
+        return out
+
+    if os.path.exists(grib_f):
+        reduce_one(grib_f, out_f)
+        print("   reduced the monthly GRIB -> %s"
+              % os.path.relpath(out_f, ROOT))
+    if os.path.exists(grib_h):
+        reduce_one(grib_h, out_h)
+        print("   reduced the hindcast GRIB -> %s"
+              % os.path.relpath(out_h, ROOT))
+    return (out_f if os.path.exists(out_f) else None,
+            out_h if os.path.exists(out_h) else None)
+
+
 def find_sources(init=None):
     """-> (forecast npz, climate npz) or (None, None)."""
     if init:
@@ -135,15 +199,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--init", default=None,
                     help="the init to carry over, e.g. 202611 (default: the "
-                         "newest committed one)")
+                         "one the model is on)")
     ap.add_argument("--force", action="store_true",
                     help="carry over even if the GRIB is already on disk")
     args = ap.parse_args()
 
-    f, h, c = find_sources(args.init)
+    # THE INIT THE MODEL IS ON.  The reduced product is named for its
+    # init, and the map has to be on the SAME one as the panels: a map
+    # on the previous init and panels on the new one is the one thing
+    # the house does not allow.  So the map follows the model, not the
+    # newest file that happens to be in the repository.
+    want = args.init or init_info.recorded_init(TAG)
+    tag = (want or "").replace("-", "")
+
+    # AND THE REDUCED PRODUCT FOR THAT INIT IS REDUCED FROM THE GRIB
+    # WHEN IT IS NOT THERE YET.  The fetch has just written the GRIB, so
+    # the numbers are already in the tree - they only have to be put in
+    # the shape the map reads, and committed so that the next rebuild
+    # still has them.
+    if tag:
+        reduce_grib(tag)
+
+    f, h, c = find_sources(tag) if tag else find_sources(None)
     if f is None:
-        print("no committed SEAS5 field to carry over "
-              "(data/seas5_*_snow_em.npz)")
+        print("no SEAS5 field to carry over for the %s init "
+              "(data/seas5_<init>_snow_em.npz)" % (want or "newest"))
         return 1
 
     d = os.path.join(MDIR, TAG)

@@ -97,8 +97,48 @@ def model_monthly(tag):
     return out
 
 
+def member_inits():
+    """-> {tag: the init that member's data is on}."""
+    out = {}
+    fp = os.path.join(DATA, "models_fetched.json")
+    if os.path.exists(fp):
+        try:
+            for k, v in json.load(open(fp)).items():
+                if v.get("init"):
+                    out[k] = v["init"]
+        except Exception:
+            pass
+    return out
+
+
+def mixed_members():
+    """Are the mean's members on more than one init?
+
+    THE MEAN IS NOT DRAWN FROM A MIXED SET.  The mean is the average of
+    its members, so every member has to be on the SAME init - otherwise
+    it is an average of two months, and the graphic's caption and its
+    picture disagree.  During the December rollover the ECMWF moves on
+    the 6th and the rest on the 10th, so for those four days the
+    members are on two inits and the mean is simply not drawn: the
+    panel that is already published stays, and the audit refuses to
+    publish the site until the last centre has moved.
+    """
+    inits = set()
+    for tag, _name in MODELS:
+        i = member_inits().get(tag)
+        if i:
+            inits.add(i)
+    return sorted(inits) if len(inits) > 1 else []
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    mixed = mixed_members()
+    if mixed:
+        print("the members are on %s - the mean is NOT drawn from a mixed set"
+              % ", ".join(mixed))
+        print("   (the published panel stays until every member has moved)")
+        return
     X, Y, LAT, LON, in_us, in_mex, relief, countries, states, provs = setup_grid()
     wm_cmap, wm_levels = wm_colormap()
 
