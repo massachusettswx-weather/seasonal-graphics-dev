@@ -1,12 +1,17 @@
 {
- "ecmwf-seas5": "2026-11",
- "ukmo-gloseas6": "2026-10",
- "eccc-canesm5": "2026-10",
- "eccc-gem5": "2026-10",
- "cmcc-sps4": "2026-10",
- "dwd-gcfs2": "2026-10",
- "sfsv1": "2026-11",
- "cfsv2": "2026-11",
+ "bom-access-s2": "2026-11",
  "c3s-multi": "2026-11",
- "meteo-france-s9": "2026-10"
+ "cfsv2": "2026-12",
+ "cmcc-sps4": "2026-11",
+ "dwd-gcfs2": "2026-11",
+ "eccc-canesm5": "2026-11",
+ "eccc-cansips": "2026-12",
+ "eccc-cansips-c3s": "2026-11",
+ "eccc-gem5": "2026-11",
+ "ecmwf-seas5": "2026-11",
+ "jma-jra3": "2026-11",
+ "meteo-france-s9": "2026-11",
+ "sfsv1": "2026-11",
+ "synthetic-test": "2026-11",
+ "ukmo-gloseas6": "2026-11"
 }
