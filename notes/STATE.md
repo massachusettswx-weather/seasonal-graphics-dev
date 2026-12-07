@@ -3016,3 +3016,106 @@ panel and its map name ERA5; the anomaly button's label is set every
 time a model is chosen; each polar section and its card are on the same
 day; each section is newer than its series; the operational site is
 paused.
+
+---
+
+## 7 DECEMBER 2026 - THE DECEMBER ROLLOVER, AND THE FOUR THINGS THAT WOULD HAVE STOPPED IT
+
+The project was frozen for six days.  Nothing had broken on the site:
+the nightly jobs had kept the polar-cap sections moving (the EC46 to
+4 December, the GEFSv12 to 5 December, the EPS to 6 December), the
+development copy was live and open, and the operational copy was dark.
+
+**The one thing that had NOT moved was the seasonal set, and it was
+supposed to.**  The ECMWF's December init was released on 6 December at
+12:00 UTC and the watcher fetched it four times that day - it turned up
+at **16:05:43 UTC, +4.1 h after its release**, the earliest arrival
+measured so far (November's was +32.9 h).  The other five C3S centres
+release on the 10th, so the site stays on November until then: the mean
+is the average of its members, and a mean of two months is not a mean.
+
+**The rollover could not have landed, for four separate reasons, and
+all four are fixed.**
+
+### 1. THE WATCHER NEVER PULLED THE DAILY SERIES OF A CENTRE THAT MOVED
+
+The watcher's list of "the centres that moved" was computed AFTER the
+fetch - and the fetch is what records the new init, so the list was
+always empty.  A centre whose monthly fields were on December kept its
+November daily series: two months in one chart, and the SPV panel drew
+the new run's dates over the old run's values.
+
+The comparison is now against a **snapshot taken before the fetch**
+(`tools/seasonal_snapshot.py`).  And there is a second, data-driven
+list for the case the snapshot cannot see: a centre whose daily series
+is on an OLDER init than its monthly data.  That is the half-old
+product, and the audit could not see it, because to the audit the
+monthly fields and the daily series are the same product.
+
+### 2. THE STATE FILE STOOD IN FOR THE DATA
+
+The watcher's "due" test read `data/models_fetched.json`, which says
+what was FETCHED and is committed to git - so it survived a sandbox
+rebuild that took the data with it.  A committed "December" would have
+stopped the watcher from ever fetching the December data.  The plan's
+own words are "released, and **not on the disk yet**", and that is what
+it means now: the data on disk is the authority.
+
+### 3. THE ARRIVAL TIMES DIED WITH EVERY SANDBOX
+
+The measurement (when each init actually turned up) was committed with
+the site, and the publish gate sits in front of that commit - so during
+a rollover, when the gate says no because the centres are on two inits,
+the measurement was never committed and every rebuild threw it away.  A
+real arrival of +4.1 h was about to be recorded, over and over, as an
+arrival a day late.
+
+The measurement is now committed **on its own**
+(`tools/seasonal_state_commit.py`), narrowly - only the measurement and
+the snapshot, never a `git add -A`, because a `git add -A` in a tree
+where the build has just drawn a mixed-init panel would put that panel
+on the site.
+
+### 4. THE WATCHER ONLY REBUILT THE SITE'S SHELL
+
+**This is the big one.**  The watcher fetched the new data and then
+called `refresh_site.sh`, which rebuilds the site's pages - but the
+seasonal panels, the interactive map and the ENSO plumes are drawn by
+other programs, and the watcher never called them.  The rollover could
+never have landed on its own: the cards would have said December while
+the pictures beside them were November.
+
+The watcher now runs the same render the general publisher runs: the
+plumes from each centre's own SST, the ECCC's pooled canSIPS, the
+ECMWF's field carried over to the map, the seasonal panels, the map,
+the mean, and the plumes.
+
+**And two things were broken inside that render.**
+
+**THE PANELS DID NOT DRAW AT ALL.**  The caption's fallback - the
+wording a model with no declared baseline gets - read the model's name
+before the name was set, so the first such model (the CFSv2) raised
+`UnboundLocalError` and **not one seasonal panel was drawn**.  The
+caption is now a function (`anom_caption_for`), and it has a test.
+
+**THE ECMWF'S MAP FIELD HAD NO WAY TO REACH THE NEW INIT.**  The map
+reads the reduced product (`data/seas5_<init>_snow_em.npz`), and that
+pair had only ever been written BY HAND, for the November init.  So
+when the ECMWF moved, the map would still have been reading November's
+field while the panels were drawn from December's - the map and the
+panels a month apart, which is the one thing the house does not allow.
+The reduction is now done from the GRIB the fetch has just written
+(`tools/carry_over_seas5.py`), and the numbers agree with the panels'
+to 7e-15 - they are the same field.
+
+### AND THE MEAN IS NOT DRAWN FROM A MIXED SET
+
+While the members are on two inits the mean is not drawn at all: the
+panel that is published stays, and the audit refuses to publish the
+site until the last centre has moved.  The ECMWF's card and the mean's
+panel are two renderings of ONE forecast, and they are not allowed to
+disagree about the month.
+
+**WHAT IS CHECKED NOW** (tools/test_seasonal_watch.py, 158 checks):
+the above, plus the panel's caption, the moved list, the daily series
+that is out of step, and the state file not standing in for the data.
