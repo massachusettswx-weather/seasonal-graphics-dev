@@ -1,10 +1,41 @@
 {
  "current": {
-  "version": "20261208054519",
-  "sha": "146e926",
+  "version": "20261208055125",
+  "sha": "ab2187c",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208055052",
+   "date": "2026-12-08",
+   "sha": "ab2187c",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-07 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208054549",
+   "date": "2026-12-08",
+   "sha": "5b19da4",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5b19da43fcb1c190f282716e3df9f5205a352616",
+     "date": "2026-12-08",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208054540",
+   "date": "2026-12-08",
+   "sha": "4a05464",
+   "subject": "The SFS's name on the map is the name on its card",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208054208",
    "date": "2026-12-08",

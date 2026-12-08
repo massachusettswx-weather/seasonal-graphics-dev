@@ -328,6 +328,30 @@ def lead_sentence(text):
 
 
 # --------------------------------------------------------------------------
+def published_md5(target, rel):
+    """The md5 of a file as the REMOTE carries it, or None.
+
+    The publisher used the card cycle alone for its nothing-to-do
+    test, so a section whose PICTURE was older than its card was
+    never published: the card said the 7 December and the chart
+    beside it was the 6th, and the publisher said the target
+    already carried the 7 December.  The picture is part of the
+    product, so the copy the remote holds is what decides.
+    """
+    import hashlib
+    import subprocess
+    for ref in ("origin/main", "origin/master", "FETCH_HEAD"):
+        try:
+            r = subprocess.run(
+                ["git", "-C", target, "show", "%s:%s" % (ref, rel)],
+                capture_output=True)
+        except Exception:
+            continue
+        if r.returncode == 0 and r.stdout:
+            return hashlib.md5(r.stdout).hexdigest()
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--src", default=SRC_DEFAULT,
@@ -420,7 +444,29 @@ def publish_body(src, target, args):
     # has to look at the cycle as well as at the date.
     old_cyc = (have[0].get("cycle") or []) if have else []
     new_cyc = entry.get("cycle") or []
-    if have and old and new and old == new and not args.force:
+    # THE PICTURE IS PART OF THE PRODUCT.
+    #
+    # The same cycle does not mean the same section: the chart can
+    # be an older picture of the same run, and the copy the remote
+    # holds is the one the reader sees.  So the two pictures are
+    # compared with what the remote carries, and if they differ the
+    # section is published even though the cycle has not moved.
+    picture_differs = False
+    for fn in (CHART, SECTOR_CHART):
+        rel = os.path.join("docs", "assets", "polar", fn)
+        sp = os.path.join(src, rel)
+        if not os.path.exists(sp):
+            continue
+        pm = published_md5(target, rel)
+        if pm is None:
+            continue
+        import hashlib
+        if hashlib.md5(open(sp, "rb").read()).hexdigest() != pm:
+            picture_differs = True
+            say("   the remote carries a different %s - the section is" % fn)
+            say("   published even though the cycle has not moved")
+    if have and old and new and old == new and not args.force and \
+            not picture_differs:
         if old_cyc == new_cyc:
             say("   the target already carries the %s section - nothing to do"
                 % old)

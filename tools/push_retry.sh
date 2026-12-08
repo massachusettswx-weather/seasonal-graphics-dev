@@ -54,11 +54,21 @@ log() { echo "   $*"; }
 
 # the files that two runs both write: the registry and the pages that
 # carry it.  They are taken from the remote, not from this tree.
+#
+# AND THE POLAR SECTIONS OF THE THREE PRODUCTS WITH THEIR OWN
+# PUBLISHER - the EC46's, the EPS's and the GEFSv12's.  They are
+# written by their own jobs and by nobody else (one writer for one
+# chart), so the tree that publishes the general build must take them
+# from the remote as well.  It did not, and the general build put the
+# EPS's chart of the 7 December back over the one the EPS publisher
+# had published minutes before: the working tree held the old file,
+# the remote held the new one, and the commit took the old one.
 site_paths () {
     git ls-tree --name-only -r FETCH_HEAD 2>/dev/null | \
       awk '
         /^docs\/data\/models(_public)?\.json$/ { print; next }
         /^docs\/[^/]+\.html$/                 { print; next }
+        /^docs\/assets\/polar\/polar_(cap|sectors)_(ec46|eps|gefsv12)\.png$/ { print; next }
       '
 }
 
