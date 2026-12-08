@@ -310,7 +310,7 @@
   "init": "2026-12",
   "leads": 12,
   "members": 31,
-  "name": "NOAA SFSv1 (SFS Beta beta3)",
+  "name": "NOAA SFSv1",
   "source": "NOAA NODD"
  },
  "synthetic-test": {
