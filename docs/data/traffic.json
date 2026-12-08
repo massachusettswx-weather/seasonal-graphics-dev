@@ -1,20 +1,15 @@
 {
- "fetched": "2026-12-08 06:56 UTC",
+ "fetched": "2026-12-08 09:42 UTC",
  "window_days": 14,
  "repos": [
   {
    "repo": "seasonal-graphics",
    "url": "https://github.com/massachusettswx-weather/seasonal-graphics",
-   "views": 10,
-   "uniques": 7,
-   "clones": 359,
-   "clone_uniques": 105,
+   "views": 2,
+   "uniques": 2,
+   "clones": 355,
+   "clone_uniques": 101,
    "days": [
-    {
-     "date": "2026-11-23",
-     "count": 8,
-     "uniques": 5
-    },
     {
      "date": "2026-11-24",
      "count": 0,
@@ -77,6 +72,11 @@
     },
     {
      "date": "2026-12-06",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-07",
      "count": 0,
      "uniques": 0
     }
@@ -87,14 +87,9 @@
    "url": "https://github.com/massachusettswx-weather/seasonal-graphics-dev",
    "views": 0,
    "uniques": 0,
-   "clones": 2442,
-   "clone_uniques": 563,
+   "clones": 2437,
+   "clone_uniques": 561,
    "days": [
-    {
-     "date": "2026-11-23",
-     "count": 0,
-     "uniques": 0
-    },
     {
      "date": "2026-11-24",
      "count": 0,
@@ -157,6 +152,11 @@
     },
     {
      "date": "2026-12-06",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-07",
      "count": 0,
      "uniques": 0
     }

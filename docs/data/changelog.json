@@ -1,10 +1,73 @@
 {
  "current": {
-  "version": "20261208065548",
-  "sha": "e028086",
+  "version": "20261208094200",
+  "sha": "585476c",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208092334",
+   "date": "2026-12-08",
+   "sha": "585476c",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208090256",
+   "date": "2026-12-08",
+   "sha": "b0e7325",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208084218",
+   "date": "2026-12-08",
+   "sha": "824fc89",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208082034",
+   "date": "2026-12-08",
+   "sha": "6aa0576",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208070322",
+   "date": "2026-12-08",
+   "sha": "e9230ad",
+   "subject": "the EC46 section: redrawn from the complete 2026-12-04 series",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208065616",
+   "date": "2026-12-08",
+   "sha": "e22975f",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e22975f3e4531991845b2a7b0d75926cc1affd35",
+     "date": "2026-12-08",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208065608",
+   "date": "2026-12-08",
+   "sha": "71b2905",
+   "subject": "the polar sections redrawn from the complete series",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208065009",
    "date": "2026-12-08",
