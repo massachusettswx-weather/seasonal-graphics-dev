@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261208053816",
-  "sha": "a521e10",
+  "version": "20261208054136",
+  "sha": "236245e",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208053845",
+   "date": "2026-12-08",
+   "sha": "236245e",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "236245e49d6d129f21ab8bd0106cc6c637c9702e",
+     "date": "2026-12-08",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208053837",
+   "date": "2026-12-08",
+   "sha": "cc7dffc",
+   "subject": "The SFS's name on the map is the name on its card",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208053521",
    "date": "2026-12-08",
