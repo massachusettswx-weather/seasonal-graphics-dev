@@ -784,7 +784,7 @@
    "chunk": 0,
    "end": 15,
    "job": "38579407-28c2-4bf2-a052-bd95333fe405",
-   "status": "accepted",
+   "status": "retry",
    "init": "2026-12"
   },
   {
@@ -804,6 +804,16 @@
    "chunk": 15,
    "end": 30,
    "job": "e7d1ace7-101e-4248-9595-a89d96479c31",
+   "status": "accepted",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 0,
+   "end": 15,
+   "job": "782027d8-99ab-4715-bbd3-f3968b37a1eb",
    "status": "accepted",
    "init": "2026-12"
   }
