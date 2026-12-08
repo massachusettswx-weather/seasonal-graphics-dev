@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Update log &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
 <link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208065006"><link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208065613"><link rel="icon" href="favicon.ico">
 
 <script>
 /* the theme is read back before anything is drawn, so a dark screen never
@@ -33,11 +33,21 @@
   <p class="lead">Every published version of this site and what changed in it.
   The versions are the site's own builds and the commits that carried them; the
   notes are the repository's, so what the log says is what was done.</p>
-  <div class="logmeta">This build: <strong>20261208064939</strong> &middot; 2026-12-08 &middot;
-    commit <span class="logsha">8ac0b1e</span> &middot; 471 version(s) in the log</div>
+  <div class="logmeta">This build: <strong>20261208065548</strong> &middot; 2026-12-08 &middot;
+    commit <span class="logsha">e028086</span> &middot; 473 version(s) in the log</div>
 </div>
 <div class="card" id="loglist">
 <div class="logentry">
+  <div class="loghead"><span class="logver">20261208065009</span>
+    <span class="logdate">8 December 2026</span>
+    <span class="logsha">2ae4f36</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>e028086</span> the EC46: a partial run does not replace the complete series &mdash; The store publishes a run's tail days later, so the newest run in the archive is often only half there - and the half was written over the last COMPLETE run, so the section would have been drawn from 25 days of a 46-day range with its card a day behind it. The cache keeps the complete series until the new run has every one of its chunks.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261208065000</span>
+    <span class="logdate">8 December 2026</span>
+    <span class="logsha">63ec9d2</span></div>
+  <h3>the ECMWF's December climate: the May panel and the May anomaly</h3>
+</div><div class="logentry">
   <div class="loghead"><span class="logver">20261208063934</span>
     <span class="logdate">8 December 2026</span>
     <span class="logsha">ee9b3ff</span></div>
