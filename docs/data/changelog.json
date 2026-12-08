@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261208162449",
-  "sha": "7def5ad",
+  "version": "20261208222437",
+  "sha": "9b6d24c",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208162511",
+   "date": "2026-12-08",
+   "sha": "9b6d24c",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9b6d24cffe5599ae2589f3a3c71f2663c50ab843",
+     "date": "2026-12-08",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208162505",
+   "date": "2026-12-08",
+   "sha": "1b2925f",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208142418",
    "date": "2026-12-08",
