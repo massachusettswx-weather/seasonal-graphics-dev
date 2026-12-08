@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261208094200",
-  "sha": "585476c",
+  "version": "20261208122433",
+  "sha": "bc559b0",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208094225",
+   "date": "2026-12-08",
+   "sha": "ad85fc8",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "bc559b0f8d3100229b10666a557ac0fca33f5c88",
+     "date": "2026-12-08",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208094219",
+   "date": "2026-12-08",
+   "sha": "62a5431",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208092334",
    "date": "2026-12-08",
