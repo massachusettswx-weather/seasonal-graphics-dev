@@ -31,15 +31,34 @@ PAGES = CORE + (("maps.html",) if "dev" in BASE.lower() else ())
 
 # the Chromium that is actually installed
 CHROME_CANDIDATES = (
-    "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome",
-    os.path.expanduser("~/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"),
+    "/root/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+    os.path.expanduser("~/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"),
 )
 
 
 def chromium_path():
+    """The browser, whatever build of it is installed.
+
+    PLAYWRIGHT'S CACHE IS VERSIONED and the version moves with every
+    rebuild of the sandbox (chromium-1243 was the one in November,
+    1255 the next), and the directory layout moved with it (the
+    old builds are in chrome-linux, the new ones in chrome-linux64).
+    A hard-coded path is therefore a hard-coded way to fail: the
+    check died on a missing browser instead of on the site.
+
+    So the cache is searched for whatever is there.
+    """
     for p in CHROME_CANDIDATES:
         if os.path.exists(p):
             return p
+    import glob
+    for pat in ("/root/.cache/ms-playwright/chromium-*/chrome-linux64/chrome",
+                "/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome",
+                os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome"),
+                os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux/chrome")):
+        found = sorted(glob.glob(pat), reverse=True)
+        if found:
+            return found[0]
     return None
 
 

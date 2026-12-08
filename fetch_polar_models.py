@@ -122,7 +122,15 @@ def owned_tags(st):
     """
     tags = {j.get("tag") for j in (st.get("jobs") or [])}
     tags.add("eccc-cansips-c3s")     # the two ECCC systems, pooled
-    return {t for t in tags if t}
+    out = {t for t in tags if t}
+    # the STAGED series of an init that is being fetched belongs to
+    # this worker as well: it is written under its own key and it
+    # is this worker that moves it over the live one.
+    for j in (st.get("jobs") or []):
+        t, i = j.get("tag"), j.get("init")
+        if t and i:
+            out.add("%s#%s" % (t, i))
+    return out
 
 
 def save_out(o, st):
@@ -145,6 +153,13 @@ def save_out(o, st):
         for k in owned_tags(st):
             if k in o:
                 cur[k] = o[k]
+            elif "#" in k:
+                # a STAGED series this worker no longer has is
+                # removed: that is how it is let go of after it has
+                # been moved over the live one.  A live record is
+                # never removed here - another worker owns some of
+                # them and this file is shared.
+                cur.pop(k, None)
         tmp = "%s.%d.tmp" % (OUT, os.getpid())
         json.dump(cur, open(tmp, "w"))
         os.replace(tmp, OUT)
@@ -260,7 +275,18 @@ def main():
     cds = cds_direct.CDSDirect()
     st = load_state()
     out = load_out()
-    MAX_INFLIGHT = 2
+    # The account's admission gate is THREE jobs in flight, on any
+    # dataset: a fourth submission is refused with "Maximum number
+    # queued requests for this dataset has been reached", and the
+    # request is then REJECTED by the archive rather than queued.
+    # (Measured on 8 December 2026: with three of our own jobs
+    # accepted, every new request was rejected; with two, it was
+    # accepted.)
+    MAX_INFLIGHT = 3
+
+    # what has already been said about a staged series, so the log
+    # does not repeat itself every pass
+    noted = {}
 
     def decoded(tag):
         """The chunks whose VALUES are actually in the output file.
@@ -272,10 +298,38 @@ def main():
         never rebuild anything.  The chunks that are really there are the
         ones the OUTPUT holds a time range for.
         """
+        cur = "%04d-%02d" % init_of(tag)
         have = {j["chunk"] for j in st["jobs"]
-                if j.get("tag") == tag and j.get("status") == "decoded"}
-        rec = out.get(tag) or {}
-        times = rec.get("times") or []
+                if j.get("tag") == tag and j.get("status") == "decoded"
+                and (j.get("init") or cur) == cur}
+        # ONLY THE RECORD THAT HOLDS THIS INIT.  The cache holds one
+        # record per tag and a staged one for every init that is
+        # being fetched, and the chunk's days are computed from the
+        # init the fetch is FOR.
+        #
+        # This matters because the old run ran THROUGH the new
+        # init's month: the November series reaches into December and
+        # into May, so every December chunk looked covered by the old
+        # run's days and nothing was ever fetched again.  (The
+        # December series could not be built for that reason.)
+        stage = out.get("%s#%s" % (tag, cur))
+        live = out.get(tag) or {}
+        live_times = live.get("times") or []
+        live_init = min(live_times)[:7] if live_times else ""
+        if stage is not None:
+            recs = [stage]
+        elif live_init == cur:
+            recs = [live]
+        else:
+            recs = []
+        times = []
+        secs = {}
+        for rec in recs:
+            rt = rec.get("times") or []
+            times.extend(rt)
+            rs = rec.get("sectors") or {}
+            for name in SECTORS:
+                secs.setdefault(name, []).extend(rs.get(name) or [])
         if not times:
             return set()
         # A record that carries no sector means has to be fetched again:
@@ -292,7 +346,6 @@ def main():
         # the times come from the record, but the sectors are a separate
         # set of rows, and a record with the times and empty sectors is a
         # half-built one.
-        secs = rec.get("sectors") or {}
         sec_ok = None
         for name in SECTORS:
             rows = secs.get(name) or []
@@ -388,9 +441,26 @@ def main():
                               "discarded" % (j["tag"], j["chunk"], nmem), flush=True)
                         j["status"] = "short"
                         continue
-                    rec = out.setdefault(j["tag"], {"times": [], "values": [],
-                                                    "members": nmem,
-                                                    "levels": list(LEVELS)})
+                    # THE RECORD A CHUNK BELONGS TO.  The cache holds
+                    # ONE record per tag and the chart is drawn from it,
+                    # so the days of a NEW init must not be mixed into the
+                    # record the chart is drawn from: that would splice
+                    # two runs into one forecast, and the label would
+                    # name the first of them.
+                    #
+                    # So the new init's days are STAGED under their own
+                    # key, and the chart is moved over when the staged
+                    # series is there.
+                    live_rec = out.get(j["tag"]) or {}
+                    live_times = live_rec.get("times") or []
+                    live_init = min(live_times)[:7] if live_times else ""
+                    jinit = j.get("init") or ""
+                    key = j["tag"]
+                    if jinit and jinit != live_init:
+                        key = "%s#%s" % (j["tag"], jinit)
+                    rec = out.setdefault(key, {"times": [], "values": [],
+                                               "members": nmem,
+                                               "levels": list(LEVELS)})
                     # an older record may carry no sector key at all
                     if "sectors" not in rec:
                         rec["sectors"] = {n: [] for n in SECTORS}
@@ -439,11 +509,61 @@ def main():
                     j["members"] = nmem
                     print("   the %s chunk %d decoded: %d members, %d times"
                           % (j["tag"], j["chunk"], nmem, len(rec["times"])), flush=True)
-            elif status in ("failed", "rejected", "dismissed", "gone"):
+            elif status in ("rejected", "gone"):
+                    # A REJECTION IS NOT A FAILURE.  The archive refuses
+                    # a submission when the account already holds three
+                    # jobs, and the refusal comes back as a job that was
+                    # "rejected" - so marking the chunk failed took the
+                    # chunk out of the run for good, and the series could
+                    # never be completed.  (Two December chunks of the
+                    # SEAS5 were lost this way on 8 December 2026.)
+                    #
+                    # So a rejected chunk is asked for again, and only a
+                    # job that FAILED or was DISMISSED - the data itself is
+                    # not there - is given up on.
+                    print("   the %s chunk %d was %s - asked for again"
+                          % (j["tag"], j["chunk"], status), flush=True)
+                    j["status"] = "retry"
+            elif status in ("failed", "dismissed"):
                     print("   the %s chunk %d is %s" % (j["tag"], j["chunk"], status),
                           flush=True)
                     j["status"] = "failed"
         save_state(st)
+
+        # ------------------------------------------------------------------
+        # 1a. MOVE THE CHART OVER WHEN THE NEW SERIES IS THERE.
+        #
+        # THE CACHE HOLDS ONE RECORD PER TAG, and the chart is drawn
+        # from it.  A new init's days are staged under their own key,
+        # and the chart is moved over only when the staged series is as
+        # long as the one it replaces - so the chart is never a splice
+        # of two runs, and never shorter than the run it came from.
+        for tag, centre, system in CENTRES:
+            year, month = init_of(tag)
+            cur_init = "%04d-%02d" % (year, month)
+            stage = out.get("%s#%s" % (tag, cur_init))
+            if not stage:
+                continue
+            st_days = stage.get("times") or []
+            if not st_days or min(st_days)[:7] != cur_init:
+                # the staged series does not start in the init it
+                # is for
+                continue
+            live_days = (out.get(tag) or {}).get("times") or []
+            bar = min(len(live_days) or 10 ** 6,
+                      RUN_DAYS.get(tag, 215) - 2 * CHUNK_DAYS)
+            if len(st_days) < bar:
+                if noted.get(tag) != len(st_days):
+                    noted[tag] = len(st_days)
+                    print("   the %s: the %s series has %d day(s) - "
+                          "%d are needed before the chart moves over"
+                          % (tag, cur_init, len(st_days), bar), flush=True)
+                continue
+            out[tag] = stage
+            out.pop("%s#%s" % (tag, cur_init), None)
+            print("   the %s chart moves to the %s init (%d days)"
+                  % (tag, cur_init, len(st_days)), flush=True)
+            save_out(out, st)
 
         # 1b. the ECCC's two systems are one card on the site - the official
         # canSIPS - so the polar-cap series is pooled the same way: the

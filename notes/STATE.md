@@ -3182,3 +3182,59 @@ The job list answers over the CDS's own API with the `PRIVATE-TOKEN`
 header (the Bearer and Basic schemes are both refused), so the state
 of the queue can be read instead of guessed at:
 `GET /api/retrieve/v1/jobs?status=accepted` and `?status=running`.
+
+### 8. THE REFUSAL IS A REJECTION, AND A REJECTION IS NOT A FAILURE
+
+The queue's own answer to a request made with three jobs already in
+flight is a JOB THAT IS REJECTED, not an error at the request: the
+job is accepted, sits for a few seconds and then comes back "rejected",
+with the reason in its metadata - "Maximum number queued requests for
+this dataset has been reached".
+
+`fetch_polar_models.py` treated a rejected job like a failed one and
+marked the CHUNK as failed, and a chunk that is marked failed is never
+asked for again.  So the two chunks of the December run that were
+refused on 7 December were lost for good - and the two tail chunks of
+the November run with them, which is why the November series stops on
+14 May instead of running to the end of the model's range.  A refusal
+is a queue slot, not a verdict on the data, and it is now asked for
+again.
+
+**THE CAP IS THREE, AND A JOB CAN BE DISMISSED.**  The notes above
+said there was no cancel; there is.  `DELETE
+/api/retrieve/v1/jobs/<jobID>` answers 200 and the job becomes
+"dismissed".  That matters, because the sub-daily queue is saturated
+- 3,167 jobs queued and growing, 100 running, the number going UP
+while the three of ours sat there - so a job on that dataset is not
+going to run today, while the MONTHLY queue is empty and a monthly
+request runs at once.  Three jobs of the account's slots were being
+held by the sub-daily queue; they were dismissed and the slots given
+to the monthly products, which can still be had.
+
+### 9. THE CACHE HOLDS ONE RECORD PER TAG, AND A NEW INIT WAS MIXED INTO IT
+
+The polar series lives in one record per tag in the shared cache, and
+the chart is drawn from it.  The days of a new init were added to that
+record as they arrived, so the chart would have drawn the November run
+and then the December run as ONE forecast - a splice - with the
+label naming the first of them.  Each init is now STAGED under its own
+key, and the chart moves over when the staged series is as long as the
+one it replaces, so the section is never two runs and never shorter
+than the run it came from.
+
+**AND THE CHUNKS WERE NEVER ASKED FOR.**  The test that says "this
+chunk is already here" compared the chunk's calendar days - taken
+from the CURRENT init - against the days in the cache.  The November
+run runs through December and into May, so its days fell inside every
+December chunk's range, every chunk looked covered, and the December
+series could not be built at all.  The days are now taken from the
+init the chunk belongs to.
+
+### 10. THE BROWSER PATH WAS HARD-CODED
+
+`verify_site.py` and `tools/shot_maps.py` named one build of Chromium
+(chromium-1243) in a path layout that has since changed
+(chrome-linux64), so the site check died on a missing browser instead
+of on the site - and the check that was supposed to say the site is
+fine said nothing at all.  The cache is searched for whatever is
+installed now.

@@ -15,7 +15,19 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
-CHROME = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+# the browser, whatever build of it is installed: Playwright's cache is
+# versioned and the version moves with every rebuild of the sandbox
+def _chrome():
+    import glob
+    pats = ("/root/.cache/ms-playwright/chromium-*/chrome-linux64/chrome",
+            "/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome")
+    for pat in pats:
+        found = sorted(glob.glob(pat), reverse=True)
+        if found:
+            return found[0]
+    return "/usr/bin/chromium"
+
+CHROME = _chrome()
 
 
 def main():
