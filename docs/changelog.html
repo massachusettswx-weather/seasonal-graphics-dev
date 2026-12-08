@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Update log &middot; Seasonal Forecast Graphics &middot; DEVELOPMENT COPY</title>
 <link rel="canonical" href="https://massachusettswx-weather.github.io/seasonal-graphics-dev/changelog.html">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208055149"><link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208063931"><link rel="icon" href="favicon.ico">
 
 <script>
 /* the theme is read back before anything is drawn, so a dark screen never
@@ -33,11 +33,21 @@
   <p class="lead">Every published version of this site and what changed in it.
   The versions are the site's own builds and the commits that carried them; the
   notes are the repository's, so what the log says is what was done.</p>
-  <div class="logmeta">This build: <strong>20261208055125</strong> &middot; 2026-12-08 &middot;
-    commit <span class="logsha">ab2187c</span> &middot; 467 version(s) in the log</div>
+  <div class="logmeta">This build: <strong>20261208063907</strong> &middot; 2026-12-08 &middot;
+    commit <span class="logsha">e46d8c1</span> &middot; 469 version(s) in the log</div>
 </div>
 <div class="card" id="loglist">
 <div class="logentry">
+  <div class="loghead"><span class="logver">20261208055152</span>
+    <span class="logdate">8 December 2026</span>
+    <span class="logsha">6b6a29f</span></div>
+  <h3>Update the development site</h3><ul class='logchanges'><li><span class='logsha'>c031406</span> the polar series: a new init is staged, and a refused chunk is asked for again &mdash; The archive's answer to a request made with three jobs already in flight is a job that is REJECTED - and the puller marked such a chunk failed, so it was never asked for again. Two of the December chunks were lost that way, and the two tail chunks of the November run with them.</li><li><span class='logsha'>e46d8c1</span> the seasonal climate: carried over by the month, and asked for again when the init moves &mdash; The hindcast climate is the model's climate for a CALENDAR MONTH, and that does not change from one init to the next - so the climate file is carried over. But the file's SLOTS belong to the init it was fetched for: the November file holds November to April and the December init's leads are December to May. The copy measured December against November, January against December and so on, and the month labels fell in February nowhere and March twice.</li></ul>
+</div><div class="logentry">
+  <div class="loghead"><span class="logver">20261208055143</span>
+    <span class="logdate">8 December 2026</span>
+    <span class="logsha">fe5f6d8</span></div>
+  <h3>The general build does not take the narrow sections back</h3>
+</div><div class="logentry">
   <div class="loghead"><span class="logver">20261208055052</span>
     <span class="logdate">8 December 2026</span>
     <span class="logsha">ab2187c</span></div>
