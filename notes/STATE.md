@@ -3230,6 +3230,37 @@ December chunk's range, every chunk looked covered, and the December
 series could not be built at all.  The days are now taken from the
 init the chunk belongs to.
 
+### 11. THE DECEMBER MAP WAS MEASURED AGAINST THE WRONG MONTH
+
+**THE CLIMATE IS CARRIED OVER BY THE MONTH, NOT BY THE SLOT.**  The
+ECMWF's own hindcast climate (the C3S `hindcast_climate_mean`) is the
+model's climate for a CALENDAR MONTH, and the month a value is for
+does not change from one init to the next - so the climate file is
+carried over to the new init.  But the file's SLOTS belong to the init
+it was fetched for: the November file holds November to April, and the
+December init's leads are December to May.
+
+The carry-over copied the file, so the December map measured December
+against November, January against December, and so on - and the month
+labels were computed from the OLD file's step values under the new
+init, which put February nowhere and March in two slots at once.  So
+the map's anomaly was wrong in every month, one month was blank, and
+one month was the average of two different baselines.
+
+It is now re-indexed: each value is put in the slot of the new init's
+lead month that carries the same calendar month, and the months the
+old file does not reach are simply not there (the model's own climate
+for the last month of its run comes from the archive with the rest of
+that init's climate - that request is in the queue).
+
+**AND THE FETCH ASKED FOR NOTHING.**  `fetch_models.py` took the
+climate file that was on disk as the climate for the new init - "the
+model's own climate, unchanged between inits" - so the December
+climate was never asked for, and the December panels stopped at April
+(May had no baseline at all).  The file is now used only when it
+covers every lead month of the init it is used for; otherwise that
+init's own climate is asked for.
+
 ### 10. THE BROWSER PATH WAS HARD-CODED
 
 `verify_site.py` and `tools/shot_maps.py` named one build of Chromium

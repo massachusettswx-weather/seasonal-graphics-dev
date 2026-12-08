@@ -190,6 +190,43 @@ def grib_info(path):
         return {"error": str(e)[:120]}
 
 
+def climate_months(path):
+    """The calendar months a hindcast climate file covers.
+
+    THE FILE BELONGS TO THE INIT IT WAS FETCHED FOR, and its
+    months are that init's lead months: the model's own climate
+    for December 2026 is in the December file's first slot and
+    for January 2027 in its second.  The month a value is FOR is
+    the thing that makes it usable for another init, so it is
+    read from the records themselves.
+    """
+    out = set()
+    try:
+        import plot_snow_models as PSM
+        for step, ym, la, lo, v in PSM.read_any(path):
+            out.add("%04d-%02d" % ym)
+    except Exception as e:                            # noqa: BLE001
+        print("   the climate file could not be read: %s" % str(e)[:90],
+              flush=True)
+    return out
+
+
+def lead_months(y, m, leads):
+    """The calendar months an init's lead months cover.
+
+    The monthly product stamps a month on the FIRST of the month
+    AFTER the one it covers: the field dated 2026-12-01 is
+    November 2026, which is lead month 1 of a November init.
+    """
+    out = []
+    yy, mm = int(y), int(m)
+    for k in range(1, int(leads) + 1):
+        t = (yy * 12 + mm - 1 + k - 1) % 12 + 1
+        y2 = yy + (mm - 1 + k - 1) // 12
+        out.append("%04d-%02d" % (y2, t))
+    return out
+
+
 def probe_init(centre, system, rec=None):
     """-> (year, month) of the freshest released init, or None.
 
@@ -298,10 +335,34 @@ def main():
                "data_format": GC}
         print("   snowfall hindcast_climate_mean", flush=True)
         if os.path.exists(cg) and os.path.getsize(cg) > 10000:
-            rec["clim"] = grib_info(cg)
-            print("   OK (the model's own climate, unchanged between inits) %s"
-                  % rec["clim"], flush=True)
-        elif retrieve("seasonal-monthly-single-levels", req, cg):
+            # THE CLIMATE ON DISK BELONGS TO AN EARLIER INIT.  The
+            # hindcast climate for a CALENDAR MONTH does not change
+            # from one init to the next, so the months the file
+            # covers are still good - but the file does not reach the
+            # new init's LAST lead month, and that month has no
+            # baseline at all (the panel is missing and the map's
+            # anomaly is blank for it).
+            #
+            # So the file is only used when it covers every lead
+            # month of this init; otherwise this init's own climate
+            # is asked for.  (The file used to be taken as it stood,
+            # and the December run was published with the November
+            # run's climate file under the December name - every month
+            # of the map's anomaly was measured against the wrong
+            # month, and one month had no baseline at all.)
+            have = climate_months(cg)
+            want = lead_months(y, m, leads)
+            missing = [x for x in want if x not in have]
+            if not missing:
+                rec["clim"] = grib_info(cg)
+                print("   OK (the model's own climate, unchanged between inits) %s"
+                      % rec["clim"], flush=True)
+                cg = None
+            else:
+                print("   the climate on disk is missing %s - this "
+                      "init's own is asked for" % ", ".join(missing),
+                      flush=True)
+        if cg is not None and retrieve("seasonal-monthly-single-levels", req, cg):
             rec["clim"] = grib_info(cg)
             print("   OK %s" % rec["clim"], flush=True)
         else:

@@ -96,9 +96,27 @@ def reduce_grib(init):
     is written in the convention the exporter reads - the latitudes
     descending and the longitudes as the GRIB has them, 0.5 to 359.5.
 
-    The climate is the model's own hindcast and it does NOT change from
-    one init to the next, so the hindcast GRIB is reduced for this init
-    as well - the same numbers under the new init's name.
+    The climate is the model's own hindcast, and the hindcast climate for
+    a CALENDAR MONTH does not change from one init to the next - so
+    the hindcast GRIB is carried over to this init as well.
+
+    BUT IT IS CARRIED OVER BY THE MONTH, NOT BY THE POSITION.  The
+    hindcast GRIB on disk belongs to the PREVIOUS init and carries
+    that init's lead months (November to April for the November
+    run); the new init's lead months are December to May.  The
+    same number in the same SLOT is the climate of a different month
+    - so the file was copied and the map measured December against
+    November, January against December, and so on, with February
+    missing altogether (the two files' step values fall in the
+    same month twice under the new init).
+
+    So the climate is re-indexed by the calendar month each value is
+    FOR: the month is the value's own, and the value is put in the
+    slot of the new init's lead month that carries it.  The months
+    the old file does not cover are simply not there, and the chart
+    says so - the missing one is the model's own climate for the
+    last month of its run, and it comes from the archive with the
+    rest of that init's climate.
     """
     tag = init.replace("-", "")
     out_f = os.path.join(DATA, "seas5_%s_snow_em.npz" % tag)
@@ -117,24 +135,65 @@ def reduce_grib(init):
         lons = np.unique(recs[0][3])                # 0.5 .. 359.5
         steps = sorted(set(r[0] for r in recs))
         rates = []
+        months = []
         for st in steps:
             rs = [r for r in recs if r[0] == st]
             stack = np.array([r[4].reshape(len(lats), len(lons))
                               for r in rs])
             rates.append(stack.mean(axis=0))
+            # the month this lead is FOR - the record carries it
+            months.append("%04d-%02d" % rs[0][1])
         rates = np.asarray(rates, np.float32)
         np.savez_compressed(out, rates=rates, lat=lats, lon=lons,
-                            steps=np.asarray(steps, np.int64))
+                            steps=np.asarray(steps, np.int64),
+                            months=np.array(months))
         return out
 
     if os.path.exists(grib_f):
         reduce_one(grib_f, out_f)
         print("   reduced the monthly GRIB -> %s"
               % os.path.relpath(out_f, ROOT))
-    if os.path.exists(grib_h):
-        reduce_one(grib_h, out_h)
-        print("   reduced the hindcast GRIB -> %s"
-              % os.path.relpath(out_h, ROOT))
+    if os.path.exists(grib_h) and os.path.exists(out_f):
+        # THE CLIMATE, RE-INDEXED BY THE MONTH EACH VALUE IS FOR.
+        #
+        # The hindcast GRIB on disk belongs to the PREVIOUS init.
+        # Its values are put in the slot of the new init's lead
+        # month that carries the same calendar month, and the
+        # months it does not cover are left out.
+        recs = PSM.read_any(grib_h)
+        by_month = {}
+        for step, ym, la, lo, v in recs:
+            by_month.setdefault("%04d-%02d" % ym, []).append(
+                (la, lo, v))
+        em = np.load(out_f)
+        em_months = [str(x) for x in em["months"]]
+        em_steps = list(em["steps"])
+        rates, months, steps = [], [], []
+        lats = lons = None
+        for i, mth in enumerate(em_months):
+            rs = by_month.get(mth)
+            if not rs:
+                print("   the hindcast climate has no %s - it is "
+                      "not carried over" % mth, flush=True)
+                continue
+            la0 = np.unique(rs[0][0])[::-1]
+            lo0 = np.unique(rs[0][1])
+            lats, lons = la0, lo0
+            stack = np.array([r[2].reshape(len(la0), len(lo0))
+                              for r in rs])
+            rates.append(stack.mean(axis=0))
+            months.append(mth)
+            steps.append(em_steps[i])
+        if rates:
+            np.savez_compressed(out_h,
+                                rates=np.asarray(rates, np.float32),
+                                lat=lats, lon=lons,
+                                steps=np.asarray(steps, np.int64),
+                                months=np.array(months))
+            print("   the hindcast climate, carried over by the month: "
+                  "%s" % ", ".join(months), flush=True)
+        else:
+            print("   the hindcast climate carries nothing over", flush=True)
     return (out_f if os.path.exists(out_f) else None,
             out_h if os.path.exists(out_h) else None)
 
@@ -247,7 +306,16 @@ def main():
     y, m = int(c[:4]), int(c[4:6])
     init = "%04d-%02d" % (y, m)
     months = months_from_steps(init, em["steps"])
-    hc_months = months_from_steps(init, hc["steps"])
+    # THE CLIMATE'S OWN MONTHS.  The file says which calendar month
+    # each of its values is FOR, so each lead month of the forecast
+    # is measured against the climate of that month - and not against
+    # the value that happened to be in the same slot of the previous
+    # init's file.
+    if "months" in hc.files:
+        hc_months = [(int(str(m)[:4]), int(str(m)[5:7]))
+                     for m in hc["months"]]
+    else:
+        hc_months = months_from_steps(init, hc["steps"])
 
     print("carrying over %s (%s)" % (TAG, init))
     print("  %s: %d lead months, %d x %d grid" %

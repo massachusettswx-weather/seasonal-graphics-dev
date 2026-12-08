@@ -304,9 +304,25 @@ def build(init="202611", palette="house", outdir=OUT,
         hc = np.load(os.path.join(DATA, "seas5_%s_snow_hc.npz" % init))
         hclat, hclon, hcrates = hc["lat"], hc["lon"], hc["rates"]
         hclon = np.where(hclon > 180, hclon - 360, hclon)
+        # THE CLIMATE OF EACH CALENDAR MONTH.  The file says which
+        # month each of its values is for, so the lead month is
+        # measured against the climate of THAT month and not against
+        # the value that happened to be in the same slot.
+        #
+        # A month the file does not carry has no baseline at all,
+        # and the chart says so with an empty panel.
+        hcm = {}
+        if "months" in hc.files:
+            for i, m in enumerate([str(x) for x in hc["months"]]):
+                hcm[m] = hcrates[i]
         anom = np.zeros((6,) + LAT.shape)
         for k, (mm, yy, days) in enumerate(leads):
-            nat = (ens_raw[k] - hcrates[k]) * days * 86400.0 * 1000.0   # mm
+            row = hcm.get("%04d-%02d" % (yy, mm)) if hcm else (
+                hcrates[k] if k < len(hcrates) else None)
+            if row is None:
+                anom[k] = np.nan
+                continue
+            nat = (ens_raw[k] - row) * days * 86400.0 * 1000.0   # mm
             anom[k] = bilinear(nat, slat, slon, LAT.ravel(), LON.ravel()).reshape(LAT.shape)
         base_name = "SEAS5 hindcast climatology (ECMWF)"
     else:
