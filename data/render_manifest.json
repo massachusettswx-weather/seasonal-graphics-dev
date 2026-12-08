@@ -742,5 +742,9 @@
  "SNOW_ECCC-CANSIPS_June2027_anom_in.png": {
   "label": "June 2027",
   "lead": 7
+ },
+ "SNOW_ECMWF-SEAS5_May2027_anom_in.png": {
+  "label": "May 2027",
+  "lead": 6
  }
 }

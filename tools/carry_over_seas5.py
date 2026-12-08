@@ -121,11 +121,18 @@ def reduce_grib(init):
     tag = init.replace("-", "")
     out_f = os.path.join(DATA, "seas5_%s_snow_em.npz" % tag)
     out_h = os.path.join(DATA, "seas5_%s_snow_hc.npz" % tag)
-    if os.path.exists(out_f) and os.path.exists(out_h):
-        return out_f, out_h
-
     grib_f = os.path.join(MDIR, TAG, "snowfall_monthly.grib")
     grib_h = os.path.join(MDIR, TAG, "snowfall_hindcast.grib")
+    # THE REDUCED FILES FOLLOW THE GRIB.  They are skipped when they
+    # are there - but the GRIB they come from is rewritten when the
+    # init moves (the climate is asked for again), and then the
+    # reduced file is a month out of date without anything saying
+    # so.  So the GRIB's own time decides.
+    def stale(npz, grib):
+        return (not os.path.exists(npz) or not os.path.exists(grib)
+                or os.path.getmtime(grib) > os.path.getmtime(npz))
+    if not (stale(out_f, grib_f) or stale(out_h, grib_h)):
+        return out_f, out_h
 
     def reduce_one(path, out):
         recs = PSM.read_any(path)

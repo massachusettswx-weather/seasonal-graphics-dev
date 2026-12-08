@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261208063907",
-  "sha": "e46d8c1",
+  "version": "20261208064939",
+  "sha": "8ac0b1e",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208063934",
+   "date": "2026-12-08",
+   "sha": "ee9b3ff",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8ac0b1ee78a867c8b705404abdec86ad9a65ae1a",
+     "date": "2026-12-08",
+     "subject": "the owner's screenshots are delivered, not published",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208063925",
+   "date": "2026-12-08",
+   "sha": "7d52914",
+   "subject": "the seasonal climate: each month measured against its own month",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208055152",
    "date": "2026-12-08",
