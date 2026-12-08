@@ -1,10 +1,39 @@
 {
  "current": {
-  "version": "20261208055125",
-  "sha": "ab2187c",
+  "version": "20261208063907",
+  "sha": "e46d8c1",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208055152",
+   "date": "2026-12-08",
+   "sha": "6b6a29f",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "c0314062e30166103ecb673186ecc4edb71ce407",
+     "date": "2026-12-08",
+     "subject": "the polar series: a new init is staged, and a refused chunk is asked for again",
+     "detail": "The archive's answer to a request made with three jobs already in flight is a job that is REJECTED - and the puller marked such a chunk failed, so it was never asked for again. Two of the December chunks were lost that way, and the two tail chunks of the November run with them."
+    },
+    {
+     "sha": "e46d8c14c7b1407593954acf9a34db25697104d8",
+     "date": "2026-12-08",
+     "subject": "the seasonal climate: carried over by the month, and asked for again when the init moves",
+     "detail": "The hindcast climate is the model's climate for a CALENDAR MONTH, and that does not change from one init to the next - so the climate file is carried over. But the file's SLOTS belong to the init it was fetched for: the November file holds November to April and the December init's leads are December to May. The copy measured December against November, January against December and so on, and the month labels fell in February nowhere and March twice."
+    }
+   ]
+  },
+  {
+   "version": "20261208055143",
+   "date": "2026-12-08",
+   "sha": "fe5f6d8",
+   "subject": "The general build does not take the narrow sections back",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208055052",
    "date": "2026-12-08",

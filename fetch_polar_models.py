@@ -641,6 +641,9 @@ def main():
                 if j.get("status") in ("accepted", "running", "queued")]
         if not todo:
             print("   nothing in flight; the decoded chunks are %d" % done, flush=True)
+        else:
+            print("   %d job(s) in flight; the decoded chunks are %d"
+                  % (len(todo), done), flush=True)
         time.sleep(45)
 
 
