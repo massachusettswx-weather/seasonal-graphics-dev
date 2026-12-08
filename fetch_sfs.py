@@ -238,7 +238,7 @@ def fetch(init="202611", exp=EXP, tag="sfsv1"):
                         values=(vals / 1000.0 / sec_all[:, None, None]).astype(np.float32),
                         lat=lats, lon=lons,
                         meta=np.array(json.dumps(
-                            dict(tag=tag, name="NOAA SFSv1 (SFS Beta %s)" % exp,
+                            dict(tag=tag, name="NOAA SFSv1",
                                  init="%s-%s" % (init[:4], init[4:6]),
                                  members=nmem, source="NOAA NODD %s" % exp))))
     print("wrote %s/snowfall_monthly.npz" % tag)
@@ -255,7 +255,7 @@ def fetch(init="202611", exp=EXP, tag="sfsv1"):
     # register the model for the renderer
     sp = os.path.join(DATA, "models_fetched.json")
     state = json.load(open(sp)) if os.path.exists(sp) else {}
-    state[tag] = {"name": "NOAA SFSv1 (SFS Beta %s)" % exp,
+    state[tag] = {"name": "NOAA SFSv1",
                   "init": "%s-%s" % (init[:4], init[4:6]),
                   "members": nmem, "source": "NOAA NODD",
                   "leads": nlead}
@@ -338,7 +338,7 @@ def fetch_global(init="202611", exp=EXP, tag="sfsv1"):
                                 sec_all[None, :, None, None]).astype(np.float32),
                         lat=lats, lon=lons,
                         meta=np.array(json.dumps(
-                            dict(tag=tag, name="NOAA SFSv1 (SFS Beta %s)" % exp,
+                            dict(tag=tag, name="NOAA SFSv1",
                                  init="%s-%s" % (init[:4], init[4:6]),
                                  members=nmem, source="NOAA NODD %s" % exp,
                                  whole_world=True))))

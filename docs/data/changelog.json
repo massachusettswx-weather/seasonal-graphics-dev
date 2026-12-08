@@ -1,10 +1,127 @@
 {
  "current": {
-  "version": "20261208053010",
-  "sha": "a6eda5d",
+  "version": "20261208053816",
+  "sha": "a521e10",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208053521",
+   "date": "2026-12-08",
+   "sha": "a521e10",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-07 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208053319",
+   "date": "2026-12-08",
+   "sha": "5804ab0",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-07 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208053056",
+   "date": "2026-12-08",
+   "sha": "92a91c6",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208045318",
+   "date": "2026-12-08",
+   "sha": "a5edb7e",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208035554",
+   "date": "2026-12-08",
+   "sha": "9ec9cce",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208025701",
+   "date": "2026-12-08",
+   "sha": "994cc8d",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208020951",
+   "date": "2026-12-08",
+   "sha": "fd118a5",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208020932",
+   "date": "2026-12-08",
+   "sha": "9090a4e",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-07 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261207120945",
+   "date": "2026-12-07",
+   "sha": "77d26de",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "24d0d92b8e2b44f3241bba3a95f475bb4f8a65c3",
+     "date": "2026-12-07",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    },
+    {
+     "sha": "b9f3ce02aa9bc4d9485e2e3890441b6e126c5f47",
+     "date": "2026-12-08",
+     "subject": "the seasonal polar job state: the superseded November rows are dropped so the December chunks can be asked for again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261207120926",
+   "date": "2026-12-07",
+   "sha": "bb47394",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-07 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261207090822",
+   "date": "2026-12-07",
+   "sha": "89ccffb",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261207084741",
+   "date": "2026-12-07",
+   "sha": "59d72c8",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261207084720",
+   "date": "2026-12-07",
+   "sha": "8da54bd",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-06 cycle",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261207020916",
    "date": "2026-12-07",
@@ -55,39 +172,9 @@
      "detail": ""
     },
     {
-     "sha": "90d0f68057092284b5fcb2cb8a2a1448b3fb1983",
+     "sha": "8bf2ff35d4110940f74c309632e65210dbf0726e",
      "date": "2026-12-07",
-     "subject": "the seasonal mean: the init it was drawn at, and a publisher that cannot sit dead",
-     "detail": ""
-    },
-    {
-     "sha": "8cd4e8fd104c1b2d9ef0d1b4c631ac4e6ec912be",
-     "date": "2026-12-08",
-     "subject": "the SEAS5's own monthly wind: the script that builds it, and the anchors that follow the run",
-     "detail": ""
-    },
-    {
-     "sha": "bf895b3e9fa78ba9a0c7ac639f8ec96781d62235",
-     "date": "2026-12-08",
-     "subject": "the renderers: the name the panels read, the host the ECCC's hindcast reads, and a check for both",
-     "detail": ""
-    },
-    {
-     "sha": "98f12a17a8bd3d4fabec147229d7afcefdc4495c",
-     "date": "2026-12-08",
-     "subject": "the notes: the render that died silently, the script that was missing, and the queue that was full",
-     "detail": ""
-    },
-    {
-     "sha": "8b2e5f59448fb33c9c7723a95edcb93f8627faa5",
-     "date": "2026-12-08",
-     "subject": "the tests: the renderers have their names, and the 10 hPa panel follows its run",
-     "detail": ""
-    },
-    {
-     "sha": "a6eda5dc8f295fd58f49a4653c0ef10cef152470",
-     "date": "2026-12-08",
-     "subject": "the daily build's mark is the machine's state, not the repository's",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
      "detail": ""
     }
    ]
