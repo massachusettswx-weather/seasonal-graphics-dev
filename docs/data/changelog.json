@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261208064939",
-  "sha": "8ac0b1e",
+  "version": "20261208065548",
+  "sha": "e028086",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208065009",
+   "date": "2026-12-08",
+   "sha": "2ae4f36",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e028086f1597ac6fbf5d59d1077f8703e0f53653",
+     "date": "2026-12-08",
+     "subject": "the EC46: a partial run does not replace the complete series",
+     "detail": "The store publishes a run's tail days later, so the newest run in the archive is often only half there - and the half was written over the last COMPLETE run, so the section would have been drawn from 25 days of a 46-day range with its card a day behind it. The cache keeps the complete series until the new run has every one of its chunks."
+    }
+   ]
+  },
+  {
+   "version": "20261208065000",
+   "date": "2026-12-08",
+   "sha": "63ec9d2",
+   "subject": "the ECMWF's December climate: the May panel and the May anomaly",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208063934",
    "date": "2026-12-08",
