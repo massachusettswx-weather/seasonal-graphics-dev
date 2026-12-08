@@ -938,17 +938,33 @@ def main():
         # with the seasonal puller and with the GEFS fetcher, and they
         # write it too, so a writer that read the file and wrote it back
         # after one of them had been in between would lose that one's key.
+        # A PARTIAL RUN DOES NOT REPLACE THE SERIES.  The store
+        # publishes a run's tail days later, so the newest run in
+        # the archive is often only half there - and the half was
+        # written over the last COMPLETE run, so the section would
+        # have been drawn from 25 days of a 46-day range, with its
+        # card a day behind it.  So the cache keeps the complete
+        # series until the new run has every one of its chunks.
+        done = {j.get("chunk") for j in st.get("jobs", [])
+                if j.get("run") == want_run and j.get("status") == "decoded"}
+        want = {i for i, _w in pending}
+        whole = want and want <= done
         with cache_lock():
             cache = {}
             if os.path.exists(CACHE):
                 with open(CACHE) as f:
                     cache = json.load(f)
-            cache[TAG] = {"times": rec["times"], "values": rec["values"],
-                          "levels": list(LEVELS), "run": rec["run"],
-                          "frequency": rec.get("frequency", "daily"),
-                          "members": rec.get("members", 0)}
-            if rec.get("sectors"):
-                cache[TAG]["sectors"] = rec["sectors"]
+            if whole:
+                cache[TAG] = {"times": rec["times"], "values": rec["values"],
+                              "levels": list(LEVELS), "run": rec["run"],
+                              "frequency": rec.get("frequency", "daily"),
+                              "members": rec.get("members", 0)}
+                if rec.get("sectors"):
+                    cache[TAG]["sectors"] = rec["sectors"]
+            else:
+                print("   the %s run has %d of its %d chunks - the "
+                      "complete series is kept until it has them all"
+                      % (want_run, len(done), len(want)), flush=True)
             tmp = "%s.%d.tmp" % (CACHE, os.getpid())
             with open(tmp, "w") as f:
                 json.dump(cache, f)
