@@ -1,10 +1,34 @@
 {
  "current": {
-  "version": "20261208122433",
-  "sha": "bc559b0",
+  "version": "20261208142358",
+  "sha": "59d2ef5",
   "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261208122455",
+   "date": "2026-12-08",
+   "sha": "59d2ef5",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208120941",
+   "date": "2026-12-08",
+   "sha": "d79b87f",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208120922",
+   "date": "2026-12-08",
+   "sha": "add7532",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-08 run",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208094225",
    "date": "2026-12-08",
@@ -13,9 +37,9 @@
    "detail": "",
    "changes": [
     {
-     "sha": "bc559b0f8d3100229b10666a557ac0fca33f5c88",
+     "sha": "ad85fc8c8ed815169185f56812fdba3d9e83ce0b",
      "date": "2026-12-08",
-     "subject": "the seasonal: when the new inits turned up",
+     "subject": "Update the development site",
      "detail": ""
     }
    ]
