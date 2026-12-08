@@ -719,136 +719,126 @@
   {
    "id": "ecmwf-seas5",
    "name": "ECMWF SEAS5",
-   "note": "ECMWF SEAS5 \u00b7 51-member ensemble \u00b7 1\u00b0 global grid \u00b7 init 1 Nov 2026",
+   "note": "ECMWF SEAS5 \u00b7 51-member ensemble \u00b7 1\u00b0 global grid \u00b7 init 1 Dec 2026",
    "members": 51,
-   "init": "2026-11",
+   "init": "2026-12",
    "total": {
-    "file": "assets/maps/snow_ecmwf-seas5_total_run_in.png?v=20261201033535",
-    "caption": "Total accumulation 11/01/2026 to 06/01/2027, in inches."
+    "file": "assets/maps/snow_ecmwf-seas5_total_run_in.png?v=20261208053045",
+    "caption": "Total accumulation 12/01/2026 to 06/01/2027, in inches."
    },
    "months": [
     {
-     "label": "November 2026",
-     "file": "assets/maps/snow_ecmwf-seas5_month01_in.png?v=20261201033535",
+     "label": "December 2026",
+     "file": "assets/maps/snow_ecmwf-seas5_month01_in.png?v=20261208053045",
      "caption": "Lead month 1 - inches."
     },
     {
-     "label": "December 2026",
-     "file": "assets/maps/snow_ecmwf-seas5_month02_in.png?v=20261201033535",
+     "label": "January 2027",
+     "file": "assets/maps/snow_ecmwf-seas5_month02_in.png?v=20261208053045",
      "caption": "Lead month 2 - inches."
     },
     {
-     "label": "January 2027",
-     "file": "assets/maps/snow_ecmwf-seas5_month03_in.png?v=20261201033535",
+     "label": "February 2027",
+     "file": "assets/maps/snow_ecmwf-seas5_month03_in.png?v=20261208053045",
      "caption": "Lead month 3 - inches."
     },
     {
-     "label": "February 2027",
-     "file": "assets/maps/snow_ecmwf-seas5_month04_in.png?v=20261201033535",
+     "label": "March 2027",
+     "file": "assets/maps/snow_ecmwf-seas5_month04_in.png?v=20261208053045",
      "caption": "Lead month 4 - inches."
     },
     {
-     "label": "March 2027",
-     "file": "assets/maps/snow_ecmwf-seas5_month05_in.png?v=20261201033535",
+     "label": "April 2027",
+     "file": "assets/maps/snow_ecmwf-seas5_month05_in.png?v=20261208053045",
      "caption": "Lead month 5 - inches."
     },
     {
-     "label": "April 2027",
-     "file": "assets/maps/snow_ecmwf-seas5_month06_in.png?v=20261201033535",
-     "caption": "Lead month 6 - inches."
-    },
-    {
      "label": "May 2027",
-     "file": "assets/maps/snow_ecmwf-seas5_month07_in.png?v=20261201033535",
-     "caption": "Lead month 7 - inches."
+     "file": "assets/maps/snow_ecmwf-seas5_month06_in.png?v=20261208053045",
+     "caption": "Lead month 6 - inches."
     }
    ],
    "frames": [
     {
-     "label": "November 2026",
-     "file": "assets/maps/SNOW_ECMWF-SEAS5_November2026_anom_in.png?v=20261201033535",
+     "label": "December 2026",
+     "file": "assets/maps/SNOW_ECMWF-SEAS5_December2026_anom_in.png?v=20261208053045",
      "caption": "Lead month 1 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "December 2026",
-     "file": "assets/maps/SNOW_ECMWF-SEAS5_December2026_anom_in.png?v=20261201033535",
+     "label": "January 2027",
+     "file": "assets/maps/SNOW_ECMWF-SEAS5_January2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 2 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "January 2027",
-     "file": "assets/maps/SNOW_ECMWF-SEAS5_January2027_anom_in.png?v=20261201033535",
+     "label": "February 2027",
+     "file": "assets/maps/SNOW_ECMWF-SEAS5_February2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 3 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "February 2027",
-     "file": "assets/maps/SNOW_ECMWF-SEAS5_February2027_anom_in.png?v=20261201033535",
+     "label": "March 2027",
+     "file": "assets/maps/SNOW_ECMWF-SEAS5_March2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 4 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "March 2027",
-     "file": "assets/maps/SNOW_ECMWF-SEAS5_March2027_anom_in.png?v=20261201033535",
-     "caption": "Lead month 5 - anomaly vs this model's own hindcast climate, in inches."
-    },
-    {
      "label": "April 2027",
-     "file": "assets/maps/SNOW_ECMWF-SEAS5_April2027_anom_in.png?v=20261201033535",
-     "caption": "Lead month 6 - anomaly vs this model's own hindcast climate, in inches."
+     "file": "assets/maps/SNOW_ECMWF-SEAS5_April2027_anom_in.png?v=20261208053045",
+     "caption": "Lead month 5 - anomaly vs this model's own hindcast climate, in inches."
     }
    ],
    "enso": [
     {
      "basin": "Nino 3.4",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3.4_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3.4_ONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 3.4 ONI plume"
     },
     {
      "basin": "Nino 3.4",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3.4_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3.4_RONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 3.4 RONI plume"
     },
     {
      "basin": "Nino 3",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3_ONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 3 ONI plume"
     },
     {
      "basin": "Nino 3",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino3_RONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 3 RONI plume"
     },
     {
      "basin": "Nino 4",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino4_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino4_ONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 4 ONI plume"
     },
     {
      "basin": "Nino 4",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino4_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino4_RONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 4 RONI plume"
     },
     {
      "basin": "Nino 1+2",
      "index": "oni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino1p2_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino1p2_ONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 1+2 ONI plume"
     },
     {
      "basin": "Nino 1+2",
      "index": "roni",
-     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino1p2_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_ECMWF_SEAS5_Nino1p2_RONI.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 Nino 1+2 RONI plume"
     }
    ],
    "enso_ok": true,
    "spv": {
     "60": {
-     "file": "assets/spv/SPV_ecmwf-seas5_60N.png?v=20261201033535",
+     "file": "assets/spv/SPV_ecmwf-seas5_60N.png?v=20261208053045",
      "caption": "ECMWF SEAS5 \u00b7 10 hPa zonal-mean zonal wind (60\u00b0N)",
      "table": {
       "head": [
@@ -857,55 +847,55 @@
       ],
       "rows": [
        [
-        "November 2026",
-        "10.7",
-        "27.7"
-       ],
-       [
         "December 2026",
-        "37.4",
+        "38.9",
         "33.8"
        ],
        [
         "January 2027",
-        "22.7",
+        "22.0",
         "30.0"
        ],
        [
         "February 2027",
-        "9.8",
+        "9.4",
         "21.3"
        ],
        [
         "March 2027",
-        "11.0",
+        "10.0",
         "15.9"
        ],
        [
         "April 2027",
-        "3.9",
+        "4.4",
         "1.6"
        ],
        [
         "May 2027",
-        "-4.7",
+        "-4.8",
         "-8.3"
        ],
        [
         "June 2027",
-        "-7.7",
-        "-10.8"
+        "-9.0",
+        "-11.3"
+       ],
+       [
+        "July 2027",
+        "-9.8",
+        "nan"
        ]
       ]
      }
     }
    },
    "polar": {
-    "file": "assets/polar/polar_cap_ecmwf-seas5.png?v=20261201033535",
+    "file": "assets/polar/polar_cap_ecmwf-seas5.png?v=20261208053045",
     "caption": "Polar cap (60-90N) geopotential height anomaly - ECMWF SEAS5."
    },
    "polar_sectors": {
-    "file": "assets/polar/polar_sectors_ecmwf-seas5.png?v=20261201033535",
+    "file": "assets/polar/polar_sectors_ecmwf-seas5.png?v=20261208053045",
     "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - ECMWF SEAS5."
    }
   },
@@ -1092,144 +1082,134 @@
   {
    "id": "sfsv1",
    "name": "NOAA SFSv1",
-   "note": "Experimental \u00b7 NOAA Seasonal Forecast System v1 \u00b7 31-member ensemble \u00b7 0.5\u00b0 grid \u00b7 init 1 Nov 2026 \u00b7 read directly from NOAA. SFSv1 is a pre-operational prototype, so its panels are marked Experimental. NOAA publishes no 10 hPa winds, so this model has snowfall panels only \u2014 no zonal-wind panel.",
+   "note": "Experimental \u00b7 NOAA Seasonal Forecast System v1 \u00b7 31-member ensemble \u00b7 0.5\u00b0 grid \u00b7 init 1 Dec 2026 \u00b7 read directly from NOAA. SFSv1 is a pre-operational prototype, so its panels are marked Experimental. NOAA publishes no 10 hPa winds, so this model has snowfall panels only \u2014 no zonal-wind panel.",
    "members": 31,
-   "init": "2026-11",
+   "init": "2026-12",
    "total": {
-    "file": "assets/maps/snow_sfsv1_total_run_in.png?v=20261201033535",
-    "caption": "Total accumulation 11/01/2026 to 07/01/2027, in inches."
+    "file": "assets/maps/snow_sfsv1_total_run_in.png?v=20261208053045",
+    "caption": "Total accumulation 12/01/2026 to 07/01/2027, in inches."
    },
    "months": [
     {
-     "label": "November 2026",
-     "file": "assets/maps/snow_sfsv1_month01_in.png?v=20261201033535",
+     "label": "December 2026",
+     "file": "assets/maps/snow_sfsv1_month01_in.png?v=20261208053045",
      "caption": "Lead month 1 - inches."
     },
     {
-     "label": "December 2026",
-     "file": "assets/maps/snow_sfsv1_month02_in.png?v=20261201033535",
+     "label": "January 2027",
+     "file": "assets/maps/snow_sfsv1_month02_in.png?v=20261208053045",
      "caption": "Lead month 2 - inches."
     },
     {
-     "label": "January 2027",
-     "file": "assets/maps/snow_sfsv1_month03_in.png?v=20261201033535",
+     "label": "February 2027",
+     "file": "assets/maps/snow_sfsv1_month03_in.png?v=20261208053045",
      "caption": "Lead month 3 - inches."
     },
     {
-     "label": "February 2027",
-     "file": "assets/maps/snow_sfsv1_month04_in.png?v=20261201033535",
+     "label": "March 2027",
+     "file": "assets/maps/snow_sfsv1_month04_in.png?v=20261208053045",
      "caption": "Lead month 4 - inches."
     },
     {
-     "label": "March 2027",
-     "file": "assets/maps/snow_sfsv1_month05_in.png?v=20261201033535",
+     "label": "April 2027",
+     "file": "assets/maps/snow_sfsv1_month05_in.png?v=20261208053045",
      "caption": "Lead month 5 - inches."
     },
     {
-     "label": "April 2027",
-     "file": "assets/maps/snow_sfsv1_month06_in.png?v=20261201033535",
+     "label": "May 2027",
+     "file": "assets/maps/snow_sfsv1_month06_in.png?v=20261208053045",
      "caption": "Lead month 6 - inches."
     },
     {
-     "label": "May 2027",
-     "file": "assets/maps/snow_sfsv1_month07_in.png?v=20261201033535",
-     "caption": "Lead month 7 - inches."
-    },
-    {
      "label": "June 2027",
-     "file": "assets/maps/snow_sfsv1_month08_in.png?v=20261201033535",
-     "caption": "Lead month 8 - inches."
+     "file": "assets/maps/snow_sfsv1_month07_in.png?v=20261208053045",
+     "caption": "Lead month 7 - inches."
     }
    ],
    "frames": [
     {
-     "label": "November 2026",
-     "file": "assets/maps/SNOW_SFSV1_November2026_anom_in.png?v=20261201033535",
+     "label": "December 2026",
+     "file": "assets/maps/SNOW_SFSV1_December2026_anom_in.png?v=20261208053045",
      "caption": "Lead month 1 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "December 2026",
-     "file": "assets/maps/SNOW_SFSV1_December2026_anom_in.png?v=20261201033535",
+     "label": "January 2027",
+     "file": "assets/maps/SNOW_SFSV1_January2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 2 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "January 2027",
-     "file": "assets/maps/SNOW_SFSV1_January2027_anom_in.png?v=20261201033535",
+     "label": "February 2027",
+     "file": "assets/maps/SNOW_SFSV1_February2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 3 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "February 2027",
-     "file": "assets/maps/SNOW_SFSV1_February2027_anom_in.png?v=20261201033535",
+     "label": "March 2027",
+     "file": "assets/maps/SNOW_SFSV1_March2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 4 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "March 2027",
-     "file": "assets/maps/SNOW_SFSV1_March2027_anom_in.png?v=20261201033535",
+     "label": "April 2027",
+     "file": "assets/maps/SNOW_SFSV1_April2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 5 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "April 2027",
-     "file": "assets/maps/SNOW_SFSV1_April2027_anom_in.png?v=20261201033535",
+     "label": "May 2027",
+     "file": "assets/maps/SNOW_SFSV1_May2027_anom_in.png?v=20261208053045",
      "caption": "Lead month 6 - anomaly vs this model's own hindcast climate, in inches."
     },
     {
-     "label": "May 2027",
-     "file": "assets/maps/SNOW_SFSV1_May2027_anom_in.png?v=20261201033535",
-     "caption": "Lead month 7 - anomaly vs this model's own hindcast climate, in inches."
-    },
-    {
      "label": "June 2027",
-     "file": "assets/maps/SNOW_SFSV1_June2027_anom_in.png?v=20261201033535",
-     "caption": "Lead month 8 - anomaly vs this model's own hindcast climate, in inches."
+     "file": "assets/maps/SNOW_SFSV1_June2027_anom_in.png?v=20261208053045",
+     "caption": "Lead month 7 - anomaly vs this model's own hindcast climate, in inches."
     }
    ],
    "enso": [
     {
      "basin": "Nino 3.4",
      "index": "oni",
-     "file": "assets/enso/ENSO_SFSV1_Nino3.4_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino3.4_ONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 3.4 ONI plume"
     },
     {
      "basin": "Nino 3.4",
      "index": "roni",
-     "file": "assets/enso/ENSO_SFSV1_Nino3.4_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino3.4_RONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 3.4 RONI plume"
     },
     {
      "basin": "Nino 3",
      "index": "oni",
-     "file": "assets/enso/ENSO_SFSV1_Nino3_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino3_ONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 3 ONI plume"
     },
     {
      "basin": "Nino 3",
      "index": "roni",
-     "file": "assets/enso/ENSO_SFSV1_Nino3_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino3_RONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 3 RONI plume"
     },
     {
      "basin": "Nino 4",
      "index": "oni",
-     "file": "assets/enso/ENSO_SFSV1_Nino4_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino4_ONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 4 ONI plume"
     },
     {
      "basin": "Nino 4",
      "index": "roni",
-     "file": "assets/enso/ENSO_SFSV1_Nino4_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino4_RONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 4 RONI plume"
     },
     {
      "basin": "Nino 1+2",
      "index": "oni",
-     "file": "assets/enso/ENSO_SFSV1_Nino1p2_ONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino1p2_ONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 1+2 ONI plume"
     },
     {
      "basin": "Nino 1+2",
      "index": "roni",
-     "file": "assets/enso/ENSO_SFSV1_Nino1p2_RONI.png?v=20261201033535",
+     "file": "assets/enso/ENSO_SFSV1_Nino1p2_RONI.png?v=20261208053045",
      "caption": "NOAA SFSv1 \u00b7 Nino 1+2 RONI plume"
     }
    ],

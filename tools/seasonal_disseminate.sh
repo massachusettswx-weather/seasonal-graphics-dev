@@ -196,7 +196,31 @@ fi
 
 if [ -z "${DUE// /}" ]; then
     say "nothing is due - every centre that has been released is on the disk."
-    say "Nothing is fetched and nothing is published."
+    # ------------------------------------------------------------------
+    # 1c. THE DAILY BUILD.
+    #
+    # Nothing seasonal is due, but the site still has to be current: the
+    # panels, the interactive map, the ENSO plumes, the 10 hPa panels
+    # and the ECMWF's own polar-cap section are drawn by the general
+    # build, and the observed SST the plumes are drawn against moves
+    # every day.
+    #
+    # THAT BUILD HAD NO CLOCK.  It was a keepalive - a loop that watched
+    # the data - and the sandbox is rebuilt every hour and takes every
+    # process with it, so there was no publisher and the site went six
+    # days stale without anything failing.  It runs here now, once a
+    # day, and the mark file stops it running on the other passes.
+    BUILD_MARK="data/.daily_build_$(date -u +%Y-%m-%d)"
+    if [ -f "$BUILD_MARK" ]; then
+        say "the daily build has already run today."
+    else
+        say "the daily build"
+        touch "$BUILD_MARK"
+        ONCE=1 ./auto_publish.sh >>"$LOG" 2>&1
+        BUILD_RC=$?
+        say "   the daily build rc=$BUILD_RC"
+    fi
+    say "Nothing is fetched."
     exit 0
 fi
 

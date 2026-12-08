@@ -29,7 +29,7 @@
  },
  {
   "tag": "ec46",
-  "init": "2026-11-28",
+  "init": "2026-12-04",
   "name": "ECMWF EC46",
   "current": true,
   "manifest": "snowmap_ec46.json"
@@ -43,7 +43,7 @@
  },
  {
   "tag": "ecmwf-seas5",
-  "init": "2026-11",
+  "init": "2026-12",
   "name": "ECMWF SEAS5",
   "current": true,
   "manifest": "snowmap_ecmwf-seas5.json"
@@ -57,8 +57,8 @@
  },
  {
   "tag": "sfsv1",
-  "init": "2026-11",
-  "name": "NOAA SFSv1",
+  "init": "2026-12",
+  "name": "NOAA SFSv1 (SFS Beta beta3)",
   "current": true,
   "manifest": "snowmap_sfsv1.json"
  },
@@ -82,5 +82,19 @@
   "name": "ECCC canSIPS",
   "current": false,
   "manifest": "maps/eccc-cansips/2026-11/snowmap_eccc-cansips.json"
+ },
+ {
+  "tag": "ecmwf-seas5",
+  "init": "2026-11",
+  "name": "ECMWF SEAS5",
+  "current": false,
+  "manifest": "maps/ecmwf-seas5/2026-11/snowmap_ecmwf-seas5.json"
+ },
+ {
+  "tag": "sfsv1",
+  "init": "2026-11",
+  "name": "NOAA SFSv1",
+  "current": false,
+  "manifest": "maps/sfsv1/2026-11/snowmap_sfsv1.json"
  }
 ]

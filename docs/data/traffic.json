@@ -1,50 +1,15 @@
 {
- "fetched": "2026-12-01 03:35 UTC",
+ "fetched": "2026-12-08 05:30 UTC",
  "window_days": 14,
  "repos": [
   {
    "repo": "seasonal-graphics",
    "url": "https://github.com/massachusettswx-weather/seasonal-graphics",
-   "views": 30,
-   "uniques": 18,
-   "clones": 389,
-   "clone_uniques": 134,
+   "views": 10,
+   "uniques": 7,
+   "clones": 359,
+   "clone_uniques": 105,
    "days": [
-    {
-     "date": "2026-11-16",
-     "count": 10,
-     "uniques": 5
-    },
-    {
-     "date": "2026-11-17",
-     "count": 10,
-     "uniques": 8
-    },
-    {
-     "date": "2026-11-18",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-19",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-20",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-21",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-22",
-     "count": 0,
-     "uniques": 0
-    },
     {
      "date": "2026-11-23",
      "count": 8,
@@ -79,6 +44,41 @@
      "date": "2026-11-29",
      "count": 0,
      "uniques": 0
+    },
+    {
+     "date": "2026-11-30",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-01",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-02",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-03",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-04",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-05",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-06",
+     "count": 0,
+     "uniques": 0
     }
    ]
   },
@@ -87,44 +87,9 @@
    "url": "https://github.com/massachusettswx-weather/seasonal-graphics-dev",
    "views": 0,
    "uniques": 0,
-   "clones": 1711,
-   "clone_uniques": 406,
+   "clones": 2442,
+   "clone_uniques": 563,
    "days": [
-    {
-     "date": "2026-11-16",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-17",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-18",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-19",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-20",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-21",
-     "count": 0,
-     "uniques": 0
-    },
-    {
-     "date": "2026-11-22",
-     "count": 0,
-     "uniques": 0
-    },
     {
      "date": "2026-11-23",
      "count": 0,
@@ -157,6 +122,41 @@
     },
     {
      "date": "2026-11-29",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-11-30",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-01",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-02",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-03",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-04",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-05",
+     "count": 0,
+     "uniques": 0
+    },
+    {
+     "date": "2026-12-06",
      "count": 0,
      "uniques": 0
     }

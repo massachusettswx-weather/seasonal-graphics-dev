@@ -188,6 +188,15 @@ def main():
     nmax = max(counts.values())
 
     names = ", ".join(used)
+    # THE INIT THE MEAN WAS DRAWN AT.  Every member is on the same init
+    # - the mixed set is refused at the top of this script - and that
+    # init is what the mean's card has to say.  The card used to carry a
+    # hard-coded "init 1 Nov 2026", so the mean could never move: the
+    # graphic and the card would have gone on to say different things.
+    member_inits = dict((t, inits.get(t)) for t, n in MODELS
+                         if t in fields)
+    drawn = sorted(set(v for v in member_inits.values() if v))
+    mean_init = drawn[0] if len(drawn) == 1 else None
     # the systems that actually went into the mean, so the site's model
     # card can say the same thing as the graphic
     try:
@@ -205,9 +214,32 @@ def main():
                 # blind.
                 "members": list(init_info.MULTI_MODEL),
                 "member_count": len(init_info.MULTI_MODEL),
+                # THE INIT THIS GRAPHIC WAS DRAWN AT, and the init each
+                # member was on when it went in.  The mean's card says
+                # this init, and the audit checks the members against it.
+                "init": mean_init,
+                "member_inits": member_inits,
                 "window": ["%04d-%02d" % ym for ym in WINDOW]}, fh, indent=1)
     except Exception as e:
         print("   (could not record the contributors: %s)" % str(e)[:80])
+
+    # AND THE STATE FILE CARRIES IT, so the card's init is the init the
+    # mean was drawn at and not a number somebody typed in months ago.
+    if mean_init:
+        try:
+            fp = os.path.join(DATA, "models_fetched.json")
+            st = json.load(open(fp)) if os.path.exists(fp) else {}
+            st["c3s-multi"] = {
+                "init": mean_init,
+                "members": len(fields),
+                "name": "C3S Multi-Model Mean",
+                "note": ("mean of the %d C3S seasonal systems, all on the "
+                         "%s init" % (len(fields), mean_init)),
+            }
+            json.dump(st, open(fp, "w"), indent=1, sort_keys=True)
+            print("   the mean is on the %s init" % mean_init, flush=True)
+        except Exception as e:
+            print("   (could not record the mean's init: %s)" % str(e)[:80])
     MN0 = ["", "January", "February", "March", "April", "May", "June", "July",
            "August", "September", "October", "November", "December"]
     d0 = "%02d/%02d/%04d" % (WINDOW[0][1], 1, WINDOW[0][0])

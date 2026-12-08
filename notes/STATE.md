@@ -3119,3 +3119,66 @@ disagree about the month.
 **WHAT IS CHECKED NOW** (tools/test_seasonal_watch.py, 158 checks):
 the above, plus the panel's caption, the moved list, the daily series
 that is out of step, and the state file not standing in for the data.
+
+### 5. THE PANEL RENDERER HAD DIED AGAIN, AND NOTHING SAID SO
+
+Commit 22bd531 (the caption's fallback) moved the model's name out of
+`main()` and into the helper that builds the caption.  The helper has
+its own copy of it, so the three panel titles below read a name that
+was never set in that scope, and `plot_snow_models.py` died with a
+`NameError` on the FIRST model.
+
+**Not one seasonal panel was drawn since that commit.**  The site kept
+the graphics of the last good build, so the pages looked perfectly
+normal and were simply months old - the same silent death as the
+caption's `UnboundLocalError` before it.
+
+Two more of the same kind were found in the same sweep:
+
+  * `fetch_sfs.py` read `months` in the line that turns the month's
+    length into seconds, and assigned it four lines below - so the SFS's
+    panels were never written either, and the card was drawn from an
+    older run's file.
+  * `fetch_eccc_cansips.py`'s hindcast route read a name (`BASE`) that
+    the script does not define; it was never asked for, because the
+    fetch runs without `--hindcast` and falls back to the ERA5
+    approximation.
+
+**THE CHECK THAT NOW STOPS THIS CLASS.**  `tools/check_names.py` walks
+every scope of every script in the repository - the module, the
+functions, the comprehensions - and reports every name that is read
+where it is not visible.  It found the three above.  The whole tree is
+clean now: **0 problems in 166 files**, and it runs in a second.
+
+### 6. THE SEAS5'S OWN MONTHLY WIND HAD NO SCRIPT
+
+`fetch_seas5.py` - the one that reads the SEAS5's monthly 10 hPa wind
+and the model's own climate anchors (HCMEAN) - was dropped from the
+tree in the November cleanup.  Without it the 10 hPa panel could not
+be rebuilt for a new init at all, and the anchors of the PREVIOUS init
+were used instead - a December chart drawn against November's
+model-climate curve, which looks perfectly ordinary and is wrong.
+
+It is back (`fetch_seas5.py`), and it reads the members from the
+monthly GRIB the fetch has already written (the ensemble mean computed
+from them agrees with the CDS's own `ensemble_mean` product to 3e-5
+m/s), so only the model's climate is asked of the queue.
+
+The panel now reads the anchors **of its own run** - never another
+month's - and its footer says what is actually on the chart: the
+lead-month-7 curve only when that file is there, and the model's own
+climate curve only when it is there.
+
+### 7. THE CDS QUEUE IS ACCOUNT-WIDE, AND THREE JOBS HELD IT
+
+The queue's admission cap is the ACCOUNT's, not a dataset's: three
+accepted jobs for the ECMWF's December daily snowfall - the right
+product, and the one the owner asked for - held every other request
+out for five hours, and the request the SEAS5's climate anchors need
+was rejected with "Maximum number queued requests for this dataset has
+been reached" every time.
+
+The job list answers over the CDS's own API with the `PRIVATE-TOKEN`
+header (the Bearer and Basic schemes are both refused), so the state
+of the queue can be read instead of guessed at:
+`GET /api/retrieve/v1/jobs?status=accepted` and `?status=running`.

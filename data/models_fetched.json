@@ -224,11 +224,11 @@
   },
   "done": true,
   "expected_leads": 7,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 7,
   "members": 51,
   "name": "ECMWF SEAS5",
-  "probe_date": "2026-11-10",
+  "probe_date": "2026-12-07",
   "snow": {
    "fields": 306,
    "grid": null,
@@ -307,11 +307,10 @@
   }
  },
  "sfsv1": {
-  "experimental": true,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 12,
   "members": 31,
-  "name": "NOAA SFSv1",
+  "name": "NOAA SFSv1 (SFS Beta beta3)",
   "source": "NOAA NODD"
  },
  "synthetic-test": {

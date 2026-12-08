@@ -113,3 +113,6 @@ data/map_scratch/
 data/models_shadow/
 data/_archive_*.grib
 data/map_archive_state.json
+
+# the daily build's own mark - the machine's state, not the repository's
+data/.daily_build_*

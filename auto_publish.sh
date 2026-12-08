@@ -83,11 +83,20 @@ while true; do
     # nothing else was ever going to fetch them.
     bash tools/daily_refresh.sh >> logs_auto_publish.log 2>&1
     cur=$(fingerprint)
+    # A MISSING FINGERPRINT MEANS THE SITE HAS NOT BEEN BUILT YET, NOT
+    # THAT THERE IS NOTHING TO DO.
+    #
+    # The fingerprint lives in data/, and data/ is gitignored - so a
+    # sandbox rebuild takes it away.  The publisher then read the empty
+    # fingerprint as "first look - nothing to do yet" and sat there for
+    # ever: the site was six days stale and nothing had gone wrong, the
+    # publisher simply believed it had already published the data it had
+    # just fetched.  So a missing fingerprint is a full rebuild.
+    if [ -z "$prev" ]; then
+        prev="(the site has not been built in this tree yet)"
+    fi
     if [ -n "$cur" ] && [ "$cur" != "$prev" ]; then
-        if [ -z "$prev" ]; then
-            log "first look - nothing to do yet"
-        else
-            log "the data changed - rebuilding"
+        log "the data changed - rebuilding"
             # The plume indices of every centre whose SST is on disk.  A
             # centre that moves to a new init has its SST replaced, and the
             # plume has to follow it - otherwise the card would keep the
@@ -142,9 +151,19 @@ while true; do
             python3 -u verify_site.py "$SITE_URL" >> logs_auto_publish.log 2>&1
             rm -f /workspace/seasonal-graphics-site.zip
             ( cd docs && zip -qr /workspace/seasonal-graphics-site.zip . )
-        fi
         prev="$cur"
         echo "$cur" > "$FPFILE"
+    fi
+    # ONE PASS AND STOP.  The publisher used to be a keepalive: a loop
+    # that watched the data and rebuilt when it changed.  A keepalive
+    # needs a process that stays alive, and the sandbox is rebuilt every
+    # hour or so and takes every process with it - so the publisher was
+    # not there to do its job, and the site went stale for six days
+    # without anything failing.  With ONCE=1 it does one pass and stops,
+    # and a scheduled job calls it again.
+    if [ "${ONCE:-0}" = "1" ]; then
+        log "one pass is done"
+        break
     fi
     sleep 120
 done

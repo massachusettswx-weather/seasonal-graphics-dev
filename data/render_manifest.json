@@ -192,27 +192,27 @@
   "lead": 5
  },
  "snow_ecmwf-seas5_month01_in.png": {
-  "label": "November 2026",
+  "label": "December 2026",
   "lead": 1
  },
  "snow_ecmwf-seas5_month02_in.png": {
-  "label": "December 2026",
+  "label": "January 2027",
   "lead": 2
  },
  "snow_ecmwf-seas5_month03_in.png": {
-  "label": "January 2027",
+  "label": "February 2027",
   "lead": 3
  },
  "snow_ecmwf-seas5_month04_in.png": {
-  "label": "February 2027",
+  "label": "March 2027",
   "lead": 4
  },
  "snow_ecmwf-seas5_month05_in.png": {
-  "label": "March 2027",
+  "label": "April 2027",
   "lead": 5
  },
  "snow_ecmwf-seas5_month06_in.png": {
-  "label": "April 2027",
+  "label": "May 2027",
   "lead": 6
  },
  "SNOW_ECMWF-SEAS5_November2026_anom_in.png": {
@@ -221,23 +221,23 @@
  },
  "SNOW_ECMWF-SEAS5_December2026_anom_in.png": {
   "label": "December 2026",
-  "lead": 2
+  "lead": 1
  },
  "SNOW_ECMWF-SEAS5_January2027_anom_in.png": {
   "label": "January 2027",
-  "lead": 3
+  "lead": 2
  },
  "SNOW_ECMWF-SEAS5_February2027_anom_in.png": {
   "label": "February 2027",
-  "lead": 4
+  "lead": 3
  },
  "SNOW_ECMWF-SEAS5_March2027_anom_in.png": {
   "label": "March 2027",
-  "lead": 5
+  "lead": 4
  },
  "SNOW_ECMWF-SEAS5_April2027_anom_in.png": {
   "label": "April 2027",
-  "lead": 6
+  "lead": 5
  },
  "snow_ukmo-gloseas6_month01_in.png": {
   "label": "November 2026",
@@ -288,31 +288,31 @@
   "lead": 5
  },
  "snow_sfsv1_month01_in.png": {
-  "label": "November 2026",
+  "label": "December 2026",
   "lead": 1
  },
  "snow_sfsv1_month02_in.png": {
-  "label": "December 2026",
+  "label": "January 2027",
   "lead": 2
  },
  "snow_sfsv1_month03_in.png": {
-  "label": "January 2027",
+  "label": "February 2027",
   "lead": 3
  },
  "snow_sfsv1_month04_in.png": {
-  "label": "February 2027",
+  "label": "March 2027",
   "lead": 4
  },
  "snow_sfsv1_month05_in.png": {
-  "label": "March 2027",
+  "label": "April 2027",
   "lead": 5
  },
  "snow_sfsv1_month06_in.png": {
-  "label": "April 2027",
+  "label": "May 2027",
   "lead": 6
  },
  "snow_sfsv1_month07_in.png": {
-  "label": "May 2027",
+  "label": "June 2027",
   "lead": 7
  },
  "snow_sfsv1_month08_in.png": {
@@ -341,31 +341,31 @@
  },
  "SNOW_SFSV1_December2026_anom_in.png": {
   "label": "December 2026",
-  "lead": 2
+  "lead": 1
  },
  "SNOW_SFSV1_January2027_anom_in.png": {
   "label": "January 2027",
-  "lead": 3
+  "lead": 2
  },
  "SNOW_SFSV1_February2027_anom_in.png": {
   "label": "February 2027",
-  "lead": 4
+  "lead": 3
  },
  "SNOW_SFSV1_March2027_anom_in.png": {
   "label": "March 2027",
-  "lead": 5
+  "lead": 4
  },
  "SNOW_SFSV1_April2027_anom_in.png": {
   "label": "April 2027",
-  "lead": 6
+  "lead": 5
  },
  "SNOW_SFSV1_May2027_anom_in.png": {
   "label": "May 2027",
-  "lead": 7
+  "lead": 6
  },
  "SNOW_SFSV1_June2027_anom_in.png": {
   "label": "June 2027",
-  "lead": 8
+  "lead": 7
  },
  "SNOW_SFSV1_July2027_anom_in.png": {
   "label": "July 2027",

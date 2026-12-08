@@ -1,7 +1,7 @@
 {
  "ecmwf-seas5": "daily",
- "cmcc-sps4": "monthly",
- "dwd-gcfs2": "monthly",
+ "cmcc-sps4": "daily",
+ "dwd-gcfs2": "daily",
  "ukmo-gloseas6": "daily",
  "meteo-france-s9": "daily",
  "eccc-cansips": "monthly",

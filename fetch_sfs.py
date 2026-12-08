@@ -63,14 +63,65 @@ def forecast_path(init, exp=EXP):
     return "experiments/%s/forecast/%s/atm_monthly.zarr" % (exp, init)
 
 
+S3_HTTP = "https://%s.s3.amazonaws.com/" % BUCKET
+
+
+def _list(prefix, delim="/"):
+    """The keys under a prefix, from the bucket's own listing.
+
+    The store does not let its buckets be listed through the S3 client,
+    but the bucket answers the ordinary list-objects request over plain
+    HTTPS, and that is the only way to ask it what it actually holds.
+    """
+    import urllib.request
+    import urllib.parse
+    import re
+    url = (S3_HTTP + "?list-type=2&prefix=" + urllib.parse.quote(prefix, safe="")
+           + "&delimiter=" + urllib.parse.quote(delim, safe=""))
+    with urllib.request.urlopen(url, timeout=60) as r:
+        body = r.read().decode("utf-8", "replace")
+    return re.findall(r"<CommonPrefixes><Prefix>([^<]+)</Prefix>", body)
+
+
+def list_inits(exp=None):
+    """-> [(init, experiment)] every forecast init the store holds.
+
+    The SFS developers keep the monthly runs in per-experiment folders,
+    and a new experiment takes over as the months go by, so the newest
+    run is not always in the folder the script was written for.  The
+    listing is the truth: the December run is found when NOAA has put
+    it there, and the answer "the store still holds November" is an
+    answer, not a failure.
+    """
+    out = []
+    try:
+        exps = sorted({p.split("/")[1] for p in _list("experiments/")})
+    except Exception as e:
+        print("the bucket could not be listed (%s) - falling back to a probe"
+              % str(e)[:100], flush=True)
+        exps = [EXP]
+    for e in exps:
+        try:
+            for p in _list("experiments/%s/forecast/" % e):
+                tag = p.rstrip("/").split("/")[-1]
+                if len(tag) == 6 and tag.isdigit():
+                    out.append((tag, e))
+        except Exception:
+            continue
+    return sorted(out)
+
+
 def newest_init(fs=None, exp=EXP, back=6):
     """The newest init the store actually holds.
 
     The SFS publishes a new init every month, so the December run has to
-    be found rather than written down.  The store does not allow its
-    buckets to be listed, so the candidate months are tried instead: the
-    newest one that opens is the one to use.
+    be found rather than written down.  The store's own listing is asked
+    first, and the candidate months are tried only if the listing does
+    not answer.
     """
+    inits = list_inits()
+    if inits:
+        return inits[-1][0]
     fs = fs or _fs()
     today = date.today()
     total = today.year * 12 + (today.month - 1)
@@ -83,6 +134,14 @@ def newest_init(fs=None, exp=EXP, back=6):
         except Exception:
             continue
     return None
+
+
+def exp_for_init(init, default=EXP):
+    """The experiment folder that holds an init."""
+    for tag, e in list_inits():
+        if tag == init:
+            return e
+    return default
 
 
 def reforecast_path(month, exp=EXP):
@@ -157,6 +216,13 @@ def fetch(init="202611", exp=EXP, tag="sfsv1"):
         clim = None
 
     # the renderer's convention: a rate in m w.e. s-1, latitudes descending
+    #
+    # THE MONTHS ARE NAMED BEFORE THEY ARE USED.  They were not: the
+    # line that reads them came first and the assignment came below it,
+    # so the function died with an UnboundLocalError every time - and
+    # the SFS panels were never written at all.  The error was invisible
+    # because the card was drawn from the file of an older run.
+    months = lead_months(init, nlead)
     sec_all = np.array([calendar.monthrange(y, m)[1] * 86400.0 for (y, m) in months])
     lats = lat[sl][::-1].copy()
     lons = lon[so].copy()
@@ -164,7 +230,6 @@ def fetch(init="202611", exp=EXP, tag="sfsv1"):
     order = np.argsort(lons)
     lons = lons[order]
     vals = vals[:, :, :, order][:, :, ::-1, :]
-    months = lead_months(init, nlead)
 
     os.makedirs(os.path.join(MDIR, tag), exist_ok=True)
     np.savez_compressed(os.path.join(MDIR, tag, "snowfall_monthly.npz"),
@@ -305,7 +370,12 @@ if __name__ == "__main__":
     if not init:
         print("   no init found in the forecast store")
         raise SystemExit(1)
+    # the run can live in a different experiment folder than the one the
+    # script was written for
+    exp = exp_for_init(init, a.exp) if not a.init else a.exp
+    if exp != a.exp:
+        print("   the %s init is in the %s experiment" % (init, exp))
     print("   the SFS init: %s" % init)
     if not a.global_only:
-        fetch(init, a.exp, a.tag)
-    fetch_global(init, a.exp, a.tag)
+        fetch(init, exp, a.tag)
+    fetch_global(init, exp, a.tag)

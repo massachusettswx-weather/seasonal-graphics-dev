@@ -793,7 +793,21 @@ def main():
                          "total_clim": total_clim}
 
     # ---- the C3S multi-model mean, on the same grid ----
-    if all(t in exported for t in MULTI_MEMBERS):
+    #
+    # THE MEAN IS NOT DRAWN FROM A MIXED SET.  The mean is the average
+    # of its members, so every member has to be on the same init -
+    # otherwise it is an average of two months.  The members move on
+    # their own release clocks, so there is a window every month where
+    # they are on two inits; in that window the mean is simply not
+    # drawn, and the map's mean stays the one that is already
+    # published, until every member has moved.
+    member_inits = sorted(set(state.get(t, {}).get("init")
+                              for t in MULTI_MEMBERS
+                              if state.get(t, {}).get("init")))
+    if len(member_inits) > 1:
+        print("  c3s-multi: the members are on %s - the mean is NOT drawn "
+              "from a mixed set" % ", ".join(member_inits))
+    elif all(t in exported for t in MULTI_MEMBERS):
         tag = "c3s-multi"
         ref = exported[MULTI_MEMBERS[0]]
         # The members do not all reach as far: the ECMWF carries on past

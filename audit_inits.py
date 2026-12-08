@@ -126,6 +126,27 @@ def c3s_centres(inits):
             yield tag, inits[tag]
 
 
+def seas5_clim_init():
+    """The init of the SEAS5's model-climate anchors on disk.
+
+    The 10 hPa panel is drawn with the run's own daily members and the
+    model's own climate curve.  The climate anchors are read from the
+    file of the SAME init, because the curve is what the run is read
+    against - and the anchors of an older init are a curve for the
+    wrong months.
+    """
+    best = None
+    try:
+        for fn in sorted(os.listdir(DATA)):
+            if fn.startswith("seas5_") and fn.endswith("_clim.npz"):
+                t = fn[len("seas5_"):-len("_clim.npz")]
+                if len(t) == 6 and (best is None or t > best):
+                    best = t
+    except OSError:
+        return None
+    return ("%s-%s" % (best[:4], best[4:6])) if best else None
+
+
 def seas5_daily_init():
     """The init of the SEAS5's daily 12Z series on disk.
 
@@ -174,6 +195,10 @@ def main():
     print("%-22s %-14s %-14s %-14s %s" % ("model", "state", "registry", "products",
                                           "verdict"))
     problems = []
+    # THINGS THAT ARE WORTH SAYING BUT DO NOT STOP THE SITE.  A missing
+    # curve, a series that is a day behind: the site goes out and says
+    # so, rather than staying a week old because one product is late.
+    warnings = []
     for tag, prods in models.items():
         pub = reg.get(tag)
         vals = [v for v in prods.values() if v]
@@ -230,13 +255,58 @@ def main():
         print("   %-20s %s" % (tag, init))
     inits = sorted({i for _, i in c3s})
     if len(inits) > 1:
-        msg = ("the C3S centres are on different inits %s - the site would show "
-               "two months at once" % inits)
-        print("   " + msg)
-        if not allow_mixed:
-            problems.append(msg)
+        # THE MEMBERS ARE ON TWO INITS - AND THAT IS NOT A FAULT.
+        #
+        # Every system is released on its own clock: the ECMWF's
+        # seasonal init on the 6th, the archive's other centres on the
+        # 10th, the ECCC's own canSIPS on the 1st, the CFSv2 on the 1st
+        # and the SFSv1 on the 6th.  So the cards are NOT all on the
+        # same day, and they are not supposed to be.
+        #
+        # What the owner's December risk was about is a MIXED MEAN: the
+        # mean is the average of its six members, so a mean drawn from
+        # members on two inits is an average of two months.  The
+        # renderer refuses to draw it from a mixed set, and what it WAS
+        # drawn from is checked below.
+        print("   the members are on %s - the mean holds at %s until they "
+              "agree" % (", ".join(inits), st.get("c3s-multi", {}).get("init")))
     elif inits:
         print("   all on %s" % inits[0])
+
+    # THE MEAN: what it was drawn from, and what its card says.
+    mm = {}
+    mp = os.path.join(DATA, "multi_members.json")
+    if os.path.exists(mp):
+        try:
+            mm = json.load(open(mp))
+        except Exception:
+            mm = {}
+    mean_init = st.get("c3s-multi", {}).get("init")
+    drawn = mm.get("init")
+    if drawn and mean_init and drawn != mean_init:
+        msg = ("the mean was drawn at the %s init but its card says %s"
+               % (drawn, mean_init))
+        print("   " + msg)
+        problems.append(msg)
+    mi = mm.get("member_inits") or {}
+    mixed_drawn = sorted(set(v for v in mi.values() if v))
+    if len(mixed_drawn) > 1:
+        msg = ("the mean was drawn from members on different inits %s"
+               % mixed_drawn)
+        print("   " + msg)
+        problems.append(msg)
+    if mean_init:
+        # THE MEAN CANNOT BE AHEAD OF A MEMBER.
+        ahead = [t for t, i in c3s if i and i < mean_init]
+        if ahead:
+            msg = ("the mean is on %s but %s %s on an older init"
+                   % (mean_init, ", ".join(ahead),
+                      "is" if len(ahead) == 1 else "are"))
+            print("   " + msg)
+            problems.append(msg)
+    if mean_init and drawn == mean_init:
+        print("   the mean is on %s, drawn from members on one init"
+              % mean_init)
 
     # THE SEAS5'S DAILY SERIES IS THE SPV PANEL'S DATA.
     #
@@ -257,6 +327,35 @@ def main():
         problems.append(msg)
     elif ec and sd:
         print("   the SEAS5 daily series is on %s, with the model" % sd)
+
+    # THE SEAS5'S MODEL-CLIMINE ANCHORS.
+    #
+    # The 10 hPa panel is drawn with the run's own members AND the
+    # model's own climate curve, and the curve is read from the file of
+    # the run's own init.  A panel drawn against another month's
+    # anchors is a chart that is quietly wrong: it looks ordinary, and
+    # nothing on it says which month the curve belongs to.
+    #
+    # A MISSING CURVE IS NOT A WRONG CHART.  The renderer refuses an
+    # anchor file of another month and draws the panel without the
+    # curve instead, so what goes out is incomplete rather than
+    # false - and an incomplete chart that is right about what it
+    # shows is better than no site at all.  It is reported here, and it
+    # does not stop the publish.
+    sc = seas5_clim_init()
+    if ec and sc and sc != ec:
+        print("   the SEAS5 model-climate anchors are the %s init and the "
+              "model is on %s - the 10 hPa panel is drawn without the "
+              "model's own climate curve (the anchors of another month are "
+              "never used)" % (sc, ec))
+        warnings.append("the SEAS5 model-climate anchors are the %s init and "
+                        "the model is on %s" % (sc, ec))
+    elif ec and sc:
+        print("   the SEAS5 model-climate anchors are on %s, with the model" % sc)
+    elif ec and not sc:
+        print("   the SEAS5 model-climate anchors are not on disk - the 10 "
+              "hPa panel is drawn without the model's own climate curve")
+        warnings.append("the SEAS5 model-climate anchors are not on disk")
 
     print()
     # A chart must not run past its own model's end.  The ERA5 climatology
@@ -281,6 +380,12 @@ def main():
                 problems.append(msg)
         else:
             print("every chart ends with its own model's run")
+
+    if warnings:
+        print()
+        print("NOTED, NOT BLOCKING")
+        for w in warnings:
+            print("   - " + w)
 
     print()
     if problems:

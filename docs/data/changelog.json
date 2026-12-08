@@ -1,10 +1,788 @@
 {
  "current": {
-  "version": "20261201033509",
-  "sha": "7162792",
-  "date": "2026-12-01"
+  "version": "20261208053010",
+  "sha": "a6eda5d",
+  "date": "2026-12-08"
  },
  "entries": [
+  {
+   "version": "20261207020916",
+   "date": "2026-12-07",
+   "sha": "59b3696",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "455bb108c10043a49e45e1070eeac9c759f64fea",
+     "date": "2026-12-07",
+     "subject": "the seasonal watcher: the centres that moved, and the arrival times a blocked publish used to lose",
+     "detail": ""
+    },
+    {
+     "sha": "489961f82be67c724adbfdc5e204bb349d6735a8",
+     "date": "2026-12-07",
+     "subject": "the seasonal rollover: the panels, the map and the plumes are rendered too, and the ECMWF's map field follows its init",
+     "detail": ""
+    },
+    {
+     "sha": "22bd531603d82109294af871bbfd24c5ddbaf412",
+     "date": "2026-12-07",
+     "subject": "the seasonal panels: the caption's fallback reads the name it needs, so the render no longer stops on the first model with no declared baseline",
+     "detail": ""
+    },
+    {
+     "sha": "1ea85777de3eb88a77307a541e34c80c1e617b95",
+     "date": "2026-12-07",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    },
+    {
+     "sha": "03a92b5e2a77345c15dd7903dc10267a3c5ca3fc",
+     "date": "2026-12-07",
+     "subject": "the seasonal: the December init turned up 4.1 h after its release",
+     "detail": ""
+    },
+    {
+     "sha": "03d54cbba07a2aa3d8d33a4711a467eb786d7248",
+     "date": "2026-12-07",
+     "subject": "the seasonal: the December ECMWF field, reduced for the map, and the daily pulls pointed at it",
+     "detail": ""
+    },
+    {
+     "sha": "43a93214374bad398d5c46eba93a0adadfa85b04",
+     "date": "2026-12-07",
+     "subject": "the notes: the December rollover and the four things that would have stopped it",
+     "detail": ""
+    },
+    {
+     "sha": "90d0f68057092284b5fcb2cb8a2a1448b3fb1983",
+     "date": "2026-12-07",
+     "subject": "the seasonal mean: the init it was drawn at, and a publisher that cannot sit dead",
+     "detail": ""
+    },
+    {
+     "sha": "8cd4e8fd104c1b2d9ef0d1b4c631ac4e6ec912be",
+     "date": "2026-12-08",
+     "subject": "the SEAS5's own monthly wind: the script that builds it, and the anchors that follow the run",
+     "detail": ""
+    },
+    {
+     "sha": "bf895b3e9fa78ba9a0c7ac639f8ec96781d62235",
+     "date": "2026-12-08",
+     "subject": "the renderers: the name the panels read, the host the ECCC's hindcast reads, and a check for both",
+     "detail": ""
+    },
+    {
+     "sha": "98f12a17a8bd3d4fabec147229d7afcefdc4495c",
+     "date": "2026-12-08",
+     "subject": "the notes: the render that died silently, the script that was missing, and the queue that was full",
+     "detail": ""
+    },
+    {
+     "sha": "8b2e5f59448fb33c9c7723a95edcb93f8627faa5",
+     "date": "2026-12-08",
+     "subject": "the tests: the renderers have their names, and the 10 hPa panel follows its run",
+     "detail": ""
+    },
+    {
+     "sha": "a6eda5dc8f295fd58f49a4653c0ef10cef152470",
+     "date": "2026-12-08",
+     "subject": "the daily build's mark is the machine's state, not the repository's",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261207020858",
+   "date": "2026-12-07",
+   "sha": "81e34e9",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-06 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206121057",
+   "date": "2026-12-06",
+   "sha": "3f10b82",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206121037",
+   "date": "2026-12-06",
+   "sha": "22ffe2e",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-06 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206090227",
+   "date": "2026-12-06",
+   "sha": "0c592f9",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206090139",
+   "date": "2026-12-06",
+   "sha": "bdce007",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-05 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206023714",
+   "date": "2026-12-06",
+   "sha": "967110e",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-04 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "e2e262cd18b2b601cec157fa5323c746efbc7681",
+     "date": "2026-12-06",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261206022230",
+   "date": "2026-12-06",
+   "sha": "48ba3d7",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206022215",
+   "date": "2026-12-06",
+   "sha": "3570bd3",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-04 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206021122",
+   "date": "2026-12-06",
+   "sha": "13f19a3",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206021102",
+   "date": "2026-12-06",
+   "sha": "6c03eef",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-05 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261206020522",
+   "date": "2026-12-06",
+   "sha": "604ea83",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261205120946",
+   "date": "2026-12-05",
+   "sha": "b8ddee5",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261205120929",
+   "date": "2026-12-05",
+   "sha": "6e9645d",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-05 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261205085554",
+   "date": "2026-12-05",
+   "sha": "8f68a27",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261205085528",
+   "date": "2026-12-05",
+   "sha": "d674634",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-03 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261205085511",
+   "date": "2026-12-05",
+   "sha": "dfd8e6a",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-04 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261205021347",
+   "date": "2026-12-05",
+   "sha": "d63f26a",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "ac901de86afbe82c205f6ec7da80996fdfc38f5c",
+     "date": "2026-12-05",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261205021329",
+   "date": "2026-12-05",
+   "sha": "e96dd10",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-04 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204121003",
+   "date": "2026-12-04",
+   "sha": "b8b0b50",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204120944",
+   "date": "2026-12-04",
+   "sha": "80cef13",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-04 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204085530",
+   "date": "2026-12-04",
+   "sha": "cb76804",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204085503",
+   "date": "2026-12-04",
+   "sha": "5ec847e",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-03 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204023733",
+   "date": "2026-12-04",
+   "sha": "becd723",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-02 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1dba3b76d28875d05a20196719834ef63bf8d0e7",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "c3c3376d433d0a566ca2259c48f3c96c51dab994",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "0c81f9dbbd51fabc0cf3e99f9c65e80e0de34440",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "71971644f62378ab9a8a03e8aa78a5feb1e35344",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "ee32703c877433104409f5e598cd8cbb7c995341",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "39d0d073c6b21850db1a04cd085ba9464a11babb",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "f8ffcd31b8eda9d7253a8172e6607fa862ffef56",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "c98e9e56d07611c187e378bda2a91e752ce9652b",
+     "date": "2026-12-04",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261204022529",
+   "date": "2026-12-04",
+   "sha": "e392bef",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204022509",
+   "date": "2026-12-04",
+   "sha": "3043c63",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-02 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204021127",
+   "date": "2026-12-04",
+   "sha": "fa4fc66",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261204021108",
+   "date": "2026-12-04",
+   "sha": "4274d16",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-03 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203120937",
+   "date": "2026-12-03",
+   "sha": "6da3e4e",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203120921",
+   "date": "2026-12-03",
+   "sha": "5268519",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-03 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203090620",
+   "date": "2026-12-03",
+   "sha": "aaa4788",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203090542",
+   "date": "2026-12-03",
+   "sha": "52e76b5",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-02 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203023259",
+   "date": "2026-12-03",
+   "sha": "2606103",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-01 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "afcf6ee66532f4fcab717835f81297e2b6ff7328",
+     "date": "2026-12-03",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261203022138",
+   "date": "2026-12-03",
+   "sha": "7806e4e",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203022119",
+   "date": "2026-12-03",
+   "sha": "8d502c6",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-01 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203021623",
+   "date": "2026-12-03",
+   "sha": "261353c",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203021604",
+   "date": "2026-12-03",
+   "sha": "bd6974e",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-02 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261203020639",
+   "date": "2026-12-03",
+   "sha": "73ce01f",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202121403",
+   "date": "2026-12-02",
+   "sha": "2f38061",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202121127",
+   "date": "2026-12-02",
+   "sha": "abf18e1",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202121108",
+   "date": "2026-12-02",
+   "sha": "1589c21",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-02 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202090800",
+   "date": "2026-12-02",
+   "sha": "1cfe89b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202090701",
+   "date": "2026-12-02",
+   "sha": "869dbad",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-01 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202024023",
+   "date": "2026-12-02",
+   "sha": "fd76566",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-30 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "79d732406a10765e518f656707348a9aaf79ae8a",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "989725019032313ae7e255e1a67c29f40390f3f6",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "0f700a133397ef14ec3ad71daf03f600af688bad",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "eb9d6183ef052d4f5eb8b15045b7c3828ab61559",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "be73f4435ccbe89c64467f5b9f560994a8fa9fb4",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "eeff1381d8e1c3fe9acedb4cd086880eee338e43",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "0f32870ef35975d1f70dabc7f767a8e30298cc3b",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "b9df2d7aaf87f156d339025f84dae4ae49be7fad",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "01d9af8c81a03ff6d27968ce440b69c199308321",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "e63ff6aa6188b13aff60cce342974d9a57abdbe7",
+     "date": "2026-12-02",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261202023858",
+   "date": "2026-12-02",
+   "sha": "05da84a",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202022352",
+   "date": "2026-12-02",
+   "sha": "bbdb58b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202022333",
+   "date": "2026-12-02",
+   "sha": "fd13c65",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-30 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202001857",
+   "date": "2026-12-02",
+   "sha": "de739d6",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261202001834",
+   "date": "2026-12-02",
+   "sha": "6d3a601",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-01 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201122516",
+   "date": "2026-12-01",
+   "sha": "45ee2d2",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-01 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201122341",
+   "date": "2026-12-01",
+   "sha": "b181f70",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201121910",
+   "date": "2026-12-01",
+   "sha": "135acc9",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201121255",
+   "date": "2026-12-01",
+   "sha": "1b8d7bd",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201121234",
+   "date": "2026-12-01",
+   "sha": "52e4a55",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-01 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201082433",
+   "date": "2026-12-01",
+   "sha": "98d91ae",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201044007",
+   "date": "2026-12-01",
+   "sha": "07030ec",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201043915",
+   "date": "2026-12-01",
+   "sha": "682cd85",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-11-30 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201034112",
+   "date": "2026-12-01",
+   "sha": "ad6a610",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "51568d0398f48dd98d4a4613232057f0813b39a3",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "0adea0cc2bb6887e376d61ee48b1a84eb9400ae7",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "e9dd97497f38cc4f0096cd47961d403bf74c1a10",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "566967270d20c230e0463fb9bf4bb8d7c9b9cf47",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "cb6ac4d80043763987551e869e1d3702b2e5bdcf",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "405022ecf58b558647d27c86bca7bba3fb2b5342",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "b203377ab28d1f1d3022625f920b58b0de2e447d",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "8bb28b7f03a9a10b6b7c4c5285a2cb81e00ff9fd",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "7c2dd6979ba87ad6c12a3ac1099acc1c8a4e5e7e",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "e21e4a6a866eb1941802655572b0cf0174477637",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "d340c2ab0ae5ede9218afbb3082166df7c285ca3",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "12b0731d5e714b1821166bc125526880e3b61da8",
+     "date": "2026-12-01",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261201034045",
+   "date": "2026-12-01",
+   "sha": "df670d9",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-11-29 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261201033539",
+   "date": "2026-12-01",
+   "sha": "a8fdfe0",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b14467a2104bea54a820aeef636d28f0d4bd1efa",
+     "date": "2026-12-01",
+     "subject": "The site sweep, and the record of the day",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261201033529",
+   "date": "2026-12-01",
+   "sha": "dc429d6",
+   "subject": "One writer for one chart",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261201032139",
    "date": "2026-12-01",

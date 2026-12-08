@@ -331,13 +331,31 @@ def hindcast_climatology(init, months, lat, lon):
     acc = {m: [] for m in months}
     for y in HINDCAST_YEARS:
         for m in range(1, 13):
-            names = [n for n in listing("%s/hindcast/%04d/%02d/" % (BASE, y, m))
-                     if "PrecipRate_Sfc" in n]
+            # THE HOST IS TRIED IN TURN, LIKE THE FORECAST'S.
+            #
+            # The hindcast path read a name that was never defined -
+            # "BASE" is not a constant in this script; the hosts are the
+            # tuple BASES - so the whole hindcast route died with a
+            # NameError the moment it was asked for.  It was never
+            # asked for, because the fetch runs without --hindcast and
+            # falls back to the ERA5 approximation, so the defect sat
+            # there quietly.
+            names = []
+            for base in BASES:
+                u = "%s/hindcast/%04d/%02d/" % (base, y, m)
+                try:
+                    names = [n for n in listing(u)
+                             if "PrecipRate_Sfc" in n]
+                except Exception as e:
+                    log("   %s is not reachable (%s)" % (base, str(e)[:70]))
+                    continue
+                if names:
+                    break
             for n in names:
                 k = re.search(r"_P(\d+)M\.grib2", n)
                 if not k:
                     continue
-                p = download("%s/hindcast/%04d/%02d/%s" % (BASE, y, m, n),
+                p = download("%s/hindcast/%04d/%02d/%s" % (base, y, m, n),
                              os.path.join(CACHE, "hindcast", "%04d%02d" % (y, m), n))
                 _, _, recs = decode(p)
                 for (mm, vals) in recs:

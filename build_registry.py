@@ -360,6 +360,11 @@ def main():
             mm = json.load(open(mp))
             names = [x["name"] for x in mm.get("models", [])]
             if names:
+                # THE INIT THE MEAN WAS DRAWN AT.  The date below is a
+                # PLACEHOLDER: the loop further down replaces it with
+                # the mean's own init, which the renderer records when
+                # it draws the mean.  It used to be typed in and never
+                # replaced, so the mean's card said November for ever.
                 MODELS["c3s-multi"] = (
                     "C3S Multi-Model Mean",
                     "Mean of %d seasonal systems (%s) \u00b7 init 1 Nov 2026"

@@ -444,6 +444,12 @@ def main():
             continue
         # WHAT THE ANOMALY IS MEASURED AGAINST - and the name it uses.
         anom_caption = anom_caption_for(tag, meta, cg)
+        # THE NAME OF THE MODEL, for the panel titles.  It was read here
+        # once, and then it was moved into the caption helper - which has
+        # its own copy of it - so the titles below read a name that was
+        # never set in this scope and the whole seasonal render died with
+        # a NameError.  The panels on the site had been frozen since.
+        name = meta.get("name", tag)
         init = meta.get("init") or init_info.recorded_init(tag)
         # THE MONTH OF THE INIT IS ALWAYS THE FIFTH AND SIXTH CHARACTERS -
         # "2026-11" and "2026-11-30" are both read the same way.  The last

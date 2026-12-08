@@ -859,6 +859,71 @@ def test_the_polar_sections_are_current():
                   os.path.getmtime(chart) >= os.path.getmtime(src), True)
 
 
+def test_the_renderers_have_their_names():
+    """No script reads a name it never defines.
+
+    THREE renderers died of this - quietly, each time leaving the site
+    with the graphics of the last good build, so the pages looked fine
+    and were months old.  The check is static: it walks every scope of
+    every script and reports every name that is read where it is not
+    visible.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import check_names
+    files = []
+    for root, dirs, names in os.walk(ROOT):
+        dirs[:] = [d for d in dirs
+                   if d not in (".git", "__pycache__", "docs", "output", "data")]
+        for n in names:
+            if n.endswith(".py"):
+                files.append(os.path.join(root, n))
+    bad = []
+    for f in files:
+        try:
+            bad.extend(check_names.check(f))
+        except Exception as e:
+            bad.append("%s: could not be checked (%s)" % (f, str(e)[:60]))
+    check("no script reads a name it never defines",
+          bad, [])
+    # and the check itself must be honest: it has to FIND a name that is
+    # not there, or it proves nothing
+    src = "def f():\n    return missing_name\n"
+    tmp = os.path.join(tempfile.gettempdir(), "_check_names_probe.py")
+    with open(tmp, "w") as fh:
+        fh.write(src)
+    found = check_names.check(tmp)
+    os.remove(tmp)
+    check("the check finds a name that is not there",
+          any("missing_name" in f for f in found), True)
+
+
+def test_the_spv_panel_follows_its_run():
+    """The 10 hPa panel is drawn with the run's own climate anchors.
+
+    The anchors of another month were used before, and the label said
+    "init Nov" whatever the run was.  A December chart against
+    November's model-climate curve looks ordinary and is wrong.
+    """
+    src = open(os.path.join(ROOT, "build_spv_panels.py")).read()
+    check("the anchors are read for the run itself",
+          'seas5_daily_file("clim", want=init)' in src, True)
+    check("the label is not typed in",
+          "model-climate mean (init Nov)" not in src, True)
+    check("the label follows the init",
+          "model_clim_label=clim_label(init)" in src, True)
+    check("the footer says what is on the chart",
+          "no model climate curve for this run yet" in src, True)
+    # and the SFS's panels are written at all: the months were read
+    # before they were named
+    sfs = open(os.path.join(ROOT, "fetch_sfs.py")).read()
+    i = sfs.find("def fetch(")
+    j = sfs.find("def fetch_global(")
+    body = sfs[i:j]
+    check("the SFS names its months before it uses them",
+          body.find("months = lead_months(init, nlead)") <
+          body.find("sec_all = np.array("), True)
+
+
 def test_the_ops_site_is_paused():
     print("== the operational site is paused")
     # THE OWNER'S WORD (1 December 2026): "Pause all ops and lock site
@@ -907,6 +972,8 @@ def main():
     test_the_anomaly_baseline()
     test_the_polar_sections_are_current()
     test_the_ops_site_is_paused()
+    test_the_renderers_have_their_names()
+    test_the_spv_panel_follows_its_run()
     print("")
     if FAILS:
         print("%d CHECK(S) FAILED: %s" % (len(FAILS), ", ".join(FAILS)))

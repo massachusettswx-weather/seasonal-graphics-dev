@@ -259,5 +259,35 @@ PY
 done
 
 # ------------------------------------------------------------------
-# 4. one line
+# 4. THE DAILY BUILD.
+#
+# THE GENERAL BUILD DRAWS EVERYTHING THE NARROW PUBLISHERS DO NOT: the
+# seasonal panels, the interactive map, the ENSO plumes, the 10 hPa
+# panels and the ECMWF's own polar-cap section, and it carries the
+# observed SST the plumes are drawn against forward every day.
+#
+# IT HAD NO CLOCK.  It was a keepalive - a loop that watched the data
+# and rebuilt when it changed - and the sandbox is rebuilt every hour
+# and takes every process with it, so there was no publisher, and the
+# site went six days stale without anything failing.  The owner's
+# complaint on 7 December 2026 was "you did not update much", and this
+# is the reason.
+#
+# IT RUNS HERE BECAUSE THIS JOB RUNS EVERY DAY.  The seasonal watcher
+# only runs in the release window, and the narrow jobs are one product
+# each.  The mark file stops it running twice on the same day, and the
+# seasonal watcher's own copy of the same step does the same thing when
+# it is the one that is awake.
+say "the daily build"
+if [ -f "data/.daily_build_$(date -u +%Y-%m-%d)" ]; then
+    say "   the daily build has already run today"
+else
+    touch "data/.daily_build_$(date -u +%Y-%m-%d)"
+    ONCE=1 ./auto_publish.sh >>"$LOG" 2>&1
+    BUILD_RC=$?
+    say "   the daily build rc=$BUILD_RC (0 = published, 2 = the init audit said no)"
+fi
+
+# ------------------------------------------------------------------
+# 5. one line
 say "done: the cycle $CYCLE; the development copy rc=$DEV_RC, the operational site rc=$LIVE_RC (0 = published, 2 = nothing to publish, 3 = the push failed, 4 = already current)"

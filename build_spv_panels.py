@@ -181,19 +181,50 @@ def render_daily(tag, name, init, times, m60, mnh, daily_label, src=""):
         print("wrote %s  (daily, %d members, %d days)" % (fn, mat.shape[0], len(times)))
 
 
-def seas5_daily_file(kind="daily"):
-    """The newest SEAS5 daily file on disk.
+def seas5_daily_file(kind="daily", want=None):
+    """The SEAS5 file on disk for a kind of series.
 
     The file is named for its init (seas5_202611_daily.npz), so the
     December run is found by looking for the newest one rather than by
     having the name written into this script.
+
+    WITH A WANT: the file of THAT init, if it is on disk.  The model's
+    own climate anchors have to belong to the same run as the chart they
+    are drawn against - a December chart over the November model-climate
+    curve is the staleness the owner complained about, and it is
+    invisible, because the chart looks perfectly ordinary.
     """
     best = None
     for p in glob.glob(os.path.join(DATA, "seas5_*_%s.npz" % kind)):
         tag = os.path.basename(p)[len("seas5_"):-len("_%s.npz" % kind)]
         if best is None or tag > best[0]:
             best = (tag, p)
+    if want:
+        wt = str(want).replace("-", "")
+        for p in glob.glob(os.path.join(DATA, "seas5_*_%s.npz" % kind)):
+            tag = os.path.basename(p)[len("seas5_"):-len("_%s.npz" % kind)]
+            if tag == wt:
+                return (tag, p)
     return best
+
+
+def clim_label(init):
+    """'ECMWF model-climate mean (init Dec 2026)' for an init.
+
+    The label used to be typed in as "init Nov" and never moved: the
+    chart said November while the run was December.
+    """
+    mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
+           "Sep", "Oct", "Nov", "Dec"]
+    s = str(init or "")
+    try:
+        m = int(s[5:7])
+        y = s[:4]
+    except (ValueError, IndexError):
+        return "ECMWF model-climate mean"
+    if not 1 <= m <= 12:
+        return "ECMWF model-climate mean"
+    return "ECMWF model-climate mean (init %s %s)" % (mon[m - 1], y)
 
 
 def build_ecmwf_daily(name, init):
@@ -210,8 +241,17 @@ def build_ecmwf_daily(name, init):
     steps = d["steps"]
     init_dt = datetime(int(init[:4]), int(init[-2:]), 1)
     times = [init_dt + timedelta(hours=int(s)) for s in steps]
-    clim = np.load(seas5_daily_file("clim")[1]
-                   if seas5_daily_file("clim") else got[1])
+    # THE CLIMATE ANCHORS OF THIS RUN.  The file of the run itself, not
+    # the newest one on disk: a chart drawn with another month's
+    # model-climate curve is a chart that is quietly wrong.
+    clim_got = seas5_daily_file("clim", want=init)
+    if clim_got and clim_got[0] != init.replace("-", ""):
+        print("  the model-climate anchors are the %s init, the model is on "
+              "%s" % (clim_got[0], init))
+    clim = np.load(clim_got[1]) if clim_got else None
+    if clim is None:
+        print("  no model-climate anchors on disk - the model-climate curve "
+              "is left out of the chart")
     p7 = os.path.join(DATA, "model_clim_m7_month%02d.npz" % int(init[-2:]))
     m7 = np.load(p7) if os.path.exists(p7) else None
     for dom, key in (("60", "60N"), ("NH", "NH")):
@@ -228,7 +268,7 @@ def build_ecmwf_daily(name, init):
         fn = os.path.join(OUT, "SPV_ecmwf-seas5_%s.png" % key)
         last = times[-1]
         render_spv(mem, times, name, fn, domain=dom, era5=era, model_clim=mc,
-                   model_clim_label="ECMWF model-climate mean (init Nov)",
+                   model_clim_label=clim_label(init),
                    credit=credit_for("ecmwf-seas5"),
                    n_members=mem.shape[0],
                    x_end=last,
@@ -244,9 +284,19 @@ def build_ecmwf_daily(name, init):
                                                              "u10_monthly.grib")) else "",
                                len({(t.year, t.month) for t in times}),
                                last.day, MONTHS[last.month - 1], last.year),
-                   footer="Data: ECMWF seasonal forecast (CDS) · ERA5 climatology "
-                          "1991–2020 · lead month 7 model climate reconstructed from "
-                          "the model's own past runs",
+                   # THE FOOTER SAYS WHAT IS ON THE CHART.  It used to
+                   # claim the lead-month-7 model climate whatever was
+                   # on the chart: a run whose own anchors are not here
+                   # yet was drawn with no curve, and the footer said
+                   # there was one.  A note that is not true is worse
+                   # than no note.
+                   footer=("Data: ECMWF seasonal forecast (CDS) · ERA5 climatology "
+                           "1991–2020"
+                           + (" · lead month 7 model climate reconstructed from "
+                              "the model's own past runs" if m7 is not None else "")
+                           + (" · model climate mean (HCMEAN) of this run"
+                              if clim is not None else
+                              " · no model climate curve for this run yet")),
                    title="%s · 10 hPa · %s Zonal-Mean Zonal Wind (m/s)" % (name, label))
         json.dump(month_table(times, np.nanmean(mem, axis=0), era, same_days=True),
                   open(os.path.join(OUT, "SPV_ecmwf-seas5_%s_table.json" % key), "w"),
