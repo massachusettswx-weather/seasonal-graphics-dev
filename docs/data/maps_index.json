@@ -93,7 +93,7 @@
  {
   "tag": "sfsv1",
   "init": "2026-11",
-  "name": "NOAA SFSv1",
+  "name": "NOAA SFS Beta v3.0",
   "current": false,
   "manifest": "maps/sfsv1/2026-11/snowmap_sfsv1.json"
  }

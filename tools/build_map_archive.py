@@ -31,6 +31,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 DATA = os.path.join(ROOT, "data")
+OUT = os.path.join(ROOT, "output")
 SITE = os.path.join(ROOT, "docs")
 SDATA = os.path.join(SITE, "data")
 SHADOW = os.path.join(DATA, "models_shadow")
@@ -129,7 +130,57 @@ def collect(tags, init):
     return n
 
 
+def refresh_names():
+    """The archived runs carry the model's CURRENT name.
+
+    An archive entry records a run, and the run is the same model however
+    it is labelled - so when the model is renamed, the archived entries
+    must be renamed with it.  On 9 December 2026 the SFS was renamed from
+    "NOAA SFSv1" to "NOAA SFS Beta v3.0", and the archived November run
+    kept the old name in the site's map data and in the archive's own
+    index: the one place left on the site that still said "NOAA SFSv1".
+
+    The name comes from the model's own state (data/models_fetched.json),
+    so there is one name on the site, and it is the model's.
+
+        python3 tools/build_map_archive.py --refresh-names
+    """
+    try:
+        state = json.load(open(os.path.join(DATA, "models_fetched.json")))
+    except Exception as exc:
+        print("   the model's state cannot be read: %s" % exc)
+        return 1
+    n = 0
+    for base in (os.path.join(OUT, "maps"), os.path.join(SDATA, "maps")):
+        if not os.path.isdir(base):
+            continue
+        for tag in sorted(os.listdir(base)):
+            name = (state.get(tag) or {}).get("name")
+            if not name:
+                continue
+            for init in sorted(os.listdir(os.path.join(base, tag))):
+                p = os.path.join(base, tag, init, "snowmap_%s.json" % tag)
+                if not os.path.exists(p):
+                    continue
+                try:
+                    rec = json.load(open(p))
+                except Exception:
+                    continue
+                if rec.get("name") == name:
+                    continue
+                old = rec.get("name")
+                rec["name"] = name
+                with open(p, "w") as fh:
+                    json.dump(rec, fh, indent=1)
+                print("   %-16s %s: %s -> %s" % (tag, init, old, name))
+                n += 1
+    print("   %d archived label(s) refreshed" % n)
+    return 0
+
+
 def main():
+    if sys.argv[1:2] == ["--refresh-names"]:
+        return refresh_names()
     init = sys.argv[1] if len(sys.argv) > 1 else "2026-10"
     tags = sys.argv[2:] or DEFAULT_TAGS
     try:
