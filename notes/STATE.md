@@ -3408,3 +3408,93 @@ sectors chart passed an EMPTY run to the correction (its record
 carries no run for the SEAS5), so the new code would have dropped the
 model's climate from the sectors chart.  The run is now worked out
 from the series itself, as the cap chart does.
+
+
+## 9 DECEMBER 2026 - THE SFS's VERSION, AND A PUBLISH THAT ROLLED THE SOURCE BACK
+
+**THE SFS IS PUBLISHED AS A BETA, AND EVERY EXPERIMENT IS A VERSION.**
+NOAA's own note (the OSTI Virtual Lab, vlab.noaa.gov/web/osti-modeling/
+sfs-beta) and NOAA's EPIC deck (August 2026): beta1 was v1.0 and v1.2 (March
+2026), beta2 is v2.0 (September 2026), and beta3 is v3.0 - from the November
+2026 near-real-time run onwards.  31 live members, 11 reforecast members, a
+reforecast from 1991 to 2026.  The update from v2.0 to v3.0 changed the land
+surface and the ocean parameterisations, so the versions are not directly
+comparable with one another.
+
+**WHAT WE PULL.**  `s3://noaa-oar-sfsdev-pds/experiments/beta3/` - the newest
+experiment - and the ENSO plume comes out of the same beta3
+`ocn_monthly.zarr`.  So the site IS on SFS Beta v3.0.  It was labelled
+"NOAA SFSv1", which is the name of the OPERATIONAL system the beta is a
+prototype of, and NOAA does not publish it in this store.  The site now says
+**"NOAA SFS Beta v3.0"**: the card, the note, the panels, the map's own
+metadata and the ENSO plumes.  `init_info.SFS_NAME`, `SFS_VERSIONS`,
+`SFS_EXPERIMENT` and `sfs_name()` carry it, and the version follows the
+experiment the data actually came from.
+
+**A PUBLISH ROLLED THE SOURCE BACK, AND THE SITE SAID "NOAA SFSv1" FOR A
+DAY.**  The rename was pushed at 09:49 on the 9th and gone by 10:09: a
+watcher that had been running since the previous evening - it had been
+started in a sandbox that had been rebuilt, and it had re-cloned the
+repository - published a build from its own older copy of the pipeline.  Its
+commit rolled back the rename, deleted `tools/merge_chart_state.py`, and put
+every panel back to the older name.
+
+**THE CAUSE WAS THE REPAIR.**  When a push is refused the publisher puts the
+tree back on the remote with `git reset --mixed FETCH_HEAD`.  That reset
+moves the HEAD and leaves the WORKING TREE alone, so the tree's files are
+older than the commit they sit on - and the publish that follows takes the
+whole tree with it.  A file the remote has newer is then committed as a
+REVERT of the remote's own change.  The repair protected the registry, the
+pages and the three narrow products' charts, and nothing else: every other
+stale file in the tree was committed back as a revert.
+
+**THE FIX: `tools/sync_source.py`.**  The rule is told from the history and
+not from a guess:
+
+  1. a file the tree's OWN work touched is KEPT - it is the tree's newer
+     copy, and work that has not been published is never thrown away
+     because a push was refused;
+  2. a file whose copy in the tree is an OLDER version is taken from the
+     remote - that is the stale tree, and that is the accident;
+  3. a file the remote has and the tree does not is taken from the remote.
+
+It runs in the general publisher's repair (`tools/push_retry.sh`), in the
+narrow publisher's repair (`tools/publish_polar_subseasonal.py`) and in the
+watcher before the site is rendered (`tools/seasonal_disseminate.sh`), so a
+build is never drawn from a copy of the pipeline the remote has already moved
+on from.  `tools/test_sync_source.py` proves it: the stale tree's repair does
+not roll the remote's newer source back, the tree's own work is kept, and the
+site's own output and the fetch state are left alone.  The test was run
+against the old repair as well: without the fix it commits the revert
+exactly as it happened on the 9th.
+
+**THE INTERACTIVE MAPS STAY OFF THE OPERATIONAL SITE.**  The owner's word of
+1 December 2026 was "no interactive maps yet on ops site", and on the 9th the
+owner said the interactive map "isn't an ideal" - it has been very hard to
+develop, and it is the one part of the site that is not a picture of the
+forecast.  `push_to_github.sh` therefore builds the operational site with
+SKIP_MAPS=1: the Maps page, the tab and the map's own scripts stay out, and
+the static panels - which carry the SAME map - stay.  This matters most on
+the day the operational site is reopened, because the reopening publishes the
+development copy there.
+
+**THE THREE NARROW PRODUCTS' CARDS ARE THE PUBLISHED ONES.**
+`build_registry.py` takes the EC46's, the EPS's and the GEFSv12's entries
+from the published registry - and now from the REMOTE's copy of it, because
+the copy in the tree can be a general build's own, and a general build must
+not write those entries at all.  On the 9th the general build put the EC46's
+card back to the 4th while the section beside it was published on the 6th,
+and the two sat on the site together.
+
+**WHAT IS STILL OUT.**  Four checks of `tools/test_seasonal_watch.py` fail,
+and they are the polar sections' own: the EC46's map and its section are a
+day apart, the EC46's card and its section are a day apart, the SEAS5's
+section and its card are a day apart (the December series is 29 of 185 days
+and the archive's queue admits about one request in three), and the GEFSv12's
+section is newer than the series in the tree (its series is a working file).
+They fail at every commit from the 9th's 10:09 onwards, so they are not
+yesterday's work.
+
+**THE DECEMBER SERIES IS BEING PULLED AGAIN.**  The pulls died with the
+sandbox; `fetch_polar_models.py` is running, and the chunks the archive
+REFUSED are asked for again - a refusal is not a failure.
