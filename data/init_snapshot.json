@@ -8,10 +8,10 @@
  "eccc-cansips": "2026-12",
  "eccc-cansips-c3s": "2026-11",
  "eccc-gem5": "2026-11",
- "ecmwf-seas5": "2026-11",
+ "ecmwf-seas5": "2026-12",
  "jma-jra3": "2026-11",
  "meteo-france-s9": "2026-11",
- "sfsv1": "2026-11",
+ "sfsv1": "2026-12",
  "synthetic-test": "2026-11",
  "ukmo-gloseas6": "2026-11"
 }
