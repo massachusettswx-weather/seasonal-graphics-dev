@@ -458,6 +458,15 @@ if [ "$DRY" = "1" ]; then
     PUB_RC=0
 else
     say "the rebuild and the publish"
+    # THE SOURCE IS PUT IN LINE WITH THE REMOTE BEFORE THE SITE IS
+    # RENDERED.  This watcher can run for hours, and the tree it works
+    # in can be that old - so the site would be rendered from a copy of
+    # the pipeline that the remote has already moved on from, and the
+    # build would put the old names and the old tools on the site.
+    # A copy that is NEWER is kept, so a change this run has made is
+    # not thrown away.
+    git fetch origin main >>"$LOG" 2>&1 || true
+    python3 -u tools/sync_source.py origin/main >>"$LOG" 2>&1 || true
     ./refresh_site.sh "" "the seasonal: the $(date -u +%B) init" >>"$LOG" 2>&1
     PUB_RC=$?
 fi

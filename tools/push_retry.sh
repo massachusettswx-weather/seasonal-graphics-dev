@@ -120,6 +120,25 @@ while [ "$attempt" -le "$ATTEMPTS" ]; do
         exit 1
     fi
 
+    # THE SOURCE IS PUT BACK IN LINE WITH THE REMOTE.  The reset above
+    # moves the HEAD and leaves the WORKING TREE alone, so the tree's
+    # files can be older than the commit they sit on - and the publish
+    # below takes the whole tree with it.  A file the remote has newer
+    # would then be committed as a REVERT of the remote's own change:
+    # that is how the SFS's rename was rolled back on 9 December 2026,
+    # how a tool that had been added was deleted, and how every panel
+    # went back to the older name.
+    #
+    # A copy that is NEWER is kept - a change this run has made and not
+    # yet published is not thrown away - and so is a copy that was never
+    # committed.  The site's own output, the panels this run has drawn
+    # and the fetch state in data/ are left alone: they are this run's
+    # work.
+    if ! python3 tools/sync_source.py FETCH_HEAD --base "$local_head"; then
+        log "the source cannot be put in line with the remote - the tree"
+        log "keeps its own copy."
+    fi
+
     # THIS RUN's REGISTRY, KEPT BEFORE THE REMOTE's IS TAKEN.  The
     # registry is merged per model afterwards: the model this run
     # advanced keeps this run's entry, and the model the OTHER job

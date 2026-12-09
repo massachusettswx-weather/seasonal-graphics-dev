@@ -539,11 +539,31 @@ def sync_to_remote(target):
     if git(target, "fetch", "origin").returncode != 0:
         say("   the remote cannot be reached - the tree is left as it is")
         return False
+    # the tree's own commits, BEFORE the reset - they are its work and
+    # they are kept
+    base = git(target, "rev-parse", "HEAD").stdout.strip() or "HEAD"
     r = git(target, "reset", "--mixed", ref)
     if r.returncode != 0:
         say("   the tree cannot be put back on the remote:")
         say("   %s" % (r.stderr or r.stdout).strip()[:400])
         return False
+    # THE SOURCE IS PUT BACK IN LINE WITH THE REMOTE.  The reset above
+    # moves the HEAD and leaves the working tree alone, so the tree's
+    # files can be older than the commit they sit on - and this
+    # publisher commits the tree.  A file the remote has newer would
+    # then be committed as a REVERT of the remote's own change, which
+    # is how the pipeline's own source was rolled back on 9 December
+    # 2026.  The charts this run has drawn, the archive and the fetch
+    # state are left alone.
+    s = subprocess.run([sys.executable,
+                        os.path.join(HERE, "sync_source.py"),
+                        ref, "--tree", target, "--base", base],
+                       capture_output=True, text=True)
+    if s.stdout:
+        say(s.stdout.rstrip())
+    if s.returncode != 0:
+        say("   the source cannot be put in line with the remote - the")
+        say("   tree keeps its own copy.")
     # THE SITE IS THE REMOTE'S.  These are the files two runs both write,
     # and they are what our entry is patched into - the remote's copy, so
     # the other run's entries are still there.
