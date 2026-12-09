@@ -6,7 +6,7 @@ into docs/assets/, and writes the registry the site reads.
 
 Run after any re-render:  python3 build_registry.py
 """
-import os, re, json, shutil, time
+import os, re, json, shutil, time, subprocess
 
 import init_info
 from snow_baseline import ERA5_BASELINE, clim_baseline
@@ -326,6 +326,29 @@ def clear_assets(tag):
         print("   %s: %d panel(s) cleared away - it is not a card" % (tag, n))
 
 
+def remote_narrow_entries(ref="origin/main"):
+    """-> the three products with their own publisher, as they are on the remote.
+
+    The remote is where their own publishers write their entries.  If the
+    remote cannot be read, or it carries no entry for one of them, the
+    tree's own published copy is kept - a card a day out is better than
+    no card at all.
+    """
+    out = {}
+    p = subprocess.run(["git", "show", "%s:docs/data/models.json" % ref],
+                       cwd=HERE, capture_output=True, text=True)
+    if p.returncode != 0:
+        return out
+    try:
+        reg = json.loads(p.stdout)
+    except Exception:
+        return out
+    for e in (reg.get("models") or []):
+        if e.get("id") in NARROW_POLAR:
+            out[e["id"]] = e
+    return out
+
+
 def main():
     mp = os.path.join(HERE, "data", "render_manifest.json")
     if os.path.exists(mp):
@@ -604,6 +627,21 @@ def main():
                     published[e["id"]] = e
         except Exception:
             published = {}
+    # AND THE REMOTE'S COPY, FOR THE THREE THAT HAVE THEIR OWN PUBLISHER.
+    #
+    # The registry in the tree is the registry as it was last built HERE,
+    # and it can be a general build's own - a build that wrote one of
+    # those three entries from its own series, which is a working file
+    # and can be a run behind - while the remote carries the entry their
+    # own publisher wrote.  So for those three the remote's copy wins:
+    # the card then says the same day as the chart beside it, which is
+    # the whole point of them having their own publisher.
+    #
+    # It was read on 9 December 2026: the general build put the EC46's
+    # card back to the 4th, the run before the section that was published
+    # on the 6th, and the two sat on the site together.
+    for tag, entry in remote_narrow_entries().items():
+        published[tag] = entry
 
     # a model whose only published product is the polar-cap section (the
     # ECMWF sub-seasonal ensemble, EC46) still needs its own entry
