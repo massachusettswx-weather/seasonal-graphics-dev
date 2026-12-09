@@ -814,6 +814,29 @@ def test_the_anomaly_baseline():
                       any("this model's own hindcast climate" in c
                           for c in caps), True)
 
+    # THE CAPTION MUST SURVIVE A TREE WITH NO WORKING DATA.
+    #
+    # The climatology file lives in data/models/, which is not in git.
+    # A build on a tree without it found no declaration and published the
+    # default wording - so the ECCC card claimed the model had its own
+    # hindcast climate while the map legend beside it said ERA5.  The
+    # manifest is in git, so the declaration is read from there too.
+    rp2 = os.path.join(ROOT, "docs", "data", "snowmap_eccc-cansips.json")
+    if os.path.exists(rp2):
+        man2 = json.load(open(rp2))
+        if man2.get("anom_label"):
+            import build_registry as BR2
+            saved = BR2.MDIR
+            try:
+                # A DIRECTORY WITH NOTHING IN IT: the working file is
+                # gone, so only the manifest can answer.
+                BR2.MDIR = os.path.join(ROOT, "data", "_no_such_models_dir")
+                got = BR2.anomaly_baseline("eccc-cansips")
+            finally:
+                BR2.MDIR = saved
+            check("the caption survives a tree with no working data",
+                  "ERA5" in got, True)
+
     # AND THE SOURCE THAT DRAWS THE LEGEND FALLS BACK ONLY WHEN THERE IS
     # NOTHING TO SAY.
     js = open(os.path.join(ROOT, "assets", "js", "maps.js"),

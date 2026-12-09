@@ -9,7 +9,7 @@ Run after any re-render:  python3 build_registry.py
 import os, re, json, shutil, time
 
 import init_info
-from snow_baseline import clim_baseline
+from snow_baseline import ERA5_BASELINE, clim_baseline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
@@ -38,11 +38,24 @@ def anomaly_baseline(tag):
     """What this card's anomaly is measured against, in the card's words.
 
     THE CAPTION USED TO SAY "anomaly vs this model's own hindcast
-    climate" for every model, and that is a lie for the two cards whose
+    climate" for every model, and that is a lie for the cards whose
     baseline is ERA5's (a declared approximation, because the model has
     no hindcast of its own).  The declaration is read out of the
     climatology file's own metadata - the same place the map's legend and
     the panel's descriptor read it from, so the three cannot drift apart.
+
+    THE DECLARATION IS READ FROM THE PUBLISHED MAP MANIFEST AS WELL.
+    The climatology file lives in data/models/, which is NOT IN GIT, so a
+    build on a tree without the working data found no declaration at all
+    and fell back to the default - and the card was published claiming
+    the model had its own hindcast climate while the map's legend beside
+    it said ERA5.  The two disagreed on the live site.
+
+    So the manifest - which IS in git, and which is what the map's legend
+    actually shows - is the second place the declaration is read from, and
+    it is the one that survives a rebuild.  The working file is still read
+    first: it is the route that fetched the data, and when it is there it
+    is the freshest word.
     """
     d = os.path.join(MDIR, tag)
     cg = os.path.join(d, "snowfall_hindcast.grib")
@@ -51,6 +64,21 @@ def anomaly_baseline(tag):
     b = clim_baseline(cg)
     if b and b.get("caption"):
         return b["caption"]
+    # THE PUBLISHED MAP MANIFEST.  Its anom_note is the same declaration
+    # the map's legend shows, so the card and the map cannot disagree.
+    mp = os.path.join(DATA, "snowmap_%s.json" % tag)
+    if os.path.exists(mp):
+        try:
+            man = json.load(open(mp))
+        except Exception:                       # noqa: BLE001
+            man = {}
+        # THE DECLARATION ITSELF, COMPARED EXACTLY.  The manifest's
+        # label and note are ERA5_BASELINE's own two strings, so an
+        # exact comparison against them reads the declaration without
+        # matching on a word that might turn up in another sentence.
+        if (man.get("anom_label") == ERA5_BASELINE["label"]
+                and man.get("anom_note") == ERA5_BASELINE["note"]):
+            return ERA5_BASELINE["caption"]
     return "anomaly vs this model's own hindcast climate"
 
 
