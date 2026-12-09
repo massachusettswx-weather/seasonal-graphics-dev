@@ -104,7 +104,7 @@ def series_run(tag):
         return None
     rec = d.get(tag) or {}
     times = rec.get("times") or []
-    return {"run": rec.get("run", ""),
+    return {"run": rec.get("run") or "",
             "first": times[0] if times else "",
             "last": times[-1] if times else ""}
 

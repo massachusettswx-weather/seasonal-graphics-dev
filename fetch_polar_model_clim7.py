@@ -40,43 +40,82 @@ sys.path.insert(0, HERE)
 from polar_cap import LEVELS, SECTORS, read_grib_levels_sectors  # noqa: E402
 
 AREA = [90, -180, 60, 180]
-OUT = os.path.join(DATA, "polar_model_clim7.json")
+OUT = None      # the far-end file of an init: polar_model_clim7_<init>.json
 STATE = os.path.join(DATA, "polar_model_clim7_jobs.json")
 
 CENTRE = "ecmwf"
 SYSTEM = "51"
 DATASET = "seasonal-original-pressure-levels"
 
-# The November inits the model's own far-end climate is built from.  The
-# SPV chart's month-7 climate uses the same ten.
-INITS = [(2016, 11), (2017, 11), (2018, 11), (2019, 11), (2020, 11),
-         (2021, 11), (2022, 11), (2023, 11), (2024, 11), (2025, 11)]
+# THE INIT THE FAR END IS BUILT FOR.  The far end is the model's own past
+# runs of the SAME calendar month: a December chart's far end is built
+# from the Decembers 2016-2025, a November chart's from the Novembers
+# 2016-2025.  The model's own climate belongs to the CALENDAR month, so
+# the set follows the init rather than sitting in a fixed file.
+INIT_YEAR, INIT_MONTH = 2026, 11
+
+# the ten past inits of that calendar month
+def past_inits(year=INIT_YEAR, month=INIT_MONTH, n=10):
+    """The ten inits of that calendar month before the chart's own."""
+    return [(y, month) for y in range(year - n, year)]
+
+# the three far lead months: the last three months of the chart's run
+LEADS = (6, 7, 8)
 
 # The days of the three far lead months that are pulled: four in each of
-# April (lead 6), May (lead 7) and June (lead 8).  The seasonal runs are
-# initialised on the 1st at 00Z, so the 12Z value of a day sits at a lead
-# of 12 + 24k hours.
-# The daily product serves 215 days, so lead month 8 (June) only exists
-# for the first three days - which is exactly the part of it the section
-# draws.  April and May are pulled in full.
-DAYS = {"04": [5, 13, 21, 29], "05": [5, 13, 21, 29], "06": [1, 3]}
-# the days from 1 November to the 1st of each month: 1 April is day 151,
-# 1 May is day 181 and 1 June is day 212.  So April is lead month 6, May
-# is lead month 7 and June is lead month 8.
-DAYS_FROM_NOV = {"04": 151, "05": 181, "06": 212}
-MONTH_OF_LEAD = {"04": 6, "05": 7, "06": 8}
+# the two full months and the first three days of the last one.  The
+# seasonal runs are initialised on the 1st at 00Z, so the 12Z value of a
+# day sits at a lead of 12 + 24k hours.
+# The daily product serves 215 days, so the eighth lead month only
+# exists for its first three days - which is exactly the part of it the
+# section draws.  The two before it are pulled in full.
+DAYS_BY_LEAD = {6: [5, 13, 21, 29], 7: [5, 13, 21, 29], 8: [1, 3]}
 
 
-def lead_hours():
-    """-> (the lead hours, {lead hour: (month, lead month)})"""
+def _month_add(month, k):
+    """The calendar month k months after the init month."""
+    return ((month - 1 + k) % 12) + 1
+
+
+def _offset_to_lead_month(init_month, lead, year=2026):
+    """The days from the init's 1st to the 1st of the lead month.
+
+    The count is done with real dates, so an init whose window holds a
+    February in a leap year (the November 2019 init holds February 2020)
+    is not a day out.
+    """
+    import datetime as dt
+    start = dt.datetime(year, init_month, 1)
+    m = init_month + (lead - 1)
+    y = year + (m - 1) // 12
+    m = (m - 1) % 12 + 1
+    return (dt.datetime(y, m, 1) - start).days
+
+
+def out_path(init_ym=None):
+    """The far-end file of an init: data/polar_model_clim7_<init>.json."""
+    if not init_ym:
+        init_ym = "%04d%02d" % (INIT_YEAR, INIT_MONTH)
+    return os.path.join(DATA, "polar_model_clim7_%s.json" % init_ym)
+
+
+def lead_hours(init_month=INIT_MONTH, year=2026):
+    """-> (the lead hours, {lead hour: (month, lead month)})
+
+    The lead hours are counted from the INIT's 1st, so they are the
+    same for every init of that calendar month - and the count is done
+    with real dates, so an init whose window holds a leap February is
+    not a day out.
+    """
     hs = []
     tag = {}
-    for mm, dd in DAYS.items():
-        for d in dd:
-            days = DAYS_FROM_NOV[mm] + d - 1
-            h = 12 + 24 * days
+    for lead in LEADS:
+        mm = _month_add(init_month, lead - 1)
+        off = _offset_to_lead_month(init_month, lead, year)
+        for d in DAYS_BY_LEAD[lead]:
+            h = 12 + 24 * (off + d - 1)
             hs.append(h)
-            tag[h] = (mm, MONTH_OF_LEAD[mm])
+            tag[h] = (mm, lead)
     return sorted(hs), tag
 
 
@@ -95,7 +134,7 @@ def request(year, month, hs):
     }
 
 
-def build(path, tag):
+def build(path, tag, init_month=INIT_MONTH):
     """The GRIB -> {lead month: {"cap": {...}, "sectors": {...}}}.
 
     The days of a lead month are AVERAGED, because that is what the
@@ -110,7 +149,7 @@ def build(path, tag):
     for t in sorted(vals):
         # the time the field is valid at; the lead hour is what the
         # request asked for, and the decoder keeps the validity time
-        h = _lead_hour(t)
+        h = _lead_hour(t, init_month)
         if h not in tag:
             continue
         mm, lead = tag[h]
@@ -141,18 +180,18 @@ def build(path, tag):
     return out
 
 
-def _lead_hour(t):
+def _lead_hour(t, init_month=INIT_MONTH):
     """The validity time -> the lead hour in the request.
 
     The seasonal runs are initialised on the 1st at 00Z and the values are
     at 12Z, so the lead is 12 + 24k.  The decoder hands back the
-    validity time, so the day is counted from the 1st of November.
+    validity time, so the day is counted from the 1st of the init month.
     """
     import datetime as dt
     d = dt.datetime.strptime(t[:10], "%Y-%m-%d")
     # the init of the year the run started
     for init_year in (d.year - 1, d.year):
-        init = dt.datetime(init_year, 11, 1)
+        init = dt.datetime(init_year, init_month, 1)
         days = (d - init).days
         if 0 <= days <= 300:
             return 12 + 24 * days
@@ -160,17 +199,36 @@ def _lead_hour(t):
 
 
 def main():
+    global INIT_YEAR, INIT_MONTH, OUT, STATE
+    import argparse
     import cds_direct
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", help="the init the far end is for, YYYY-MM")
+    ap.add_argument("--years", type=int, default=None,
+                    help="how many past inits to use")
+    ap.add_argument("--out", help="where to write the far end")
+    a = ap.parse_args()
+    if a.init:
+        INIT_YEAR, INIT_MONTH = (int(x) for x in a.init.split("-"))
+    init_ym = "%04d%02d" % (INIT_YEAR, INIT_MONTH)
+    OUT = a.out or out_path(init_ym)
+    STATE = os.path.join(DATA, "polar_model_clim7_%s_jobs.json" % init_ym)
+
     cds = cds_direct.CDSDirect()
-    hs, tag = lead_hours()
-    print("   %d lead hours: %s" % (len(hs), hs), flush=True)
+    print("   the far end for the %s init: %s" % (init_ym, OUT), flush=True)
 
     st = json.load(open(STATE)) if os.path.exists(STATE) else {"jobs": []}
     done = {j.get("init") for j in st["jobs"] if j.get("status") == "done"}
-    years = int(sys.argv[sys.argv.index("--years") + 1]) \
-        if "--years" in sys.argv else len(INITS)
+    inits = past_inits(INIT_YEAR, INIT_MONTH)
+    years = a.years if a.years else len(inits)
 
-    for year, month in INITS[:years]:
+    for year, month in inits[:years]:
+        # THE LEAD HOURS ARE COUNTED FROM THAT INIT's 1st, so an init
+        # whose window holds a leap February is not a day out.
+        hs, tag = lead_hours(INIT_MONTH, year)
+        print("   %d lead hours for the %04d-%02d init: %s"
+              % (len(hs), year, month, hs), flush=True)
         key = "%04d-%02d" % (year, month)
         if key in done:
             print("   %s: done already" % key, flush=True)
@@ -277,8 +335,13 @@ def main():
     write_mean(st)
 
 
-def write_mean(st):
-    """The mean over the inits -> data/polar_model_clim7.json."""
+def write_mean(st, init_ym=None):
+    """The mean over the inits -> data/polar_model_clim7_<init>.json.
+
+    The file says WHICH init it belongs to, so a reader can tell one
+    init's far end from another's: the far end of one init covers the
+    months of another, and the difference is not a small one.
+    """
     per_lead = {}
     for j in st["jobs"]:
         if j.get("status") != "done":
@@ -287,7 +350,11 @@ def write_mean(st):
             per_lead.setdefault(lead, []).append(rec)
     if not per_lead:
         raise SystemExit("   nothing decoded yet")
-    out = {"centre": CENTRE, "system": SYSTEM, "levels": list(LEVELS),
+    if not init_ym:
+        init_ym = "%04d%02d" % (INIT_YEAR, INIT_MONTH)
+    out = {"centre": CENTRE, "system": SYSTEM,
+           "init": "%s-%s-01" % (init_ym[:4], init_ym[4:6]),
+           "levels": list(LEVELS),
            "leads": {}}
     for lead, recs in sorted(per_lead.items()):
         cap = np.mean([[r["cap"][str(l)] for l in LEVELS] for r in recs], axis=0)
@@ -302,10 +369,11 @@ def write_mean(st):
             "sectors": sec}
         print("   lead month %s: %d inits, the 10 hPa cap mean %10.1f"
               % (lead, len(recs), cap[0]), flush=True)
-    with open(OUT + ".tmp", "w") as f:
+    path = OUT or out_path(init_ym)
+    with open(path + ".tmp", "w") as f:
         json.dump(out, f, indent=1)
-    os.replace(OUT + ".tmp", OUT)
-    print("   written: %s" % OUT, flush=True)
+    os.replace(path + ".tmp", path)
+    print("   written: %s" % path, flush=True)
 
 
 if __name__ == "__main__":

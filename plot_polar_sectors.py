@@ -161,6 +161,15 @@ def main(tag="gefsv12", label="NOAA GEFSv12", short=None, rebase="forecast"):
     times = [times[i] for i in order]
     levels = [int(x) for x in (rec.get("levels") or [])]
 
+    # THE RUN, FOR THE RECORD AND FOR THE CLIMATE.  A SEASONAL
+    # RUN HAS NO HOUR: it is a monthly init, so its analysis time
+    # is the month the run starts in.  The climate that goes with
+    # the chart is the climate of THAT init - a chart of the
+    # November run is not re-based with the December climate.
+    run = rec.get("run") or ""
+    if not run and times:
+        run = times[0][:7]
+
     # The forecast, one value per calendar day: the seasonal and the GEFS
     # products are published at 12Z, but the ECMWF's sub-seasonal runs are
     # at 00Z, so the hour is not the rule - the day is.
@@ -277,7 +286,8 @@ def main(tag="gefsv12", label="NOAA GEFSv12", short=None, rebase="forecast"):
         corr, note = polar_rebase.correction(
             all_days, levels,
             {m: np.asarray(clim[name][m][0], float)[ccols] for m in mlist},
-            mlist, sector=name, mode=rebase, run=rec.get("run") or "")
+            mlist, sector=name, mode=rebase, run=run,
+            model=tag)
         if corr is not None:
             vals = vals.copy()
             if rebase == "both":
@@ -298,11 +308,6 @@ def main(tag="gefsv12", label="NOAA GEFSv12", short=None, rebase="forecast"):
         return None
 
     # the title and the descriptor
-    run = rec.get("run") or ""
-    # A SEASONAL RUN HAS NO HOUR: it is a monthly init, so its analysis
-    # time is the month the run starts in.
-    if not run and times:
-        run = times[0][:7]
     nmem = rec.get("members")
     label_txt = polar_title.fit_title(polar_title.sectors_title(run, label),
                                       limit=2600.0, fig_w=17.6)

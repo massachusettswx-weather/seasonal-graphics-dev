@@ -347,6 +347,18 @@ if [ -n "$PULL" ]; then
 
     say "the polar-cap series of the seasonal systems"
     python3 -u fetch_polar_models.py >>"data/polar_models.log" 2>&1 || true
+
+    # THE MODEL'S OWN CLIMATE FOR THE POLAR SECTION.
+    #
+    # The section is measured against the SEAS5's own hindcast climate,
+    # and that climate belongs to an INIT: the monthly product for the
+    # init itself, the init before it (the anchor for the first days of
+    # the chart) and the model's own past runs of the same calendar month
+    # (lead months 7-8, which the monthly product does not publish).  The
+    # set is kept by init, so a new init needs its own set - and another
+    # init's set must not be used for it.
+    say "the model's own climate for the polar section"
+    python3 -u tools/ensure_polar_clim.py >>"$LOG" 2>&1 || true
 else
     SNOW_RC=0
     WIND_RC=0

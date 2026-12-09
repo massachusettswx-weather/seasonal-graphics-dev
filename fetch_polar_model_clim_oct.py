@@ -34,9 +34,12 @@ sys.path.insert(0, HERE)
 from polar_cap import LEVELS  # noqa: E402
 from fetch_polar_model_clim import build, request  # noqa: E402
 
-OUT = os.path.join(DATA, "polar_model_clim_oct.json")
-GRIB = os.path.join(DATA, "_model_clim_oct.grib")
-STATE = os.path.join(DATA, "polar_model_clim_oct_jobs.json")
+# THE CLIMATE IS KEPT BY INIT, so the October init's file is
+# polar_model_clim_202610.json - the same file the general script
+# writes (fetch_polar_model_clim.py --init 2026-10 does this pull).
+OUT = os.path.join(DATA, "polar_model_clim_202610.json")
+GRIB = os.path.join(DATA, "_model_clim_202610.grib")
+STATE = os.path.join(DATA, "polar_model_clim_202610_jobs.json")
 
 YEAR, MONTH, DAY = "2026", "10", "01"
 

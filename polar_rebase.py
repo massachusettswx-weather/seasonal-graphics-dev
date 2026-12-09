@@ -62,12 +62,30 @@ sys.path.insert(0, HERE)
 
 from polar_cap import daily_climate  # noqa: E402
 
-# the chart's own init: lead months 1-6
-CLIM_MAIN = os.path.join(DATA, "polar_model_clim.json")
-# the month before the chart's first day: the anchor for the interpolation
-CLIM_OCT = os.path.join(DATA, "polar_model_clim_oct.json")
-# the model's own past runs: lead months 7-8 (May, June)
-CLIM_FAR = os.path.join(DATA, "polar_model_clim7.json")
+# THE MODEL THE CLIMATE ON DISK BELONGS TO.  It is the SEAS5's own
+# hindcast climate - the GEFS's chart and the EPS's chart are not
+# re-based with it, because the correction is that model's own bias
+# and nobody else's.
+CLIM_MODEL = "ecmwf-seas5"
+
+# THE CLIMATE IS KEPT BY INIT, NOT BY SLOT.
+#
+# The model's own climate belongs to the CALENDAR month it stands for,
+# and the file that holds it belongs to the init it was pulled for:
+
+#   data/polar_model_clim_<YYYYMM>.json    the init's lead months 1-6
+#   data/polar_model_clim7_<YYYYMM>.json  the init's lead months 7-8
+#                                          (the model's own past runs)
+#
+# So a chart takes the set of ITS OWN init, and the month before it
+# (the anchor for the first days of the chart) is simply the set of
+# the init before that.  The old arrangement - one file for "the
+# main", one for "the anchor" and one for "the far end" - had the
+# far end of one init measured against the months of another,
+# silently, and the only thing that kept it right was that the
+# chart was drawn before the set was changed.
+CLIM_PREFIX = "polar_model_clim"
+CLIM7_PREFIX = "polar_model_clim7"
 
 # The months whose value does NOT stand for the whole month.  The daily
 # product stops at 215 days from the init, which is the 3rd of June, so the
@@ -82,6 +100,47 @@ def _lead_to_month(init_month, lead):
     return ((init_month - 1 + lead - 1) % 12) + 1
 
 
+def clim_path(init_ym, kind="main"):
+    """The climate file of an init month.
+
+    init_ym: "202611".  kind: "main" (the init's lead months 1-6) or
+    "far" (lead months 7-8, from the model's own past runs).
+    """
+    if kind == "far":
+        return os.path.join(DATA, "%s_%s.json" % (CLIM7_PREFIX, init_ym))
+    return os.path.join(DATA, "%s_%s.json" % (CLIM_PREFIX, init_ym))
+
+
+def _init_month(run):
+    """The init month of a run, "202611", or None.
+
+    A run is written down in several shapes - "2026-11", "2026-11-01",
+    "20261101 12Z" - and the digits at the front are the init in all
+    of them.
+    """
+    d = "".join(ch for ch in str(run or "") if ch.isdigit())
+    if len(d) < 6:
+        return None
+    ym = d[:6]
+    try:
+        month = int(ym[4:6])
+    except ValueError:
+        return None
+    if not 1 <= month <= 12:
+        return None
+    return ym
+
+
+def prev_init_ym(init_ym):
+    """The init month before, "202611" -> "202610"."""
+    y, m = int(init_ym[:4]), int(init_ym[4:6])
+    if m == 1:
+        y, m = y - 1, 12
+    else:
+        m -= 1
+    return "%04d%02d" % (y, m)
+
+
 def _read(path):
     if not os.path.exists(path):
         return None
@@ -92,28 +151,33 @@ def _read(path):
         return None
 
 
-def model_clim_calendar(verbose=True):
+def model_clim_calendar(init_ym=None, verbose=True):
     """The model's own climate, by CALENDAR month.
 
     -> {month: {"cap": {level: value},
                 "sectors": {sector: {level: value}}}}, or None.
 
-    The chart's own init wins for the months it covers; the October init
-    supplies the anchor for the first days of the chart, and the model's own
-    past November inits supply the far end.
+    init_ym: the chart's own init month, "202611".  The set is the
+    one of THAT init: its own lead months 1-6, the init before it
+    (the anchor for the first days of the chart) and its own lead
+    months 7-8 from the model's own past runs.  A chart of another
+    init does not get another model's numbers.
     """
-    main = _read(CLIM_MAIN)
+    if not init_ym:
+        return None
+    main = _read(clim_path(init_ym, "main"))
     if not main:
         return None
-    init_month = int(str(main.get("init", "2026-11"))[5:7])
+    init_month = int(init_ym[4:6])
     out = {}
 
     # 1. the month before the chart's first day - the anchor for the
-    #    interpolation over the first half of November
-    oct_ = _read(CLIM_OCT)
-    if oct_:
-        omonth = int(str(oct_.get("init", "2026-10"))[5:7])
-        for k, rec in (oct_.get("leads") or {}).items():
+    #    interpolation over the first half of the chart
+    anchor_ym = prev_init_ym(init_ym)
+    anchor = _read(clim_path(anchor_ym, "main"))
+    if anchor:
+        omonth = int(anchor_ym[4:6])
+        for k, rec in (anchor.get("leads") or {}).items():
             m = _lead_to_month(omonth, int(k))
             if m in out:
                 continue
@@ -131,7 +195,7 @@ def model_clim_calendar(verbose=True):
     # 3. the model's own past runs - leads 7 and 8 (May, June).  Their
     #    lead 6 is the same season and lead as the chart's own April, so it
     #    is a check on the pull rather than a second value for April.
-    far = _read(CLIM_FAR)
+    far = _read(clim_path(init_ym, "far"))
     if far:
         for k, rec in (far.get("leads") or {}).items():
             k = int(k)
@@ -260,29 +324,36 @@ def _init_digits(init):
     return s[:8] if len(s) >= 8 else None
 
 
-def climate_matches(run):
+def climate_matches(run, model=None):
     """Is this the model's OWN climate - the one for this chart's init?
 
     The model climate on disk belongs to ONE model and ONE init.  A chart of
     another model - the GEFS, say - must not be re-based with it, because
-    the correction is that model's own bias and nobody else's.
+    the correction is that model's own bias and nobody else's.  And a
+    chart of the same model on ANOTHER init must not be re-based with
+    this init's climate either: the numbers belong to the calendar
+    months of the init they were pulled for.
 
     -> True, False, or None when the chart does not say which run it is
     """
-    main = _read(CLIM_MAIN)
-    if not main:
+    if model is not None and model != CLIM_MODEL:
         return False
-    want = _init_digits(main.get("init", ""))
     if not run:
         return None
-    got = _init_digits(run)
-    if not got:
+    ym = _init_month(run)
+    if not ym:
         return None
-    return got == want
+    main = _read(clim_path(ym, "main"))
+    if not main:
+        return False
+    want = str(main.get("init", ""))[5:7]
+    if not want:
+        return None
+    return want == ym[4:6]
 
 
 def correction(days, levels, obs_mean, obs_months, sector=None,
-               mode="forecast", run=None):
+               mode="forecast", run=None, model=None):
     """The correction the plotted values need, and a note for the reader.
 
     The correction is the difference between the model's own climate and
@@ -304,12 +375,19 @@ def correction(days, levels, obs_mean, obs_months, sector=None,
           climate, so the forecast starts exactly where the analysis ends.
     run:    the chart's own run, so the correction is only used for the
             model the climate belongs to.
+    model:  the chart's own model (its tag).  The climate on disk is
+            the SEAS5's, so another model's chart is not re-based with
+            it - and the set that is used is the one of the chart's
+            OWN init.
 
     -> (corr (n, nlev), note) or None
     """
-    if climate_matches(run) is False:
+    if climate_matches(run, model) is False:
         return None, None
-    mc = model_clim_calendar()
+    ym = _init_month(run)
+    if not ym:
+        return None, None
+    mc = model_clim_calendar(ym)
     if not mc:
         return None, None
     obs = {int(m): np.asarray(v, float) for m, v in obs_mean.items()}
@@ -328,8 +406,8 @@ def correction(days, levels, obs_mean, obs_months, sector=None,
         return None, None
 
     # the model's curve on the days
-    main = _read(CLIM_MAIN) or {}
-    init = str(main.get("init", "2026-11-01"))
+    main = _read(clim_path(ym, "main")) or {}
+    init = str(main.get("init") or ("%s-%s-01" % (ym[:4], ym[4:6])))
     # the anchor of the months that do not stand for the whole month: the
     # lead month is turned into the calendar month of this init
     m0 = int(init[5:7])

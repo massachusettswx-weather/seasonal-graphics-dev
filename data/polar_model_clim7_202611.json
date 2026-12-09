@@ -1,6 +1,7 @@
 {
  "centre": "ecmwf",
  "system": "51",
+ "init": "2026-11-01",
  "levels": [
   10,
   30,

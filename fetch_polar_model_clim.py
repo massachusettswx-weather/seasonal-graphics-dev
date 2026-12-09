@@ -56,9 +56,14 @@ sys.path.insert(0, HERE)
 from polar_cap import (LEVELS, SECTORS, read_grib_levels_sectors)  # noqa: E402
 
 AREA = [90, -180, 60, 180]
-OUT = os.path.join(DATA, "polar_model_clim.json")
-GRIB = os.path.join(DATA, "_model_clim.grib")
-STATE = os.path.join(DATA, "polar_model_clim_jobs.json")
+# THE CLIMATE IS KEPT BY INIT.  The file of an init is
+# polar_model_clim_<init>.json, so the set that belongs to a chart is
+# the set of the chart's OWN init - and the model's climate belongs to
+# the calendar month, not to a slot in a set that is filled whatever
+# the chart is.
+OUT = None
+GRIB = None
+STATE = None
 
 # the ECMWF's seasonal system 51 (SEAS5), and the init the section uses
 CENTRE = "ecmwf"
@@ -125,8 +130,31 @@ def build(path):
     return per_lead
 
 
+def out_path(init_ym=None):
+    """The monthly climate file of an init."""
+    if not init_ym:
+        init_ym = "%s%s" % (YEAR, MONTH)
+    return os.path.join(DATA, "polar_model_clim_%s.json" % init_ym)
+
+
 def main():
+    global YEAR, MONTH, DAY, OUT, GRIB, STATE
+    import argparse
     import cds_direct
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", help="the init to fetch, YYYY-MM")
+    ap.add_argument("--out", help="where to write it")
+    a = ap.parse_args()
+    if a.init:
+        YEAR, MONTH = a.init.split("-")
+        DAY = "01"
+    init_ym = "%s%s" % (YEAR, MONTH)
+    OUT = a.out or out_path(init_ym)
+    GRIB = os.path.join(DATA, "_model_clim_%s.grib" % init_ym)
+    STATE = os.path.join(DATA, "polar_model_clim_%s_jobs.json" % init_ym)
+    print("   the %s init: %s" % (init_ym, OUT), flush=True)
+
     cds = cds_direct.CDSDirect()
 
     # the account's queue is shared, so the room is checked first.  Only
@@ -147,21 +175,43 @@ def main():
 
     req = request()
     print("   the request: %s" % json.dumps(req), flush=True)
-    jid = cds.submit("seasonal-monthly-pressure-levels", req)
-    st = {"jobs": [{"job": jid, "status": "submitted"}]}
-    json.dump(st, open(STATE, "w"), indent=1)
-    print("   the job %s" % jid, flush=True)
 
-    # wait for it
-    for _ in range(720):
-        s = cds.job_status(jid)
-        if s in ("successful", "completed"):
+    # A REFUSAL IS A REFUSAL, NOT A FAILURE.  The archive refuses a
+    # submission when the account already holds three jobs, and the
+    # refusal comes back as a job that was "rejected".  The room is
+    # made first, but the queue is judged 20-45 seconds after the
+    # admission, so a request can be refused after the room was
+    # there.  So it is asked for again - the pull is one small
+    # request and the climate it carries is the one the section is
+    # measured against.
+    jid = None
+    for attempt in range(10):
+        jid = cds.submit("seasonal-monthly-pressure-levels", req)
+        st = {"jobs": [{"job": jid, "status": "submitted"}]}
+        json.dump(st, open(STATE, "w"), indent=1)
+        print("   the job %s" % jid, flush=True)
+
+        # wait for it
+        refused = False
+        for _ in range(720):
+            s = cds.job_status(jid)
+            if s in ("successful", "completed"):
+                break
+            if s == "rejected":
+                refused = True
+                break
+            if s in ("failed", "error", "dismissed"):
+                raise SystemExit("   the job is %s" % s)
+            time.sleep(15)
+        else:
+            raise SystemExit("   the job did not finish in time")
+        if not refused:
             break
-        if s in ("failed", "error", "rejected", "dismissed"):
-            raise SystemExit("   the job is %s" % s)
-        time.sleep(15)
+        print("   the request was refused (attempt %d) - the queue is "
+              "full; asking again in a minute" % (attempt + 1), flush=True)
+        time.sleep(60)
     else:
-        raise SystemExit("   the job did not finish in time")
+        raise SystemExit("   the request was refused again and again")
 
     cds.download_job(jid, GRIB)
     print("   the GRIB: %d bytes" % os.path.getsize(GRIB), flush=True)
@@ -176,10 +226,11 @@ def main():
         out["leads"][str(k)] = rec
         print("   lead month %d: the 10 hPa cap mean %10.1f" %
               (k, rec["cap"]["10"]), flush=True)
-    with open(OUT + ".tmp", "w") as f:
+    path = OUT or out_path("%s%s" % (YEAR, MONTH))
+    with open(path + ".tmp", "w") as f:
         json.dump(out, f, indent=1)
-    os.replace(OUT + ".tmp", OUT)
-    print("   written: %s" % OUT, flush=True)
+    os.replace(path + ".tmp", path)
+    print("   written: %s" % path, flush=True)
 
 
 if __name__ == "__main__":

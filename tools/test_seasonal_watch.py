@@ -1113,6 +1113,82 @@ def test_the_removal_is_published():
           ("seasonal-graphics-dev" in psh), True)
 
 
+def test_the_climate_belongs_to_the_init():
+    """THE MODEL'S OWN CLIMATE BELONGS TO THE INIT, NOT TO A SLOT.
+
+    The polar section is measured against the SEAS5's own hindcast
+    climate, and that climate is kept BY INIT: the monthly product for
+    the init itself (lead months 1-6), the init before it (the anchor
+    for the first days of the chart) and the model's own past runs of
+    the same calendar month (lead months 7-8).
+
+    So a chart of another init must not take another init's numbers -
+    the far end of one init covers the months of another, and the
+    difference is not a small one.
+    """
+    print("== the model's own climate belongs to the init")
+    sys.path.insert(0, ROOT)
+    try:
+        import polar_rebase
+        import importlib
+        importlib.reload(polar_rebase)
+    except Exception as e:                            # noqa: BLE001
+        check("the rebase can be read", str(e)[:60], "")
+        return
+
+    ym = polar_rebase._init_month("2026-11")
+    check("the run's init month is read from the run", ym, "202611")
+    check("the run's init month is read from a full date",
+          polar_rebase._init_month("2026-11-01"), "202611")
+    check("the month before the init",
+          polar_rebase.prev_init_ym("202611"), "202610")
+    check("the month before the init, over a year",
+          polar_rebase.prev_init_ym("202601"), "202512")
+
+    # THE FILES ARE BY INIT
+    check("the init's own climate is the init's file",
+          os.path.basename(polar_rebase.clim_path("202611", "main")),
+          "polar_model_clim_202611.json")
+    check("the far end is the init's file too",
+          os.path.basename(polar_rebase.clim_path("202611", "far")),
+          "polar_model_clim7_202611.json")
+    check("the set of the init on the disk is there",
+          os.path.exists(os.path.join(ROOT, "data",
+                                          "polar_model_clim_202611.json")),
+          True)
+    check("the far end of the init on the disk is there",
+          os.path.exists(os.path.join(ROOT, "data",
+                                          "polar_model_clim7_202611.json")),
+          True)
+    # AND THE OLD FIXED FILES ARE GONE: they held one init's far end
+    # against another init's months, and only the order of the draws
+    # kept it right.
+    src = open(os.path.join(ROOT, "polar_rebase.py"),
+               encoding="utf-8").read()
+    check("the fixed climate files are gone",
+          ("polar_model_clim.json" not in src)
+          and ("polar_model_clim7.json" not in src), True)
+
+    # THE MODEL IS THE SEAS5's, AND THE INIT IS THE CHART'S OWN.
+    check("the SEAS5's own chart takes its own init's climate",
+          polar_rebase.climate_matches("2026-11", "ecmwf-seas5"), True)
+    check("the EPS is not re-based with the SEAS5's climate",
+          polar_rebase.climate_matches("20261208 12Z", "eps"), False)
+    check("the GEFS is not re-based with the SEAS5's climate",
+          polar_rebase.climate_matches("20261207 00Z", "gefsv12"), False)
+    check("the EC46 is not re-based with the SEAS5's climate",
+          polar_rebase.climate_matches("2026-12-04 00Z", "ec46"), False)
+    check("another init of the same model does not take this one",
+          polar_rebase.climate_matches("2026-12", "ecmwf-seas5"), False)
+
+    # AND THE CALENDAR IS BUILT FROM THE INIT'S OWN FILES.
+    mc = polar_rebase.model_clim_calendar("202611")
+    check("the climate calendar is there", bool(mc), True)
+    check("it covers the init's own months and the month before",
+          sorted(mc.keys()) if mc else [],
+          [1, 2, 3, 4, 5, 6, 10, 11, 12])
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -1134,6 +1210,7 @@ def main():
     test_the_anomaly_baseline()
     test_the_polar_sections_are_current()
     test_the_reopening_waits_for_the_c3s_set()
+    test_the_climate_belongs_to_the_init()
     test_the_removal_is_published()
     test_the_ops_site_is_paused()
     test_the_renderers_have_their_names()

@@ -505,7 +505,7 @@ def main(tag="ecmwf-seas5", label="ECMWF SEAS5", short=None,
         # site quotes.
         corr, note = polar_rebase.correction(
             days, levs, {int(m): cmean[i] for i, m in enumerate(cmonths)},
-            cmonths, mode=rebase, run=run)
+            cmonths, mode=rebase, run=run, model=tag)
         if corr is not None:
             values = values.copy()
             if rebase == "both":

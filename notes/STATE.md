@@ -3353,3 +3353,58 @@ copy's nav, crumbs and canonical links pointing at the operational
 site.  The script now fills in the development copy's URL when the
 environment does not carry one (the general publisher exports its
 target's URL before it calls, so it is never overridden).
+
+
+### 14. THE MODEL'S OWN CLIMATE NOW BELONGS TO THE INIT
+
+**THE FAULT.**  The model's hindcast climate was kept in three fixed
+files: `polar_model_clim.json` (the chart's own init, lead months 1-6),
+`polar_model_clim_oct.json` (the month before - the anchor for the first
+days of the chart) and `polar_model_clim7.json` (lead months 7-8, from
+the model's own past November runs).  The far end carried NO init at
+all, and the reader mapped its lead months with the MAIN's init month.
+
+So the far end of one init was measured against the months of
+another, and the only thing that kept it right was the ORDER of the
+draws: the set was changed by hand, after the chart it belonged to
+had been drawn.  The moment the chart moved onto a new init, the far
+end would have been another init's numbers, silently.
+
+**THE FIX.**  The set is kept BY INIT:
+
+    data/polar_model_clim_<YYYYMM>.json     the init's lead months 1-6
+    data/polar_model_clim7_<YYYYMM>.json   the init's lead months 7-8
+
+and the reader takes the set of the chart's OWN init - the main, the
+init before it for the anchor, and the far end of the same init.  The
+far end now says which init it is, so a reader can tell one init's far
+end from another's.  The model's climate belongs to the CALENDAR
+month, and it is carried over by month, never by slot.
+
+**THE MODEL IS NAMED.**  The correction is the SEAS5's own bias, so no
+other model's chart may be re-based with it.  That was decided by the
+init digits in the run; it is now decided by the model's tag, which
+cannot be a coincidence.
+
+**AND THE PULLS KNOW HOW TO BUILD A SET FOR AN INIT.**
+`fetch_polar_model_clim.py --init 2026-12` and
+`fetch_polar_model_clim7.py --init 2026-12` do it.  The far end's lead
+hours are counted from THAT init's 1st with real dates, so an init
+whose window holds a leap February is not a day out.  A REFUSAL is
+asked for again: the queue is judged 20-45 seconds after the
+admission, so a request can be refused after the room was there.
+
+**AND THE WATCHER MAKES SURE THE SET IS THERE.**
+`tools/ensure_polar_clim.py` looks at the init the polar section is
+drawn from and fetches what that init does not have: the monthly pull
+in the foreground, so the climate is on the disk before the section is
+drawn, and the far end in the background, because it is ten slow pulls
+and it must not hold the watcher up.
+
+**THE PROOF THAT NOTHING MOVED.**  The section was drawn with the old
+code and with the new code and the two PNGs are byte for byte the
+same - and the first attempt at that proof found a real fault: the
+sectors chart passed an EMPTY run to the correction (its record
+carries no run for the SEAS5), so the new code would have dropped the
+model's climate from the sectors chart.  The run is now worked out
+from the series itself, as the cap chart does.
