@@ -89,13 +89,19 @@ if [ "$TARGET" = "prod" ]; then
   SITE_URL="https://massachusettswx-weather.github.io/seasonal-graphics/"
   SITE_REPO_URL="https://github.com/massachusettswx-weather/seasonal-graphics"
   SITE_DEV=0
-  # THE INTERACTIVE MAPS GO TO THE OPERATIONAL SITE TOO.  They were kept
-  # off it on the owner's word of 29 November 2026 ("we need to push
-  # everything we've done except interactive maps to ops page"); on 1
-  # December 2026 the owner said the opposite - "no interactive maps yet
-  # on ops site" - and that is what the site does now.  The Maps page,
-  # its tab and its files are in the operational build.
-  SKIP_MAPS=0
+  # THE INTERACTIVE MAPS STAY OFF THE OPERATIONAL SITE.
+  #
+  # The owner's word of 1 December 2026 was "no interactive maps yet on
+  # ops site", and on 9 December 2026 the owner said the interactive map
+  # "isn't an ideal" - it has been very hard to develop, and it is the
+  # one part of the site that is not a picture of the forecast.  So the
+  # operational build leaves the Maps page, the tab and the map's own
+  # scripts out.  The static panels carry the SAME map, and they stay.
+  #
+  # This matters most on the day the operational site is reopened: the
+  # reopening publishes the development copy there, and without this the
+  # interactive map would go public with it.
+  SKIP_MAPS=1
   echo ">> target: the OPERATIONAL site (${SITE_URL})"
   # THE OPERATIONAL SITE CAN BE PAUSED.  The owner's word (1 December
   # 2026): "Pause all ops and lock site down from the public view for
