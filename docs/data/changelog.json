@@ -1,10 +1,145 @@
 {
  "current": {
-  "version": "20261209100859",
-  "sha": "83b3639",
+  "version": "20261209172519",
+  "sha": "fafbcdf",
   "date": "2026-12-09"
  },
  "entries": [
+  {
+   "version": "20261209133921",
+   "date": "2026-12-09",
+   "sha": "fafbcdf",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209131730",
+   "date": "2026-12-09",
+   "sha": "357800c",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5a22f84e7ab51873be6dd0ae4ad74276b3cecb6a",
+     "date": "2026-12-09",
+     "subject": "the notes: the panel the owner sent, and the last old name",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261209122528",
+   "date": "2026-12-09",
+   "sha": "06f90e6",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-04 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209122516",
+   "date": "2026-12-09",
+   "sha": "0046b56",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209120950",
+   "date": "2026-12-09",
+   "sha": "dc4862a",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209120932",
+   "date": "2026-12-09",
+   "sha": "4720982",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-09 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209112145",
+   "date": "2026-12-09",
+   "sha": "afae045",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-04 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209111727",
+   "date": "2026-12-09",
+   "sha": "2fb3878",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "9f06b341eab89576705fe699ce3f5b8a40e5df41",
+     "date": "2026-12-09",
+     "subject": "the notes: the SFS's version, and the publish that rolled the source back",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261209111642",
+   "date": "2026-12-09",
+   "sha": "c4e6bac",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209111251",
+   "date": "2026-12-09",
+   "sha": "a7b09c1",
+   "subject": "the site: the SFS's name and version, rebuilt",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209100921",
+   "date": "2026-12-09",
+   "sha": "2117490",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b1cce9127e812942b0313fd53ed3dbed44256312",
+     "date": "2026-12-09",
+     "subject": "the SFS: the site says which version of it it is showing",
+     "detail": ""
+    },
+    {
+     "sha": "45488dd9e6b6effbe498603c408fa5cb70d19356",
+     "date": "2026-12-09",
+     "subject": "the repair: it keeps the run that built the card, and the narrow products' own entries",
+     "detail": ""
+    },
+    {
+     "sha": "9ca46c9011c2a2e47d59f90c6ac4a57cafb04edf",
+     "date": "2026-12-09",
+     "subject": "the repair: the source is put back in line with the remote",
+     "detail": "A publish must never roll the pipeline's own source back. On 9 December 2026 it did: a watcher that had been running since the previous evening published a build from its own older copy of the pipeline, and the commit rolled back the rename of the SFS, deleted a tool that had been added, and put every panel back to the older name. The site said \"NOAA SFSv1\" for a day."
+    },
+    {
+     "sha": "253eabc8889425935b1313879ad594c79cc42c92",
+     "date": "2026-12-09",
+     "subject": "the operational site: the interactive maps stay off it",
+     "detail": "The owner's word of 1 December 2026 was \"no interactive maps yet on ops site\", and on 9 December 2026 the owner said the interactive map \"isn't an ideal\" - it has been very hard to develop, and it is the one part of the site that is not a picture of the forecast."
+    }
+   ]
+  },
+  {
+   "version": "20261209100915",
+   "date": "2026-12-09",
+   "sha": "c018694",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261209095039",
    "date": "2026-12-09",
