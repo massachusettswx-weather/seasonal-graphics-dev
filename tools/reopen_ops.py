@@ -51,6 +51,12 @@ import init_info                                          # noqa: E402
 OWNER = os.environ.get("OPS_OWNER", "massachusettswx-weather")
 REPO = os.environ.get("OPS_REPO", "seasonal-graphics")
 SITE = "https://%s.github.io/%s/" % (OWNER, REPO)
+# THE DEVELOPMENT COPY - where the mark lives and where the removal has
+# to go.  The operational repository never carried the mark (it was
+# paused by the repository being private and its Pages being off), so
+# the removal is published to the copy whose root the gate is read in.
+DEV_OWNER = os.environ.get("GITHUB_DEV_OWNER", "massachusettswx-weather")
+DEV_REPO = os.environ.get("GITHUB_DEV_REPO", "seasonal-graphics-dev")
 MARK = os.path.join(ROOT, "OPS_PAUSED")
 TOKENFILE = os.path.join(ROOT, "data", ".github_token")
 API = "https://api.github.com/repos/%s/%s" % (OWNER, REPO)
@@ -178,6 +184,70 @@ def pages_on():
     return False
 
 
+def git_env():
+    """The environment a push is made in, with the token in the headers.
+
+    THE TOKEN IS NEVER IN THE URL AND NEVER IN .git/config.  The remote
+    keeps its clean URL, so the tree's configuration never holds a
+    credential, and the token is not in the process arguments either: it
+    goes into the request header (http.extraHeader) through the
+    environment, and the environment is not printed anywhere.
+
+    This is what makes the removal land.  The remote the tree carries
+    has no token in it - git asks for one, there is nobody to answer,
+    and the push is refused - so a push made with the plain remote
+    silently fails and the removal never reaches the repository the
+    gate is read in.
+    """
+    tok = token()
+    if not tok:
+        return None
+    import base64
+    b64 = base64.b64encode(("x-access-token:%s" % tok).encode()).decode()
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GIT_CONFIG_COUNT"] = "1"
+    env["GIT_CONFIG_KEY_0"] = "http.https://github.com/.extraheader"
+    env["GIT_CONFIG_VALUE_0"] = "AUTHORIZATION: basic %s" % b64
+    return env
+
+
+def publish_the_removal(branch="main"):
+    """The removal goes to the development copy - with the token.
+
+    THE MARK IS READ FROM THE REPOSITORY, NOT FROM THIS WORKING TREE.
+    A job that runs in the night - the watcher's, the narrow
+    publishers' - reads the tree it checked out, so a removal that
+    never reaches the remote is a removal that never happened.
+    """
+    env = git_env()
+    if env is None:
+        say("no token - the removal cannot be published")
+        return False
+    r = subprocess.run(["./tools/push_retry.sh", branch], cwd=ROOT,
+                       env=env, capture_output=True, text=True)
+    if r.returncode != 0:
+        say("the removal could not be published: %s"
+            % ((r.stdout or "") + (r.stderr or ""))[-220:])
+        return False
+    say("the mark is gone, and the removal is on the development copy")
+    return True
+
+
+def removal_is_published(branch="main"):
+    """-> True (it is on the remote), False (it is not), None (unknown)."""
+    env = git_env() or dict(os.environ)
+    r = subprocess.run(["git", "fetch", "--quiet", "origin", branch],
+                       cwd=ROOT, env=env, capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    r = subprocess.run(["git", "ls-tree", "--name-only", "FETCH_HEAD",
+                        "OPS_PAUSED"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip() == ""
+
+
 def lift_the_mark():
     """The mark goes, and the removal is committed."""
     if not os.path.exists(MARK):
@@ -186,11 +256,24 @@ def lift_the_mark():
     r = subprocess.run(["git", "rm", "-q", "OPS_PAUSED"], cwd=ROOT,
                        capture_output=True, text=True)
     if r.returncode != 0:
-        say("the mark could not be removed: %s" % r.stderr.strip()[:160])
-        return False
+        # not tracked - then there is nothing to commit, only a file to
+        # take off the disk, and the publishers stop on the file.
+        say("the mark is not tracked: %s" % r.stderr.strip()[:120])
+        try:
+            os.remove(MARK)
+            say("the mark is gone from the working tree")
+        except OSError as e:
+            say("the mark could not be removed: %s" % str(e)[:120])
+            return False
+        publish_the_removal()
+        return True
+    # THE COMMIT CARRIES THE MARK AND NOTHING ELSE.  The tree may hold
+    # half-finished work - a fetch in flight, a probe's screenshots -
+    # and none of it belongs in the commit that reopens the site.
     r = subprocess.run(["git", "-c", "user.name=MCode",
                         "-c", "user.email=mcode@local", "commit", "-q",
-                        "-m", "the operational site is reopened"],
+                        "-m", "the operational site is reopened",
+                        "--", "OPS_PAUSED"],
                        cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         say("the removal could not be committed: %s" % r.stderr.strip()[:160])
@@ -199,13 +282,7 @@ def lift_the_mark():
     # carries it.  The mark is the gate, and the gate has to be gone from
     # the repository the gate is read in - not only from this working
     # tree, which a repair would put back.
-    r = subprocess.run(["./tools/push_retry.sh", "main"], cwd=ROOT,
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        say("the removal could not be published: %s"
-            % ((r.stdout or "") + (r.stderr or ""))[-200:])
-    else:
-        say("the mark is gone, and the removal is on the development copy")
+    publish_the_removal()
     return True
 
 
@@ -252,6 +329,14 @@ def main():
     print("== the operational site")
     if not os.path.exists(MARK):
         say("the mark is already gone - the site is open")
+        # AND IT IS ON THE DEVELOPMENT COPY.  The mark is read from the
+        # repository, not from this working tree, so a removal that
+        # never reached the remote is a removal that never happened - a
+        # fresh checkout would still be paused.  The push that lifts the
+        # mark can be refused, and this is where it is made good.
+        if removal_is_published() is False:
+            say("the removal is not on the development copy yet")
+            publish_the_removal()
         say("the narrow products publish there every night; the general "
             "build is still promoted by hand")
         return 0

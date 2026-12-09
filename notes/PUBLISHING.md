@@ -241,7 +241,11 @@ watcher runs it after every pass.  It does the whole of what the
    init, and the mean drawn from that complete set (the renderer's own
    test for a mixed set, and the init audit's);
 2. the mark at the root of the repository goes, and the removal is
-   published to the development copy;
+   published to the development copy - with the token in the request
+   header, so the remote keeps its clean URL and the token is never
+   in `.git/config` or in the process arguments.  A push that is
+   refused is made good on the next run: the script asks the remote
+   whether the mark is still there and publishes the removal again.
 3. the operational repository is made public again - GitHub Pages does
    not exist for a private repository on a free plan, so the site cannot
    be served while it is private;

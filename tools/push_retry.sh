@@ -52,6 +52,23 @@ ATTEMPTS=3
 
 log() { echo "   $*"; }
 
+# THE PAGES ARE REBUILT FOR THE COPY THAT IS BEING PUBLISHED.  The
+# rebuild below takes the site's URL from the environment, and the
+# DEFAULT is the OPERATIONAL one - so without this the repair path
+# rebuilt the DEVELOPMENT copy's pages with the operational site's
+# nav, crumbs and canonical links in them, and the development copy
+# pointed at the operational site.  The general publisher exports its
+# target's URL before it calls this script, so this only fills in the
+# blanks.
+DEV_OWNER_NAME="${GITHUB_DEV_OWNER:-massachusettswx-weather}"
+DEV_REPO_NAME="seasonal-graphics-dev"
+if [ -z "${SITE_URL:-}" ]; then
+    export SITE_URL="https://${DEV_OWNER_NAME}.github.io/${DEV_REPO_NAME}/"
+    export SITE_REPO_URL="https://github.com/${DEV_OWNER_NAME}/${DEV_REPO_NAME}"
+    export SITE_DEV=1
+    log "the pages are rebuilt for the development copy"
+fi
+
 # the files that two runs both write: the registry and the pages that
 # carry it.  They are taken from the remote, not from this tree.
 #

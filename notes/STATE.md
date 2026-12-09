@@ -3305,3 +3305,51 @@ their own, as they always did.
 of on the site - and the check that was supposed to say the site is
 fine said nothing at all.  The cache is searched for whatever is
 installed now.
+
+### 13. THE REOPENING'S PUSH HAD NO TOKEN IN IT
+
+**THE DEFECT.**  `tools/reopen_ops.py` lifts the mark, commits the
+removal and publishes it with `./tools/push_retry.sh main`.  The
+remote that the tree carries has no token in it - it is the plain
+`https://github.com/massachusettswx-weather/seasonal-graphics-dev.git`
+- and there is no credential helper on this machine and nobody to
+answer git's question.  So the push was refused, and the removal
+never reached the repository the gate is read in.
+
+**WHY IT MATTERED.**  The mark is read from the REPOSITORY, not from
+this working tree: the narrow publishers check for `OPS_PAUSED` at the
+root of the tree they run in, and a job that runs in the night reads
+the tree it checked out.  A removal that never reached the remote
+left the gate standing in every fresh checkout - so the owner's
+reopening would have been undone by the next pull, and the script
+would have said "the mark is already gone" and moved on.
+
+**THE FIX.**  The token goes into the request header and nowhere
+else:
+
+    GIT_CONFIG_COUNT=1
+    GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+    GIT_CONFIG_VALUE_0=AUTHORIZATION: basic <base64>
+
+so the remote keeps its clean URL (the token never sits in
+`.git/config`), the token is not in the process arguments, and the
+remote URL is not touched at all.  The general publisher
+(`push_to_github.sh`) does it the other way round - it puts the token
+in the URL and scrubs it afterwards - and both are now in use,
+because they are called from different places.
+
+**AND A REFUSED PUSH IS MADE GOOD.**  `removal_is_published()` asks
+the remote whether the mark is still in its tree, and when it is,
+the removal is published again - so a push that was refused at the
+wrong moment is not the end of the story.  The watcher runs every two
+hours from the 6th to the 13th, and every one of those runs checks.
+
+**AND THE REPAIR PATH DID NOT BAKE THE OPERATIONAL URL INTO THE
+DEVELOPMENT COPY.**  `tools/push_retry.sh` rebuilds the pages when
+the remote has moved under the tree, and the rebuild took the
+site's URL from the environment - where the DEFAULT is the
+operational one.  So the repair would have rebuilt the development
+copy's nav, crumbs and canonical links pointing at the operational
+site.  The script now fills in the development copy's URL when the
+environment does not carry one (the general publisher exports its
+target's URL before it calls, so it is never overridden).

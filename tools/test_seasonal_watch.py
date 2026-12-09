@@ -1021,6 +1021,98 @@ def test_the_reopening_waits_for_the_c3s_set():
           os.path.exists(mark), was)
 
 
+def test_the_removal_is_published():
+    """THE REMOVAL OF THE MARK HAS TO REACH THE REPOSITORY.
+
+    The mark is read from the repository, not from this working tree.
+    A push made with the plain remote is refused - that remote carries
+    no token and there is nobody to answer git's question - so a
+    removal that was never pushed leaves the gate standing in every
+    fresh checkout, and the site the owner asked for back stays dark.
+
+    The token goes in the request header instead: not in the URL, not
+    in .git/config, not in the arguments.
+    """
+    print("== the removal of the mark is published")
+    import subprocess
+    import importlib
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import reopen_ops
+        importlib.reload(reopen_ops)
+    except Exception as e:                            # noqa: BLE001
+        check("the reopening script can be read", str(e)[:60], "")
+        return
+
+    env = reopen_ops.git_env()
+    check("the push carries the token in the header",
+          env is not None and
+          "AUTHORIZATION: basic" in env.get("GIT_CONFIG_VALUE_0", ""),
+          True)
+    check("the header goes to github",
+          env.get("GIT_CONFIG_KEY_0"),
+          "http.https://github.com/.extraheader")
+
+    # AND THE TOKEN IS NOWHERE ELSE.  In the remote URL it would sit
+    # in .git/config, and in the arguments it would sit in the
+    # process list, where anything on the machine can read it.
+    url = subprocess.run(["git", "remote", "get-url", "origin"],
+                        cwd=ROOT, capture_output=True,
+                        text=True).stdout.strip()
+    check("the remote carries no token", "@" not in url, True)
+    cfg = ""
+    cfgp = os.path.join(ROOT, ".git", "config")
+    if os.path.exists(cfgp):
+        cfg = open(cfgp, encoding="utf-8", errors="replace").read()
+    remote_line = ""
+    for line in cfg.splitlines():
+        if line.strip().startswith("url = "):
+            remote_line = line.split("url = ", 1)[1]
+    check("the configuration carries no token",
+          ("@" not in remote_line) and ("extraheader" not in cfg), True)
+
+    # AND THE PUSH IS ACTUALLY MADE WITH THAT ENVIRONMENT.
+    captured = {}
+    real_run = subprocess.run
+
+    def fake_run(cmd, **kw):
+        captured["cmd"] = list(cmd)
+        captured["env"] = kw.get("env")
+
+        class R:
+            returncode = 0
+            stdout = ""
+            stderr = ""
+        return R()
+
+    reopen_ops.subprocess.run = fake_run
+    try:
+        reopen_ops.publish_the_removal()
+    finally:
+        reopen_ops.subprocess.run = real_run
+    check("the removal is pushed through the retry script",
+          (captured.get("cmd") or [""])[-1], "main")
+    check("the push is authenticated",
+          "AUTHORIZATION: basic" in
+          (captured.get("env") or {}).get("GIT_CONFIG_VALUE_0", ""), True)
+
+    # AND A REFUSED PUSH IS MADE GOOD ON THE NEXT RUN: the mark may
+    # already be gone from this tree while the remote still carries it.
+    src = open(os.path.join(ROOT, "tools", "reopen_ops.py"),
+               encoding="utf-8").read()
+    check("a refused push is made good on the next run",
+          "removal_is_published" in src, True)
+
+    # AND THE REPAIR DOES NOT BAKE THE OPERATIONAL URL INTO THE
+    # DEVELOPMENT COPY: the rebuild takes the site's URL from the
+    # environment, and the default is the operational one.
+    psh = open(os.path.join(ROOT, "tools", "push_retry.sh"),
+               encoding="utf-8").read()
+    check("the repair rebuilds the development copy",
+          ("export SITE_DEV=1" in psh) and
+          ("seasonal-graphics-dev" in psh), True)
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -1042,6 +1134,7 @@ def main():
     test_the_anomaly_baseline()
     test_the_polar_sections_are_current()
     test_the_reopening_waits_for_the_c3s_set()
+    test_the_removal_is_published()
     test_the_ops_site_is_paused()
     test_the_renderers_have_their_names()
     test_the_spv_panel_follows_its_run()
