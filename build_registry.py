@@ -211,12 +211,13 @@ MODELS = {
                         "data as it is published \u00b7 the polar-cap "
                         "geopotential height at the ten pressure levels the "
                         "section is drawn on."),
-    "sfsv1":           ("NOAA SFSv1",
-                        "Experimental \u00b7 NOAA Seasonal Forecast System v1 \u00b7 31-member "
-                        "ensemble \u00b7 0.5\u00b0 grid \u00b7 init 1 Nov 2026 \u00b7 read "
-                        "directly from NOAA. SFSv1 is a pre-operational prototype, so its "
-                        "panels are marked Experimental. NOAA publishes no 10 hPa winds, "
-                        "so this model has snowfall panels only \u2014 no zonal-wind panel."),
+    "sfsv1":           (init_info.SFS_NAME,
+                        "Experimental \u00b7 NOAA SFS Beta {ver} ({exp} experiment) \u00b7 "
+                        "31-member ensemble \u00b7 0.5\u00b0 grid \u00b7 init 1 Nov 2026 \u00b7 "
+                        "read directly from NOAA. The SFS is a pre-operational prototype, "
+                        "so its panels are marked Experimental. NOAA publishes no 10 hPa "
+                        "winds, so this model has snowfall panels only \u2014 no zonal-wind "
+                        "panel."),
 }
 
 # The two ECCC systems are pooled into the official canSIPS ensemble, so
@@ -439,6 +440,24 @@ def main():
                       "init " + txt, MODELS[tag][1])
         note = re.sub(r"init \d{4}-\d{2}", "init " + txt, note)
         MODELS[tag] = (MODELS[tag][0], note)
+
+    # THE SFS's NAME AND VERSION.
+    #
+    # NOAA publishes the SFS as a beta, in experiments, and every
+    # experiment is a version of it: beta3 is v3.0, from the November
+    # 2026 run onwards.  The card says which one the run was made with,
+    # because the MODEL CHANGES between the versions - the v3.0 update
+    # changed the land surface and the ocean parameterisations - and a
+    # reader comparing two runs has to know that they are not the same
+    # model.  The version comes from the fetch, which knows which
+    # experiment the init was taken from.
+    sfs_st = fstate.get("sfsv1") or {}
+    sfs_exp = sfs_st.get("experiment") or "beta3"
+    sfs_ver = sfs_st.get("sfs_version") or init_info.sfs_version(sfs_exp)
+    if sfs_ver:
+        MODELS["sfsv1"] = ("%s %s" % (init_info.SFS_NAME, sfs_ver),
+                           MODELS["sfsv1"][1].format(ver=sfs_ver,
+                                                   exp=sfs_exp))
 
     for tag in sorted(snow.keys()):
         if tag in POOLED_INTO or tag in MEMBER_ONLY:

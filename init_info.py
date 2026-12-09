@@ -139,6 +139,36 @@ CENTRES = {
 # 10 hPa wind chart, exactly like the CFSv2 and the SFSv1.
 NOAA_PRODUCTS = ("cfsv2", "sfsv1")
 
+# THE SFS's OWN NAME, AND ITS OWN VERSION NUMBERS.
+#
+# NOAA publishes the SFS as a BETA, in experiments, and every experiment
+# is a version of it: beta1 was v1.0 and v1.2, beta2 is v2.0, and beta3
+# is v3.0 - the update from v2.0 to v3.0 came with the November 2026
+# near-real-time run (NOAA's own note, 9 December 2026).  So the name
+# the site gives it is "NOAA SFS Beta v3.0" and NOT "SFSv1": that is the
+# name of the OPERATIONAL system the beta is a prototype of, and NOAA
+# does not publish it in this store.
+#
+# THE VERSION MATTERS TO A READER.  The v3.0 update changed the land
+# surface and the ocean parameterisations, so its numbers are not
+# directly comparable with an earlier beta's.
+SFS_NAME = "NOAA SFS Beta"
+# the experiment the current runs come from
+SFS_EXPERIMENT = "beta3"
+SFS_VERSIONS = {"beta1": "v1.0/v1.2", "beta2": "v2.0",
+                "beta3": "v3.0"}
+
+
+def sfs_version(exp="beta3"):
+    """The SFS's own version for an experiment, "v3.0"."""
+    return SFS_VERSIONS.get(exp, "")
+
+
+def sfs_name(exp="beta3"):
+    """The name the site gives the SFS: "NOAA SFS Beta v3.0"."""
+    v = sfs_version(exp)
+    return ("%s %s" % (SFS_NAME, v)).strip()
+
 # EVERY PRODUCT THAT IS NOT A C3S ARCHIVE CENTRE HAS ITS OWN CLOCK.
 #
 #   cfsv2          - the 1st of the month, at 00:00 UTC

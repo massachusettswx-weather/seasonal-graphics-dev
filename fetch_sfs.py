@@ -38,6 +38,9 @@ from datetime import date
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import init_info                                          # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 MDIR = os.path.join(DATA, "models")
@@ -238,7 +241,7 @@ def fetch(init="202611", exp=EXP, tag="sfsv1"):
                         values=(vals / 1000.0 / sec_all[:, None, None]).astype(np.float32),
                         lat=lats, lon=lons,
                         meta=np.array(json.dumps(
-                            dict(tag=tag, name="NOAA SFSv1",
+                            dict(tag=tag, name=init_info.sfs_name(exp),
                                  init="%s-%s" % (init[:4], init[4:6]),
                                  members=nmem, source="NOAA NODD %s" % exp))))
     print("wrote %s/snowfall_monthly.npz" % tag)
@@ -255,7 +258,9 @@ def fetch(init="202611", exp=EXP, tag="sfsv1"):
     # register the model for the renderer
     sp = os.path.join(DATA, "models_fetched.json")
     state = json.load(open(sp)) if os.path.exists(sp) else {}
-    state[tag] = {"name": "NOAA SFSv1",
+    state[tag] = {"name": init_info.sfs_name(exp),
+                  "experiment": exp,
+                  "sfs_version": init_info.sfs_version(exp),
                   "init": "%s-%s" % (init[:4], init[4:6]),
                   "members": nmem, "source": "NOAA NODD",
                   "leads": nlead}
@@ -338,7 +343,7 @@ def fetch_global(init="202611", exp=EXP, tag="sfsv1"):
                                 sec_all[None, :, None, None]).astype(np.float32),
                         lat=lats, lon=lons,
                         meta=np.array(json.dumps(
-                            dict(tag=tag, name="NOAA SFSv1",
+                            dict(tag=tag, name=init_info.sfs_name(exp),
                                  init="%s-%s" % (init[:4], init[4:6]),
                                  members=nmem, source="NOAA NODD %s" % exp,
                                  whole_world=True))))

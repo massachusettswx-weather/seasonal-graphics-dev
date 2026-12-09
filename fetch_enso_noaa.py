@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 MDIR = os.path.join(DATA, "models")
 sys.path.insert(0, HERE)
+import init_info                                          # noqa: E402
 from enso_common import (BASIN_NAMES, basin_mean, land_mask_on,  # noqa: E402
                          tropical_mean)
 
@@ -94,7 +95,9 @@ def sfs():
                for i in range(len(months))] for n in BASIN_NAMES}
     out_t = [[trop[i * nmem + j] for j in range(nmem)] for i in range(len(months))]
     write("sfsv1", months, out, "noaa-sst",
-          "NOAA SFSv1 sea surface temperature from the NODD ocean store, 31 members",
+          "%s sea surface temperature from NOAA's S3 store (the %s "
+          "experiment), 31 members"
+          % (init_info.sfs_name(), init_info.SFS_EXPERIMENT),
           tropical=out_t, init="%s-%s" % (init[:4], init[4:6]))
 
 

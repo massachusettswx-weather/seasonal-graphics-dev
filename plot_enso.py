@@ -60,7 +60,7 @@ if RELEASE.strip().lower() in ("all", ""):
 NAMES = {"ecmwf-seas5": "ECMWF SEAS5", "cmcc-sps4": "CMCC SPS4",
          "dwd-gcfs2": "DWD GCFS2.2", "eccc-cansips": "ECCC canSIPS",
          "ukmo-gloseas6": "UKMO GloSeas6",
-         "sfsv1": "NOAA SFSv1", "cfsv2": "NOAA CFSv2",
+         "sfsv1": init_info.sfs_name(), "cfsv2": "NOAA CFSv2",
          "ecmwf-s4s": "ECMWF Subseasonal",
          "jma-jra3": "JMA CPS4", "bom-access-s2": "BOM ACCESS-S2"}
 # The two ECCC systems are shown on the site as the official canSIPS
@@ -69,7 +69,8 @@ NAMES = {"ecmwf-seas5": "ECMWF SEAS5", "cmcc-sps4": "CMCC SPS4",
 # between the renderers.
 POOLED_INTO = init_info.POOLED_INTO
 NOTES = {"ecmwf-seas5": "C3S seasonal-monthly-single-levels",
-         "sfsv1": "NOAA SFSv1 (NODD ocean store)",
+         "sfsv1": "%s (NOAA's S3 store, the %s experiment)"
+                 % (init_info.sfs_name(), init_info.SFS_EXPERIMENT),
          "cfsv2": "NOAA CFSv2 (NCEP CPC)",
          "ecmwf-s4s": "ECMWF Subseasonal (ECMWF Data Store)"}
 KINDNAME = {"oni": "ONI", "roni": "RONI"}

@@ -36,7 +36,7 @@ docs/            the static site (GitHub Pages publishes this directory)
 | DWD GCFS2.2 | 2026-11 | 50 | yes | yes (monthly) |
 | JMA JRA3-25 | 2026-11 | - | yes | yes (daily) |
 | BOM ACCESS-S2 | 2026-11 | - | yes | yes (daily) |
-| NOAA SFSv1 | 2026-11 | 31 | yes (12 lead months) | no - NOAA publishes no 10 hPa winds |
+| NOAA SFS Beta v3.0 | 2026-11 | 31 | yes (12 lead months) | no - NOAA publishes no 10 hPa winds |
 | NOAA CFSv2 | 2026-10 | 40 | yes | no - CPC publishes no 10 hPa winds |
 | C3S Multi-Model Mean | - | - | yes | - |
 
@@ -290,7 +290,7 @@ runs by `model_clim_m7.py` and spliced into the daily climate curve by
 
 * Seasonal forecasts: Copernicus CDS (`seasonal-monthly-single-levels`,
   `seasonal-monthly-pressure-levels`, `seasonal-original-pressure-levels`).
-* NOAA SFSv1: `s3://noaa-oar-sfsdev-pds` (zarr). NOAA CFSv2: NCEP CPC monthly
+* NOAA SFS Beta v3.0: `s3://noaa-oar-sfsdev-pds/experiments/beta3` (zarr). NOAA CFSv2: NCEP CPC monthly
   means (netCDF).
 * ERA5 climatology 1991-2020 and the 1959-2020 record bounds: the local ERA5
   daily archive, rebuilt from the public reanalysis store.
