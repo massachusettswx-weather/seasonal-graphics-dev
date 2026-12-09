@@ -31,7 +31,7 @@ try:
 except Exception:                       # the list is a constant; this only
     OWNED_POLAR = ("ecmwf-seas5",)      # keeps the build from stopping
 # AND THE THREE THAT HAVE THEIR OWN PUBLISHER.
-NARROW_POLAR = ("ec46", "eps", "gefsv12")
+NARROW_POLAR = init_info.NARROW_POLAR
 
 
 def anomaly_baseline(tag):

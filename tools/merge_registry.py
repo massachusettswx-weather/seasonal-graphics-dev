@@ -9,10 +9,17 @@ ECCC's own 2026-12 product, and the retry put it back to the archive's
 2026-11 release - the card's panels and its init on the same site
 saying different months.
 
-THE RULE: for each model, the entry whose init is the NEWER one wins.
-The tree's entry is the tree's own data; the remote's is the remote's.
-So a model the other job advanced keeps the other job's entry, and the
-model this run advanced keeps this run's entry.
+THE RULE: for each model, the entry whose init is the NEWER one wins -
+and on a TIE the tree's does.  The tree's entry is the one this run
+just built; the remote's is the one the last build left.  A run that
+changed a card without changing its init - the SFS's name, say, which
+now carries the version of the SFS it is showing - keeps its change.
+
+AND THE MODELS WHOSE OWN PUBLISHER WRITES THE ENTRY.  The EC46's, the
+EPS's and the GEFSv12's registry entries are written by their own
+narrow jobs, so THEIRS always come from the remote: the general build
+must not put its own back over what they published - not even when
+the init is the same.
 
     python3 tools/merge_registry.py <mine.json> <theirs.json> <out.json>
 
@@ -23,6 +30,9 @@ carry a day).
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import init_info                                          # noqa: E402
 
 
 def init_key(init):
@@ -56,7 +66,11 @@ def merge(mine, theirs):
             out.append(entry)
             taken["mine"].append(tag)
             continue
-        if init_key(entry.get("init")) > init_key(other.get("init")):
+        if tag in init_info.NARROW_POLAR:
+            out.append(other)
+            taken["theirs"].append(tag)
+            continue
+        if init_key(entry.get("init")) >= init_key(other.get("init")):
             out.append(entry)
             taken["mine"].append(tag)
         else:
