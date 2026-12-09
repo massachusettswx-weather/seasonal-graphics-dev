@@ -3498,3 +3498,45 @@ yesterday's work.
 **THE DECEMBER SERIES IS BEING PULLED AGAIN.**  The pulls died with the
 sandbox; `fetch_polar_models.py` is running, and the chunks the archive
 REFUSED are asked for again - a refusal is not a failure.
+
+
+## 9 DECEMBER 2026, THE AFTERNOON - THE PANEL THE OWNER SENT, AND THE LAST OLD NAME
+
+**THE PANEL THE OWNER SENT WAS THE PRE-RENAME BUILD.**  It was compared
+against the panel the site now serves, pixel by pixel: the two images are
+1820x1191 and the ONLY pixels that differ are 6787 of them - all of them
+in one band, rows 43 to 60, which is the TITLE.  The map, the colour bar,
+the credit and the max/min stamp are identical, so the data was the same
+and the only thing that had changed was the name.  The screenshot was taken
+at 09:23 UTC, and the rename was published at 11:12.
+
+**THE LAST "NOAA SFSv1" ON THE SITE WAS IN THE ARCHIVE.**  The archived
+November run of the map carried the old name, in
+`docs/data/maps/sfsv1/2026-11/snowmap_sfsv1.json` and in the archive's
+own index - the "Compare with" picker's entry.  An archive entry records a
+RUN, and the run is the same model however it is labelled, so the archived
+labels now follow the model's name:
+`tools/build_map_archive.py --refresh-names` refreshes them from the
+model's own state, and it is the archive's own writer that does it.
+
+**AND THE NOVEMBER RUN IS THE SAME VERSION.**  NOAA's beta3 experiment
+holds the November init as well - the store lists
+`experiments/beta3/forecast/202611/` - so the archived November run is a
+v3.0 run too, and "NOAA SFS Beta v3.0" is the right label for it.
+
+**WHAT IS LEFT WITH THE OLD NAME IS THE CHANGELOG**, and it is left on
+purpose: those are the subjects of the commits that ADDED the model in
+November ("Add NOAA SFSv1 (Nov 2026 init, 12-month run)").  The changelog
+is the record of what was written then, and rewriting it would be a worse
+lie than leaving it.
+
+**THE POLAR CHECKS ARE THE NARROW PUBLISHERS' OWN.**  The EC46's card and
+its section agree again - its own nightly job published the 2026-12-04
+section at 13:20 UTC and the card followed it.  The EPS's and the
+GEFSv12's do not: their cards carry the run's INIT date (2026-12-09 and
+2026-12-08) and their own state carries the CYCLE date of the series the
+section is drawn from (20261207 00Z).  Both numbers are written by those
+products' own publishers - one writer for one chart - so the general build
+cannot fix it, and it did not try: the general build draws only the
+SEAS5's section (OWNED = ("ecmwf-seas5",)) and takes their cards from the
+published registry.
