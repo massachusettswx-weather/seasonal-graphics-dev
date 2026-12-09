@@ -36,6 +36,7 @@ sys.path.insert(0, ROOT)
 DATA = os.path.join(ROOT, "data")
 CACHE = os.path.join(DATA, "polar_model_z.json")
 LOG = os.path.join(DATA, "polar_clim.log")
+PIDFILE = os.path.join(DATA, "polar_clim7.pid")
 
 
 def say(msg):
@@ -59,6 +60,24 @@ def chart_init():
     first = min(times)
     y, m = int(first[:4]), int(first[5:7])
     return "%04d%02d" % (y, m)
+
+
+def far_end_running():
+    """Is the far end already being pulled?
+
+    There is ONE submitter for the archive, so a second pull of the far
+    end would fight the first one for the queue.  The pid of the one
+    that is running is written down, and it is read here.
+    """
+    try:
+        pid = int(open(PIDFILE).read().strip())
+    except Exception:
+        return False
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
 
 
 def main():
@@ -93,6 +112,8 @@ def main():
 
     if os.path.exists(far):
         say("its far end (lead months 7-8) is on the disk")
+    elif far_end_running():
+        say("its far end (lead months 7-8) is being pulled already")
     elif a.check:
         say("its far end (lead months 7-8) is MISSING: %s"
             % os.path.basename(far))
@@ -102,11 +123,13 @@ def main():
         # file.  It does not hold the watcher up.
         say("its far end is missing - starting it in the background")
         log = open(LOG, "a")
-        subprocess.Popen([sys.executable, "-u",
+        p = subprocess.Popen([sys.executable, "-u",
                           "fetch_polar_model_clim7.py",
                           "--init", "%s-%s" % (ym[:4], ym[4:6])],
                          cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                          start_new_session=True)
+        with open(PIDFILE, "w") as f:
+            f.write(str(p.pid))
     return 0
 
 

@@ -185,7 +185,7 @@ def main():
     # request and the climate it carries is the one the section is
     # measured against.
     jid = None
-    for attempt in range(10):
+    for attempt in range(30):
         jid = cds.submit("seasonal-monthly-pressure-levels", req)
         st = {"jobs": [{"job": jid, "status": "submitted"}]}
         json.dump(st, open(STATE, "w"), indent=1)
@@ -208,8 +208,9 @@ def main():
         if not refused:
             break
         print("   the request was refused (attempt %d) - the queue is "
-              "full; asking again in a minute" % (attempt + 1), flush=True)
-        time.sleep(60)
+              "full; asking again in two minutes" % (attempt + 1),
+              flush=True)
+        time.sleep(120)
     else:
         raise SystemExit("   the request was refused again and again")
 
