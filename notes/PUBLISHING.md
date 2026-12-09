@@ -227,3 +227,38 @@ scraper: the chart PNGs are still reachable by their direct URL and the
 repository's contents are public.  For true repository-level privacy the
 account needs GitHub Pro (private repositories get Pages), or the site has
 to be served from the owner's own server behind basic auth.
+
+## The operational site reopens itself (9 December 2026)
+
+The owner's word: *"After 12/10, we will reopen ops site once all C3S
+guidance comes in then."*
+
+The reopening is one script - `tools/reopen_ops.py` - and the seasonal
+watcher runs it after every pass.  It does the whole of what the
+`OPS_PAUSED` mark describes:
+
+1. the condition: every member of the C3S multi-model mean on the new
+   init, and the mean drawn from that complete set (the renderer's own
+   test for a mixed set, and the init audit's);
+2. the mark at the root of the repository goes, and the removal is
+   published to the development copy;
+3. the operational repository is made public again - GitHub Pages does
+   not exist for a private repository on a free plan, so the site cannot
+   be served while it is private;
+4. its Pages site is switched back on (main /docs);
+5. the site is published there once: `./push_to_github.sh --prod
+   --approved`;
+6. the public URL is checked.
+
+Until the condition is met the mark stays, every publisher still stops
+at it, and the refusal is the expected answer.  The five scheduled jobs
+carry that in their prompts.
+
+**What does not change.**  A change is still never put on the live site
+without the owner's explicit approval: the general build is promoted to
+the operational site by hand.  The nightly narrow products - the
+GEFSv12's panel, the EPS's section, the EC46's section - publish there
+on their own once the mark is gone, as they did before the pause.
+
+    python3 tools/reopen_ops.py --dry-run   # what the condition says
+    python3 tools/reopen_ops.py             # reopen if the condition is met

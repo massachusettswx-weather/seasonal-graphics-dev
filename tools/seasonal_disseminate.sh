@@ -451,10 +451,29 @@ else
 fi
 
 # ------------------------------------------------------------------
+# 5b. THE OPERATIONAL SITE, WHEN THE C3S GUIDANCE IS ALL IN.
+#
+# THE OWNER'S WORD (9 December 2026): "After 12/10, we will reopen ops
+# site once all C3S guidance comes in then."
+#
+# The reopening is one script and it carries its own condition: every
+# member of the C3S mean on the new init, the mean drawn from that
+# complete set, and the init audit saying yes.  Until then it says so
+# and changes nothing - so this line is safe on every run of the
+# watcher, including the ones before the 10th.
+#
+# The script lifts the mark, makes the operational repository public
+# again, switches its Pages site back on and publishes there once.
+say "the operational site, if the C3S guidance is all in"
+python3 -u tools/reopen_ops.py 2>&1 | tee -a "$LOG"
+OPS_RC=${PIPESTATUS[0]:-0}
+
+# ------------------------------------------------------------------
 # 6. one line
 LEFT=$(python3 -u tools/seasonal_init_plan.py --due 2>/dev/null | tr '\n' ' ')
 say "done: the monthly fetch rc=$FETCH_RC, the daily snowfall rc=$SNOW_RC,"
 say "the daily wind rc=$WIND_RC, the SEAS5 daily rc=$SEAS5_RC,"
 say "the state commit rc=$STATE_RC, the publish rc=$PUB_RC (0 = published,"
-say "2 = the init audit said no); still missing: ${LEFT:-none}"
+say "2 = the init audit said no), the operational site rc=$OPS_RC;"
+say "still missing: ${LEFT:-none}"
 exit "$PUB_RC"

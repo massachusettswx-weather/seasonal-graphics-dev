@@ -25,6 +25,14 @@ made public again and its Pages site switched back on - one API call
 each - and the site has to be published there once, which is
 `./push_to_github.sh --prod --approved`.
 
+AND FROM 9 DECEMBER 2026 THAT IS DONE BY MACHINE, ON THE OWNER'S WORD:
+"After 12/10, we will reopen ops site once all C3S guidance comes in
+then."  tools/reopen_ops.py does the whole of it - this file goes, the
+repository is made public again, Pages is switched back on and the site
+is published there once - and it does it only when every member of the
+C3S multi-model mean is on the new init and the mean is drawn from that
+complete set.  The seasonal watcher runs it after every pass.
+
 This file is a MARK, not a switch: it is here so that a job that runs
 in the night says why it stopped, instead of publishing a site the
 owner has locked down.

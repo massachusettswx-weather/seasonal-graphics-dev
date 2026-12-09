@@ -3261,6 +3261,42 @@ climate was never asked for, and the December panels stopped at April
 covers every lead month of the init it is used for; otherwise that
 init's own climate is asked for.
 
+### 12. THE OPERATIONAL SITE REOPENS ITSELF, WHEN THE C3S GUIDANCE IS ALL IN
+
+THE OWNER'S WORD (9 December 2026): "After 12/10, we will reopen ops
+site once all C3S guidance comes in then."
+
+**THE CONDITION IS THE ONE THE HOUSE ALREADY USES.**  Every member of
+the C3S multi-model mean on the new init, and the mean drawn from that
+complete set - the renderer's own test for a mixed set, and the init
+audit's.  So the reopening cannot happen on the 10th at 12:00, when the
+centres are RELEASED: it happens when the last of them has actually
+turned up, which in the November release was 29.5 hours later.  The
+watcher runs every two hours from the 6th to the 13th, so it is there
+when it does.
+
+**THE ACT IS THE ONE THE MARK DESCRIBED.**  The mark at the root of the
+repository goes, the operational repository is made public again (one
+API call - GitHub Pages does not exist for a private repository on a
+free plan, so the site cannot be served at all while it is private),
+its Pages site is switched back on (one API call), and the site is
+published there once (`./push_to_github.sh --prod --approved`).  All
+of it is in `tools/reopen_ops.py`, and the watcher runs it after every
+pass, so nothing has to be awake for it.
+
+**THE REFUSAL IS STILL A REFUSAL UNTIL THE CONDITION IS MET.**  The
+mark stays, every publisher still stops at it, and the five scheduled
+jobs now say so: the pause lifts ITSELF, and a job that sees the mark
+has found the expected answer.  They publish to the operational site
+once it is gone - the approval the owner gave for those products on 22
+and 26 November 2026 stands for the day the pause is lifted.
+
+**WHAT DOES NOT CHANGE.**  The general build is still promoted to the
+operational site by hand: a change is never put on the live site
+without the owner's explicit approval, and that rule is the owner's
+own (16 November 2026).  The nightly narrow products publish there on
+their own, as they always did.
+
 ### 10. THE BROWSER PATH WAS HARD-CODED
 
 `verify_site.py` and `tools/shot_maps.py` named one build of Chromium

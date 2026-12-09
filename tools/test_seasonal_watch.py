@@ -951,6 +951,53 @@ def test_the_ops_site_is_paused():
         check("the publishers can be read", str(e)[:60], "")
 
 
+def test_the_reopening_waits_for_the_c3s_set():
+    """THE OPERATIONAL SITE COMES BACK WHEN THE C3S GUIDANCE IS ALL IN.
+
+    The owner's word (9 December 2026): "After 12/10, we will reopen
+    ops site once all C3S guidance comes in then".  So the reopening is
+    one script with a condition attached to it, and the condition is
+    the one the renderer and the audit already use: every member of the
+    C3S mean on the new init, and the mean drawn from that complete
+    set.
+
+    The check that matters here is the negative one: the script must NOT
+    lift the mark while the centres are on two inits.  A dry run is
+    run and the mark has to still be there afterwards.
+    """
+    print("== the reopening waits for the whole C3S set")
+    script = os.path.join(ROOT, "tools", "reopen_ops.py")
+    check("the reopening script is there", os.path.exists(script), True)
+    if not os.path.exists(script):
+        return
+    src = open(script, encoding="utf-8").read()
+    check("the condition is the C3S mean's own membership",
+          "MULTI_MODEL" in src, True)
+    check("the condition is the init the calendar says",
+          "newest_init" in src, True)
+    check("the mean has to be drawn from that set",
+          "mean_card_init" in src, True)
+    # AND THE WATCHER CALLS IT, so the reopening happens without anybody
+    # awake: the watcher runs every two hours from the 6th to the 13th.
+    wsrc = open(os.path.join(ROOT, "tools", "seasonal_disseminate.sh"),
+                encoding="utf-8").read()
+    check("the watcher calls the reopening",
+          "reopen_ops.py" in wsrc, True)
+
+    mark = os.path.join(ROOT, "OPS_PAUSED")
+    was = os.path.exists(mark)
+    import subprocess
+    p = subprocess.run([sys.executable, "-u", "tools/reopen_ops.py",
+                        "--dry-run"], cwd=ROOT, capture_output=True,
+                       text=True)
+    out = (p.stdout or "") + (p.stderr or "")
+    check("the dry run says what it found",
+          ("not reopening" in out) or ("dry run" in out) or
+          ("already gone" in out), True)
+    check("the dry run changed nothing",
+          os.path.exists(mark), was)
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -971,6 +1018,7 @@ def main():
     test_the_panel_caption()
     test_the_anomaly_baseline()
     test_the_polar_sections_are_current()
+    test_the_reopening_waits_for_the_c3s_set()
     test_the_ops_site_is_paused()
     test_the_renderers_have_their_names()
     test_the_spv_panel_follows_its_run()
