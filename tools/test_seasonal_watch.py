@@ -1189,6 +1189,56 @@ def test_the_climate_belongs_to_the_init():
           [1, 2, 3, 4, 5, 6, 10, 11, 12])
 
 
+def test_the_sfs_says_which_version_it_is():
+    """THE SITE SAYS WHICH VERSION OF THE SFS IT IS SHOWING.
+
+    NOAA publishes the SFS as a BETA, in experiments, and every
+    experiment is a version of it: beta1 was v1.0 and v1.2, beta2 is
+    v2.0 and beta3 is v3.0 - the update from v2.0 to v3.0 came with the
+    November 2026 near-real-time run.  So the card says "NOAA SFS Beta
+    v3.0" and NOT "NOAA SFSv1": that is the name of the OPERATIONAL
+    system the beta is a prototype of, and NOAA does not publish it in
+    this store.
+
+    THE VERSION MATTERS, because the model changes between the versions:
+    the v3.0 update changed the land surface and the ocean
+    parameterisations, so two runs of different versions are not the same
+    model, and a reader comparing them has to know.
+    """
+    print("== the SFS says which version it is")
+    check("the SFS's name carries its version",
+          init_info.sfs_name(), "NOAA SFS Beta v3.0")
+    check("the version comes from the experiment",
+          init_info.sfs_version("beta2"), "v2.0")
+    check("an unknown experiment has no version",
+          init_info.sfs_version("beta9"), "")
+
+    # AND THE CARD ON THE SITE CARRIES IT.
+    reg = os.path.join(ROOT, "docs", "data", "models.json")
+    if not os.path.exists(reg):
+        print("   (no registry on the tree)")
+        return
+    d = json.load(open(reg))
+    card = [m for m in d.get("models", []) if m.get("id") == "sfsv1"]
+    name = card[0].get("name") if card else ""
+    check("the card names the version", name, init_info.sfs_name())
+    check("the card does not call the beta SFSv1",
+          "SFSv1" not in name, True)
+    note = (card[0].get("note") or "") if card else ""
+    check("the card says which experiment it came from",
+          init_info.SFS_EXPERIMENT in note, True)
+
+    # AND THE FETCH STATE REMEMBERS IT, so the next build does not have
+    # to be told.
+    sp = os.path.join(ROOT, "data", "models_fetched.json")
+    if os.path.exists(sp):
+        st = json.load(open(sp)).get("sfsv1") or {}
+        check("the fetch state carries the experiment",
+              st.get("experiment"), init_info.SFS_EXPERIMENT)
+        check("the fetch state carries the version",
+              st.get("sfs_version"), init_info.sfs_version())
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -1211,6 +1261,7 @@ def main():
     test_the_polar_sections_are_current()
     test_the_reopening_waits_for_the_c3s_set()
     test_the_climate_belongs_to_the_init()
+    test_the_sfs_says_which_version_it_is()
     test_the_removal_is_published()
     test_the_ops_site_is_paused()
     test_the_renderers_have_their_names()
