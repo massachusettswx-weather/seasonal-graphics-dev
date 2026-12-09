@@ -310,10 +310,8 @@
   "init": "2026-12",
   "leads": 12,
   "members": 31,
-  "name": "NOAA SFS Beta v3.0",
-  "source": "NOAA NODD",
-  "experiment": "beta3",
-  "sfs_version": "v3.0"
+  "name": "NOAA SFSv1",
+  "source": "NOAA NODD"
  },
  "synthetic-test": {
   "centre": "test",

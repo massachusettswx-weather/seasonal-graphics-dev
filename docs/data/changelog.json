@@ -1,10 +1,179 @@
 {
  "current": {
-  "version": "20261208222437",
-  "sha": "9b6d24c",
-  "date": "2026-12-08"
+  "version": "20261209100859",
+  "sha": "83b3639",
+  "date": "2026-12-09"
  },
  "entries": [
+  {
+   "version": "20261209095039",
+   "date": "2026-12-09",
+   "sha": "83b3639",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209094940",
+   "date": "2026-12-09",
+   "sha": "1ce6f9d",
+   "subject": "the site: the SFS card and the registry, rebuilt",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209094338",
+   "date": "2026-12-09",
+   "sha": "dc39232",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "94b794304d20fddc85616a0ab115942b9bee75d0",
+     "date": "2026-12-09",
+     "subject": "the repair: it keeps the run that built the card, and the narrow products' own entries",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261209092958",
+   "date": "2026-12-09",
+   "sha": "c156ae6",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209090923",
+   "date": "2026-12-09",
+   "sha": "38e13e7",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209084844",
+   "date": "2026-12-09",
+   "sha": "f8d808b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209084821",
+   "date": "2026-12-09",
+   "sha": "fef513b",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-08 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261209064715",
+   "date": "2026-12-09",
+   "sha": "ddd1bda",
+   "subject": "the polar section: redrawn from the series, on the run it says",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7814679f559a4cf3d25ae82f3f723067c5027998",
+     "date": "2026-12-09",
+     "subject": "the climate pull: one submitter, and a refusal asked for again",
+     "detail": ""
+    },
+    {
+     "sha": "8981806aae78d69f82720e8a86ab22a67d0ec7cf",
+     "date": "2026-12-09",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261209061557",
+   "date": "2026-12-09",
+   "sha": "eb6666e",
+   "subject": "the December run: its own 10 hPa model climate on the SPV chart",
+   "detail": "The ECMWF's December chart was drawn with the model's own HCMEAN curve missing - the anchors for the December init had never been fetched, so the chart had no model-climate line and its footer said so.",
+   "changes": [
+    {
+     "sha": "81e18008185f19ccffa816cc729b422e9986163c",
+     "date": "2026-12-09",
+     "subject": "the reopening's push carries the token, so the removal lands",
+     "detail": ""
+    },
+    {
+     "sha": "fffdb66d705b6de826578ca892102a0c7ef37532",
+     "date": "2026-12-09",
+     "subject": "the rebuild target says what it is",
+     "detail": ""
+    },
+    {
+     "sha": "1940f85f3cb819c76a046315ca4e94c029b69600",
+     "date": "2026-12-09",
+     "subject": "the model's own climate belongs to the init, not to a slot",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261209021017",
+   "date": "2026-12-09",
+   "sha": "6dff885",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b79cac609be6cc90f40684fd943ad7e7e999a903",
+     "date": "2026-12-09",
+     "subject": "the operational site: it reopens itself when the C3S guidance is all in",
+     "detail": "The owner's word (9 December 2026): 'After 12/10, we will reopen ops site once all C3S guidance comes in then'. The reopening is one script and the seasonal watcher runs it after every pass."
+    },
+    {
+     "sha": "8d0a6c797f5820ca17d9b69731fe055cdb504470",
+     "date": "2026-12-09",
+     "subject": "Merge branch 'main' of https://github.com/massachusettswx-weather/seasonal-graphics-dev",
+     "detail": ""
+    },
+    {
+     "sha": "56a13f142528ffcb220d3d3f8c1f8dc54ba3046e",
+     "date": "2026-12-09",
+     "subject": "the ECCC's card: the baseline declaration survives a rebuild",
+     "detail": "The card's caption said 'anomaly vs this model's own hindcast climate' while the map legend beside it - and the panel itself - said ERA5."
+    }
+   ]
+  },
+  {
+   "version": "20261209020958",
+   "date": "2026-12-09",
+   "sha": "8245d08",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-08 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261208222459",
+   "date": "2026-12-08",
+   "sha": "adec3d6",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "adec3d607d4b2acaff0f67de3865b892b39263f0",
+     "date": "2026-12-08",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261208222454",
+   "date": "2026-12-08",
+   "sha": "658d332",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261208162511",
    "date": "2026-12-08",
