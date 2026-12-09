@@ -152,6 +152,15 @@ NOAA_PRODUCTS = ("cfsv2", "sfsv1")
 # THE VERSION MATTERS TO A READER.  The v3.0 update changed the land
 # surface and the ocean parameterisations, so its numbers are not
 # directly comparable with an earlier beta's.
+# THE PRODUCTS WHOSE OWN PUBLISHER WRITES THEIR REGISTRY ENTRY.
+#
+# The EC46's, the EPS's and the GEFSv12's polar sections are drawn and
+# published by their own narrow jobs, and those jobs write their own
+# registry entry.  The general build must not put its own back over
+# theirs - so a repair that takes the remote's registry has to take
+# THEIR entries from the remote too.
+NARROW_POLAR = ("ec46", "eps", "gefsv12")
+
 SFS_NAME = "NOAA SFS Beta"
 # the experiment the current runs come from
 SFS_EXPERIMENT = "beta3"

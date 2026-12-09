@@ -1239,6 +1239,53 @@ def test_the_sfs_says_which_version_it_is():
               st.get("sfs_version"), init_info.sfs_version())
 
 
+def test_the_registry_merge_keeps_the_run_that_built_it():
+    """A REPAIR TAKES THE OTHER RUN'S ENTRY, AND KEEPS THIS ONE.
+
+    When the remote has moved under a publish, the repair takes the
+    remote's registry so that the OTHER job's entry survives - and then
+    merges the two, per model.
+
+    THE RULE: the newer init wins, and on a TIE the tree's does, because
+    the tree's entry is the one this run just built.  A run that changed
+    a card without changing its init - the SFS's name, which now carries
+    the version of the SFS it is showing - keeps its change.
+
+    AND THE MODELS WHOSE OWN PUBLISHER WRITES THE ENTRY - the EC46's,
+    the EPS's and the GEFSv12's - always come from the remote, so the
+    general build cannot put its own back over what they published.
+    """
+    print("== the registry merge keeps the run that built it")
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    try:
+        import merge_registry as M
+        import importlib
+        importlib.reload(M)
+    except Exception as e:                            # noqa: BLE001
+        check("the merge can be read", str(e)[:60], "")
+        return
+
+    mine = {"models": [{"id": "sfsv1", "name": "mine", "init": "2026-12"},
+                       {"id": "ecmwf-seas5", "name": "mine", "init": "2026-12"},
+                       {"id": "gefsv12", "name": "mine", "init": "2026-12-08"},
+                       {"id": "cmcc-sps4", "name": "mine", "init": "2026-11"}]}
+    theirs = {"models": [{"id": "sfsv1", "name": "theirs", "init": "2026-12"},
+                         {"id": "ecmwf-seas5", "name": "theirs", "init": "2026-12"},
+                         {"id": "gefsv12", "name": "theirs", "init": "2026-12-08"},
+                         {"id": "cmcc-sps4", "name": "theirs", "init": "2026-12"}]}
+    models, taken = M.merge(mine, theirs)
+    names = {m.get("id"): m.get("name") for m in models}
+    check("a tie keeps the tree's entry", names.get("sfsv1"), "mine")
+    check("a tie keeps the tree's entry for the other models too",
+          names.get("ecmwf-seas5"), "mine")
+    check("the narrow products' entries come from the remote",
+          names.get("gefsv12"), "theirs")
+    check("an older init still loses to a newer one",
+          names.get("cmcc-sps4"), "theirs")
+    check("the merge says what it took from where",
+          sorted(taken["mine"]), ["ecmwf-seas5", "sfsv1"])
+
+
 def main():
     test_the_calendar()
     test_the_hour_matters()
@@ -1262,6 +1309,7 @@ def main():
     test_the_reopening_waits_for_the_c3s_set()
     test_the_climate_belongs_to_the_init()
     test_the_sfs_says_which_version_it_is()
+    test_the_registry_merge_keeps_the_run_that_built_it()
     test_the_removal_is_published()
     test_the_ops_site_is_paused()
     test_the_renderers_have_their_names()

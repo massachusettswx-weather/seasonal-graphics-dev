@@ -86,6 +86,7 @@ site_paths () {
         /^docs\/data\/models(_public)?\.json$/ { print; next }
         /^docs\/[^/]+\.html$/                 { print; next }
         /^docs\/assets\/polar\/polar_(cap|sectors)_(ec46|eps|gefsv12)\.png$/ { print; next }
+        /^docs\/assets\/polar\/archive\//                    { print; next }
       '
 }
 
@@ -127,7 +128,8 @@ while [ "$attempt" -le "$ATTEMPTS" ]; do
     # December 2026, and the site's own card and its panels then
     # disagreed about the month.
     MINE="$(mktemp -d)"
-    for f in docs/data/models.json docs/data/models_public.json; do
+    for f in docs/data/models.json docs/data/models_public.json \
+             data/polar_charts_state.json; do
         if [ -f "$f" ]; then
             mkdir -p "$MINE/$(dirname "$f")"
             cp "$f" "$MINE/$f"
@@ -156,6 +158,29 @@ while [ "$attempt" -le "$ATTEMPTS" ]; do
             mv "$f.new" "$f"
         fi
     done
+    # THE CHART STATE IS MERGED TOO.  It says which run each published
+    # section was drawn from, and the narrow publishers write their own
+    # products' entries - so the remote's entries win for those, and
+    # the tree's for the ones this run drew.  Without it a repair
+    # commits the tree's older state, and the site publishes a card
+    # whose init and a section whose run are a day apart.
+    if [ -f "$MINE/data/polar_charts_state.json" ]; then
+        if git checkout FETCH_HEAD -- data/polar_charts_state.json 2>/dev/null; then
+            if ! python3 tools/merge_chart_state.py \
+                   "$MINE/data/polar_charts_state.json" \
+                   data/polar_charts_state.json \
+                   data/polar_charts_state.json.new; then
+                log "the chart state cannot be merged - the remote's is kept"
+                rm -f data/polar_charts_state.json.new
+            else
+                mv data/polar_charts_state.json.new data/polar_charts_state.json
+            fi
+        else
+            log "the remote's chart state cannot be taken - this run's is kept"
+            cp "$MINE/data/polar_charts_state.json" data/polar_charts_state.json
+        fi
+    fi
+
     rm -rf "$MINE"
 
     # the pages are rebuilt from that registry, so the site is coherent
