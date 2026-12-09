@@ -66,7 +66,7 @@ if [ -z "${SITE_URL:-}" ]; then
     export SITE_URL="https://${DEV_OWNER_NAME}.github.io/${DEV_REPO_NAME}/"
     export SITE_REPO_URL="https://github.com/${DEV_OWNER_NAME}/${DEV_REPO_NAME}"
     export SITE_DEV=1
-    log "the pages are rebuilt for the development copy"
+    log "the rebuild target is the development copy"
 fi
 
 # the files that two runs both write: the registry and the pages that
