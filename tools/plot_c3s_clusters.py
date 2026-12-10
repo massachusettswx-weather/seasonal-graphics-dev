@@ -36,7 +36,8 @@ sys.path.insert(0, HERE)
 
 from plot_snow_models import (setup_grid, draw_map, interp_to,   # noqa: E402
                               grid_axes, to_2d)
-from plot_500mb_clusters import cluster_day, follow, AREAS, AREA_NAMES  # noqa: E402
+from plot_500mb_clusters import (cluster_day, follow, AREAS,            # noqa: E402
+                                   AREA_NAMES, campaign_chart)
 from fetch_models import SYSTEMS                                  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
@@ -211,7 +212,8 @@ def draw_centre(tag, lead_month, area, k=2, outdir=OUT, mdir=None):
             fn = "%s_%s.png" % (stem, key)
             draw_map(fn, ttl, title0, field, X, Y, in_us, relief, states, provs,
                      countries, plt.get_cmap("BrBG"), norm, levels, cbar,
-                     credit=credit)
+                     credit=credit, unit="m",
+                     ticks=np.linspace(-lim, lim, 11).tolist())
             say("wrote %s" % os.path.basename(fn))
         out["%04d%02d" % ym] = {"members": len(members),
                                 "counts": [int((lab == j).sum()) for j in range(k)],
@@ -221,6 +223,21 @@ def draw_centre(tag, lead_month, area, k=2, outdir=OUT, mdir=None):
             json.dump({"tag": tag, "name": name, "centre": centre,
                        "system": system, "area": area, "by_month": out},
                       fh, indent=1)
+    # THE CAMPAIGN CHART: which camp each member is in, lead month by
+    # lead month.  The camps are followed, so a letter means the same
+    # thing in every month of the run.
+    if out:
+        months = sorted(out.keys())
+        grid = np.array([out[m]["labels"] for m in months]).T
+        camp = os.path.join(outdir, "c3s_clusters_%s_campaign.png" % tag)
+        campaign_chart(
+            camp, grid, k,
+            title="%s - the 500 mb scenarios, lead month by lead month" % name,
+            subtitle=("the %d members of the %s run, split by their 500 mb "
+                      "pattern over %s and followed from one lead month to "
+                      "the next" % (out[months[0]]["members"], name,
+                                    AREA_NAMES[area])))
+        say("wrote %s" % os.path.basename(camp))
     return out
 
 

@@ -637,7 +637,7 @@ def main():
 
 def draw_map(fname, title, subtitle, field, X, Y, in_us, relief, states, provs,
              countries, cmap, norm, levels, cbar_label, white_below=None,
-             prefix="", credit="", unit="in"):
+             prefix="", credit="", unit="in", ticks=None):
     plt.rcParams.update({"font.family": "DejaVu Sans"})
     xr = float(X.max() - X.min()); yr = float(Y.max() - Y.min())
     fig_w = 14.0
@@ -748,7 +748,8 @@ def draw_map(fname, title, subtitle, field, X, Y, in_us, relief, states, provs,
     cax = fig.add_axes([0.30, 0.56 / fig_h, 0.40, 0.16 / fig_h])
     cb = fig.colorbar(pc, cax=cax, boundaries=levels, spacing="uniform",
                       orientation="horizontal")
-    ticks = levels[::2].tolist() if len(levels) > 12 else levels.tolist()
+    if ticks is None:
+        ticks = levels[::2].tolist() if len(levels) > 12 else levels.tolist()
     cb.set_ticks(ticks)
     cb.ax.tick_params(labelsize=9.5, colors="#202020", length=3, width=0.8)
     cb.outline.set_edgecolor("#303030"); cb.outline.set_linewidth(1.0)

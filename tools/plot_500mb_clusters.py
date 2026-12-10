@@ -367,10 +367,12 @@ def campaign_chart(path, labels, ncamp=2, title="", subtitle=""):
         # in this camp.
         here = np.array([[1 if v == j else 0 for v in row] for row in labels])
         m = np.ma.masked_where(here == 0, np.ones(labels.shape, float))
-        # THE ROWS ARE PAINTED TOP DOWN: the colour grid's first row is
-        # drawn at the TOP of the plot, while the row labels count from
-        # the bottom - so the rows are turned over before they are drawn.
-        ax.pcolormesh(np.arange(nlead + 1), np.arange(nmem + 1), m[::-1],
+        # THE ROWS ARE DRAWN WITH THE DATA: the colour grid's first
+        # row is the first row of the axis - the bottom - which is where
+        # the letter of member 1 and the row label "m01" are.  Turning
+        # the rows over here painted every cell with the OTHER member's
+        # camp, which is what the picture showed.
+        ax.pcolormesh(np.arange(nlead + 1), np.arange(nmem + 1), m,
                       cmap=ListedColormap([cols[j % len(cols)]]),
                       edgecolors="white", linewidth=0.35, shading="flat")
     for i in range(nmem):
@@ -391,9 +393,9 @@ def campaign_chart(path, labels, ncamp=2, title="", subtitle=""):
     ax.set_ylabel("ensemble member", fontsize=10.5, color="#202020")
     for sp in ax.spines.values():
         sp.set_edgecolor("#303030")
-    fig.text(0.012, 1 - 0.50 / fig_h, title, fontsize=16, fontweight="bold",
+    fig.text(0.012, 1 - 0.42 / fig_h, title, fontsize=16, fontweight="bold",
              ha="left", va="center", color="#111111")
-    fig.text(0.012, 1 - 1.00 / fig_h, subtitle, fontsize=10.5, ha="left",
+    fig.text(0.012, 1 - 0.88 / fig_h, subtitle, fontsize=10.5, ha="left",
              va="center", color="#4a4a4a")
     fig.text(0.987, 0.022, "@Massachusettswx", fontsize=13, fontweight="bold",
              ha="right", va="bottom", color="#111111")
@@ -540,7 +542,8 @@ def main():
         fn = "%s_%s.png" % (stem, key)
         draw_map(fn, name, subtitle, on_grid(field), X, Y, in_us, relief, states,
                  provs, countries, plt.get_cmap("BrBG"), norm, levels, cbar,
-                 credit=credit, unit="m")
+                 credit=credit, unit="m",
+                 ticks=np.linspace(-lim, lim, 11).tolist())
         say("wrote %s" % os.path.basename(fn))
 
     camp = "%s_campaign.png" % stem
