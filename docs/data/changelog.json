@@ -1,10 +1,91 @@
 {
  "current": {
-  "version": "20261210032448",
-  "sha": "9115c41",
+  "version": "20261210091213",
+  "sha": "b2f5cb5",
   "date": "2026-12-10"
  },
  "entries": [
+  {
+   "version": "20261210085252",
+   "date": "2026-12-10",
+   "sha": "b2f5cb5",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210085226",
+   "date": "2026-12-10",
+   "sha": "8eacf5a",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-09 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210032508",
+   "date": "2026-12-10",
+   "sha": "1ab6d33",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "2d700ae68f89e5514ccc6f78618f0d1ce226cd1c",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "a8fd46340588266216f518c916f7918a2cc0b0c7",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "f781774d7acc8eafd5443ca99be5550c3b01bbb5",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "9082fb3ab972bfc184e617dd22fc2873bfd6f3a6",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "0e993f602621f45e8fb422e437344450145d7d6d",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "8718b45dcf8c499677d0e7db0cc11427f761a607",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "5ddde366830d702b48b2637f93bd17830f1f5782",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    },
+    {
+     "sha": "5408b3841a527f12934cdeec676fcc87ac332ad5",
+     "date": "2026-12-10",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261210032502",
+   "date": "2026-12-10",
+   "sha": "820aa78",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261210023613",
    "date": "2026-12-10",
