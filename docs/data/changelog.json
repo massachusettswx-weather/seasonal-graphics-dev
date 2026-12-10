@@ -1,10 +1,73 @@
 {
  "current": {
-  "version": "20261210012459",
-  "sha": "9a42b2f",
-  "date": "2026-12-09"
+  "version": "20261210032448",
+  "sha": "9115c41",
+  "date": "2026-12-10"
  },
  "entries": [
+  {
+   "version": "20261210023613",
+   "date": "2026-12-10",
+   "sha": "9115c41",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-08 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210022335",
+   "date": "2026-12-10",
+   "sha": "6537bbc",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210022315",
+   "date": "2026-12-10",
+   "sha": "2a79889",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-08 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210021246",
+   "date": "2026-12-10",
+   "sha": "fb2c30b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210021225",
+   "date": "2026-12-10",
+   "sha": "95eddf0",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-09 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261210012520",
+   "date": "2026-12-10",
+   "sha": "baefee2",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "baefee2cf1b25daa378efab1c0cb73566c623802",
+     "date": "2026-12-10",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261210012515",
+   "date": "2026-12-10",
+   "sha": "1ede88f",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261209232523",
    "date": "2026-12-09",
