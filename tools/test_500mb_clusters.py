@@ -111,5 +111,6 @@ if __name__ == "__main__":
     test_leads()
     test_split()
     test_follow()
+    test_init_parsing()
     print("%d failures" % len(FAILS))
     sys.exit(1 if FAILS else 0)
