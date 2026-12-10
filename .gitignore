@@ -52,6 +52,9 @@ data/models/*
 !data/models/*/
 data/models/*/*
 !data/models/*/u10_daily.npz
+# the ENSO indices: the plumes are drawn from them, and they are
+# small too (15 to 110 kB a centre)
+!data/models/*/enso.json
 # local site preview screenshots
 preview/
 

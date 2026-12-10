@@ -735,11 +735,44 @@ def main():
             reg["models"].append(published[tag])
             print("   the %s entry is its own publisher's and is kept" % tag)
 
+    # A MODEL WHOSE WORKING FILES ARE GONE KEEPS ITS PUBLISHED CHARTS.
+    #
+    # The snowfall, the SST and the daily wind are working files - they
+    # are gitignored, so a sandbox rebuild takes them - and a card must
+    # not lose its pictures because the file that draws them is gone.
+    # The same rule the 10 hPa panels and the polar charts already
+    # follow: a missing update never becomes an empty one, and a chart
+    # is only taken down when the model behind it is gone.
+    #
+    # It is the reason a card is on the site with November's pictures on
+    # it while the model's own init has moved on: the pictures are the
+    # ones that were published, and they are better than no pictures.
+    for entry in reg["models"]:
+        tag = entry["id"]
+        old_entry = published.get(tag) or {}
+        for key in ("months", "total", "spv", "enso"):
+            if not entry.get(key) and old_entry.get(key):
+                entry[key] = old_entry[key]
+                print("   the %s %s is the published one and is kept"
+                      % (tag, key))
+
     # attach the ENSO plume charts
     for entry in reg["models"]:
         tag = entry["id"]
         ed = enso.get(tag)
         if not ed:
+            # A CENTRE WHOSE INDICES ARE NOT ON DISK KEEPS ITS PUBLISHED
+            # PLUMES.  The indices are computed from the centre's SST, and
+            # the SST is a working file - a rebuild took it, and a plume
+            # must not be taken down because the file that draws it is
+            # gone.  The same rule as the polar charts: a missing update
+            # never becomes an empty one.
+            old_enso = (published.get(tag) or {}).get("enso")
+            if old_enso:
+                entry["enso"] = old_enso
+                entry["enso_ok"] = True
+                print("   the %s plumes are the published ones and are kept"
+                      % tag)
             continue
         order = ["Nino 3.4", "Nino 3", "Nino 4", "Nino 1+2"]
         lst = []
@@ -766,6 +799,15 @@ def main():
         tag = entry["id"]
         sd = spv.get(tag)
         if not sd:
+            # AND THE SAME FOR THE 10 hPa PANEL: the panel is drawn from
+            # the centre's daily series, which is a working file, and a
+            # panel that is on the site now is still real.  It is only
+            # taken down when the model behind it is gone.
+            old_spv = (published.get(tag) or {}).get("spv")
+            if old_spv:
+                entry["spv"] = old_spv
+                print("   the %s 10 hPa panel is the published one and is kept"
+                      % tag)
             continue
         entry["spv"] = {}
         # only the 60 deg N domain is published - the NH (0-90 deg N) option

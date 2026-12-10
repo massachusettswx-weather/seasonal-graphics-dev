@@ -609,6 +609,25 @@
    "target": "data/small_job.txt",
    "job": "cacaddd8-022a-40dd-a7f0-14e6df65a0f5",
    "note": "a job id kept from an earlier fetch"
+  },
+  {
+   "model": "tmp",
+   "target": "/tmp/probe_init.grib",
+   "job": "b8630c27-ab22-4b8c-9bdb-fd377860ece2",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-single-levels",
+   "request": {
+    "originating_centre": "ukmo",
+    "system": "610",
+    "variable": "snowfall",
+    "product_type": "monthly_mean",
+    "year": "2026",
+    "month": "12",
+    "leadtime_month": [
+     "1"
+    ],
+    "data_format": "grib"
+   }
   }
  ]
 }
