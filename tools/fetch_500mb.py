@@ -82,6 +82,11 @@ def current_init(tag):
     if not init or len(str(init)) < 6:
         return None
     init = str(init)
+    # the init is written as YYYY-MM by the monthly fetch, but some of the
+    # records carry the whole date - both are read here, because a request
+    # with the month "-1" is refused by the archive
+    if len(init) > 6 and init[4] == "-":
+        return "%s-%s" % (init[:4], init[5:7])
     return "%s-%s" % (init[:4], init[4:6])
 
 

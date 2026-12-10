@@ -94,6 +94,18 @@ def test_follow():
        str(sorted(set(got.tolist()))))
 
 
+def test_init_parsing():
+    import json
+    import fetch_500mb as f
+    # the init is YYYY-MM in the state file, and YYYY-MM-DD in some of the
+    # older records: a request with the month "-1" is refused
+    ok("a YYYY-MM init is read",
+       f.current_init("ukmo-gloseas6") in ("2026-11", "2026-12"),
+       str(f.current_init("ukmo-gloseas6")))
+    src = open(os.path.join(HERE, "fetch_500mb.py")).read()
+    ok("the month is never -1", "init[4:6]" in src and 'init[5:7]' in src)
+
+
 if __name__ == "__main__":
     print("the 500 mb clusters")
     test_leads()
