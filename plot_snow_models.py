@@ -637,7 +637,7 @@ def main():
 
 def draw_map(fname, title, subtitle, field, X, Y, in_us, relief, states, provs,
              countries, cmap, norm, levels, cbar_label, white_below=None,
-             prefix="", credit=""):
+             prefix="", credit="", unit="in"):
     plt.rcParams.update({"font.family": "DejaVu Sans"})
     xr = float(X.max() - X.min()); yr = float(Y.max() - Y.min())
     fig_w = 14.0
@@ -699,7 +699,8 @@ def draw_map(fname, title, subtitle, field, X, Y, in_us, relief, states, provs,
     vm = np.where(in_us, field, np.nan)
     stamp = ""
     if np.isfinite(vm).any():
-        stamp = "max %+.2f in   min %+.2f in" % (np.nanmax(vm), np.nanmin(vm))
+        stamp = "max %+.2f %s   min %+.2f %s" % (np.nanmax(vm), unit,
+                                                        np.nanmin(vm), unit)
     base_fs = 21.0
     trest = fig.text(0.013, 1 - 0.40 / fig_h, title, fontsize=base_fs,
                      fontweight="bold", ha="left", va="center", color="#111111")

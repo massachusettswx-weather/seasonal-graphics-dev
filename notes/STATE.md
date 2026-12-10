@@ -3600,3 +3600,85 @@ records the init - and the general build redraws the panels.  The tables
 then start at "December 2026".  The operational site stays dark until all
 six members of the C3S mean are on the new init and the mean is drawn from
 that complete set; the trigger says so on every run.
+
+## 10 DECEMBER 2026 - THE 500 mb SCENARIOS: THE OWNER'S PICTURE, AND THE TWO TRAPS IN THE DATA
+
+The owner's word (10 December 2026): "I would also like to explore doing
+500mb model clusters of all C3s guidance if possible similar to reference
+picture, but for our project. (DO NOT COPY)".  The reference is
+eastsideweather's "500 mb clusters": the ensemble mean and two scenarios
+side by side, the member counts in the title, and a note that the letters
+follow the camps from one lead to the next.
+
+What is built here is ours and not a copy: our own map, our own
+attribution, and the anomaly measured against each model's OWN climate
+rather than against ERA5, which is the rule this project follows
+everywhere.
+
+**THE SPLIT.**  The members do not spread out evenly - they spread out
+along a direction - so the split is made along the spread.  Each member's
+field is reduced to how it differs from the ensemble mean (the common
+signal is removed, or every member would sit in the same camp), every
+point is scaled to its own spread (or a deep trough would decide the
+split on its own), and the members are projected on the patterns that
+carry the spread.  The LEADING one splits them in two - the members
+above the middle of it are one camp, the members below are the other -
+and the split is then refined in the few dimensions that hold the spread.
+
+Splitting on the leading mode is what keeps the camps from collapsing.
+The first version of this tool picked the two members that were furthest
+apart in a space of several thousand points, and on several days it put
+all 31 members in one camp: 0 and 31.  A spread always has a direction,
+and the split has to be made along it.
+
+**THE TWO TRAPS IN THE DATA.**
+
+The first is the DAILY STORE'S LEAD AXIS.  The SFS's daily file holds a
+lead for every half day and fills only the 24-hour ones, so every other
+lead is the missing value.  The tool finds the filled leads by looking
+at the data, because assuming them shifts every day by one.  It is also
+not the same in the two stores: the FORECAST fills every other lead and
+the REFORECAST fills all of them, so the two are paired by the DAY they
+are - the first filled lead of each is the init day - and never by the
+raw index.
+
+That the even leads really are consecutive days was MEASURED, not
+assumed: the daily mean over the even leads of the November init
+correlates 0.95 with the November monthly mean of the same model and
+0.51 with the December one, and the late even leads match November
+rather than December.  A file with every other day missing would have
+matched December there.
+
+The second is the GEOGRAPHY OF THE LONGITUDES.  The store runs 0..359 and
+the map runs -180..179, so the data has to be moved with the axes and not
+just the axes with the data - or the field is silently shifted by 180
+degrees.
+
+**THE C3S VERSION.**  The same split, the same map and the same
+attribution, for every C3S centre: tools/fetch_500mb.py asks the archive
+for each centre's members' 500 mb height and for that model's own
+hindcast climate (the same dataset, the same system - the model's own
+climate, not ERA5's), and tools/plot_c3s_clusters.py draws the three
+panels per lead month and follows the camps from one lead month to the
+next by the overlap of their members.
+
+The archive gives the account only a couple of queue slots and two
+submitters simply fight over them, so the pull is wired into the WATCHER
+and runs after the rollover's own requests: the rollover is the site's
+critical path and it has the first claim on the slots.  The pull is
+idempotent - a centre whose fields are already on the disk is not asked
+for again - so it costs nothing on the passes where it is already done.
+
+**THE HOUSE PANELS ARE NOT TOUCHED.**  The min/max stamp in the corner
+of a map said "in" because every map on this site is in inches.  The
+500 mb height is in metres, so draw_map now takes the unit as an
+argument, and the default is still "in": the snowfall panels are
+byte-for-byte the same after the change (verified by re-rendering one and
+comparing the bytes).
+
+**WHAT THE CAMPAIGN CHART GOT WRONG TWICE.**  The letter grid was drawn
+with the members' rows upside down against the row labels, and the mask
+that paints one camp's cells was inverted, so every cell came out the
+camp's colour and not its own.  Both were found by checking the picture
+against the numbers behind it - the colours in the PNG against the labels
+in the JSON - rather than by looking at it.
