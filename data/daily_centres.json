@@ -4,7 +4,7 @@
   "centre": "cmcc",
   "system": 4,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -12,7 +12,7 @@
   "centre": "dwd",
   "system": 22,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -20,7 +20,7 @@
   "centre": "eccc",
   "system": 4,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -28,7 +28,7 @@
   "centre": "eccc",
   "system": 5,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -36,7 +36,7 @@
   "centre": "ukmo",
   "system": 610,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -44,7 +44,7 @@
   "centre": "meteo_france",
   "system": 9,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -52,7 +52,7 @@
   "centre": "jma",
   "system": 4,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  },
  {
@@ -60,7 +60,7 @@
   "centre": "bom",
   "system": 2,
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "n_days": 365
  }
 ]

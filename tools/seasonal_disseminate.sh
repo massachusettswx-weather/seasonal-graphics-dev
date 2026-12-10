@@ -159,6 +159,21 @@ if ! python3 -c "import requests, eccodes, xarray, cdsapi, netCDF4, scipy" \
 fi
 
 # ------------------------------------------------------------------
+# 0d. THE RESULTS THAT ARE ALREADY ON THE ARCHIVE ARE TAKEN BACK.
+#
+# The sandbox is rebuilt every hour or so and it takes the working
+# tree's data with it - and a request that was made just before a
+# rebuild has its RESULT waiting on the archive, which can be
+# downloaded again without a queue slot.  The queue is slow and shared
+# with every other user, so a result that is already paid for is not
+# asked for twice.
+#
+# It asks for NOTHING (--no-request): the re-submission belongs to the
+# fetch below, which knows which init a centre is really on.
+say "the results that are already on the archive"
+python3 -u tools/recover_jobs.py --no-request >>"$LOG" 2>&1 || true
+
+# ------------------------------------------------------------------
 # 0c. THE SNAPSHOT - THE INITS AS THEY ARE BEFORE THE FETCH.
 #
 # The watcher has to know WHICH CENTRES MOVED, because a centre whose
