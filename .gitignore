@@ -38,7 +38,20 @@ _*.sh
 _*.py
 
 # model fetch working dir (large GRIBs, re-fetchable)
-data/models/
+# The model data is bulky and re-fetchable - EXCEPT the daily 10 hPa
+# series, which is small (about 120 kB a centre) and which the 10 hPa
+# panels are drawn from.
+#
+# The ECMWF's own daily series already travels in git, for exactly this
+# reason: the sandbox is rebuilt every hour or so and it takes the
+# working tree's data with it, and getting the series back costs a
+# queue slot on the archive - which is the scarce thing during a
+# release.  With the series in git the 10 hPa panels can be drawn again
+# after a rebuild with no queue time at all.
+data/models/*
+!data/models/*/
+data/models/*/*
+!data/models/*/u10_daily.npz
 # local site preview screenshots
 preview/
 
