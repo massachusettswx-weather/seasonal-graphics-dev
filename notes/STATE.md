@@ -4048,3 +4048,31 @@ the archive and is picked up the same way: the adoption code takes the
 result of a job that finished while the pool was down, so a request is
 never lost to a rebuild.  The pool has to be started again after a
 rebuild, though - nothing restarts it by itself except the watcher.
+
+**THE ECCC's DECEMBER DATA IS NOT OUT IN THE ARCHIVE YET - IT IS DUE
+LATER TODAY.**  The requests are not stuck behind a queue: an ADMITTED
+request is served exactly when the centre publishes, and the
+measurement from the 10 December run says the JMA, the BoM and the two
+ECCC systems come out at about **16:00-17:30 UTC on the 11th** (the
+UKMO's probe on the 10th sat "accepted" from 17:05:33 to 19:52 - two
+hours and forty-seven minutes - and was served exactly when the
+archive published the UKMO's December data).  Our two ECCC snowfall
+requests were admitted at 04:30 and 04:51 and are parked the same way.
+So the mean, and the reopening of the operational site, follow the
+ECCC's publication - not the queue.
+
+**TWO SUBMITTERS, AND THE ACCOUNT'S THREE SLOTS BETWEEN THEM.**  The
+seasonal watcher runs in a sandbox of its own (the cron delivers it
+into a conversation of its own), and it could not see the pool: it
+answers "is the pool alive?" with ps, which shows only the processes of
+the sandbox the question is asked in.  So the watcher fetched the SAME
+centres itself, and every one of those requests came back refused -
+the account's slots were held by the pool's own requests.  The refused
+requests cost the account something: the archive's own protection
+measures warn about repeated submissions.  The pool now writes a
+heartbeat (data/_pool_alive.log, stamped every cycle) so that the
+account's one submitter is visible from anywhere - but the watcher
+must NOT use it to sit quiet, because **the data a pool downloads never
+travels**: the model's own files are not in git, so a watcher in
+another tree has to fetch its own copy or it has nothing to publish.
+The heartbeat is a record, not a lock.
