@@ -55,6 +55,14 @@ DATA = os.path.join(HERE, "data")
 MDIR = os.path.join(DATA, "models")
 STATE = os.path.join(DATA, "models_fetched.json")
 PENDING = os.path.join(DATA, "nov_pending.json")
+
+# THE POOL'S HEARTBEAT - a file on the shared volume, stamped every cycle.
+#
+# It is how a watcher in ANOTHER sandbox knows that the account's one
+# submitter is alive and working.  The name starts with an underscore
+# so that it matches the repository's scratch-file rules and is never
+# committed.
+HEARTBEAT = os.path.join(DATA, "_pool_alive.log")
 DAILY_STATE = os.path.join(DATA, "daily_jobs.json")
 
 # the init is never written down: it comes from init_info, which knows the
@@ -1383,6 +1391,26 @@ def run(c, steps, only=None, dry=False):
             print("   [pool] %d in flight: %s"
                   % (len(pool.live), ", ".join(v[0] for v in pool.live.values())),
                   flush=True)
+        # THE POOL'S HEARTBEAT.
+        #
+        # The watcher asks "is the pool alive?" before it fetches
+        # anything itself, and it used to answer with ps - which can
+        # only see the processes of the sandbox the question is asked
+        # in.  The watcher runs in a sandbox of its own, so it never saw
+        # this pool and fetched the SAME centres itself: every one of
+        # those requests came back refused, because the account's slots
+        # were already held by the pool's own requests.  The account was
+        # spending requests on duplicates.
+        #
+        # The heartbeat is a file on the shared volume, stamped every
+        # cycle, so a watcher in any sandbox can see a pool that is
+        # running in another one.
+        try:
+            with open(HEARTBEAT, "w") as f:
+                f.write("%.0f %d %s\n" % (time.time(), os.getpid(),
+                                           ",".join(v[0] for v in pool.live.values())))
+        except OSError:
+            pass
         if dry:
             break
         time.sleep(25)

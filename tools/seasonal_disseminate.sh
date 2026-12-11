@@ -205,6 +205,28 @@ python3 -u tools/seasonal_snapshot.py --take 2>&1 | tee -a "$LOG"
 #
 # The question is asked here, before the first branch that needs it.
 pool_alive() {
+    # THE HEARTBEAT FIRST, THEN THE PROCESS LIST.
+    #
+    # The pool writes a heartbeat file on the shared volume every cycle,
+    # and that is how a watcher in ANOTHER sandbox knows the account's
+    # one submitter is alive.  The process list cannot say it: it only
+    # shows the processes of the sandbox the question is asked in, and
+    # the watcher has a sandbox of its own.  So the watcher used to
+    # believe the pool was dead, fetched the same centres itself, and
+    # every one of those requests came back refused - the account was
+    # spending requests on duplicates of requests the pool had already
+    # made.
+    #
+    # A heartbeat that is more than three minutes old means the pool is
+    # gone: the sandbox is rebuilt about every hour and takes every
+    # background process with it, and the file does not.
+    local hb="$HERE/data/_pool_alive.log"
+    if [ -f "$hb" ]; then
+        local age=$(( $(date +%s) - $(stat -c %Y "$hb" 2>/dev/null || echo 0) ))
+        if [ "$age" -lt 180 ]; then
+            return 0
+        fi
+    fi
     ps -eo stat,cmd 2>/dev/null | grep -v "^Z" | grep -F "run_nov_queue.py" \
         | grep -v grep >/dev/null 2>&1
 }
