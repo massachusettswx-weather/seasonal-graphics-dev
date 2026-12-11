@@ -4036,3 +4036,15 @@ member, and so the reopening of the ops site), the December daily
 chunks), the JMA's and the BoM's December SST, and the December
 hindcast climate for the CMCC, the DWD and Meteo-France.  All of it is
 the same archive queue.
+
+**THE POOL DIES WITH THE SANDBOX; THE REQUESTS DO NOT.**  The rebuild
+at 05:38 took the pool process with it and the three requests it was
+holding went on holding: they stand in the archive's queue, not in our
+process, so nothing was lost by the kill.  The next pool reads
+data/nov_pending.json, finds the three job ids still accepted, and
+adopts them - 105, 84 and 128 minutes old, and still in line.  A
+request that completes while no pool is running goes to "successful" in
+the archive and is picked up the same way: the adoption code takes the
+result of a job that finished while the pool was down, so a request is
+never lost to a rebuild.  The pool has to be started again after a
+rebuild, though - nothing restarts it by itself except the watcher.
