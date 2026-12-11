@@ -15,14 +15,14 @@
  },
  {
   "tag": "cmcc-sps4",
-  "init": "2026-12",
+  "init": "2026-11",
   "name": "CMCC SPS4",
   "current": true,
   "manifest": "snowmap_cmcc-sps4.json"
  },
  {
   "tag": "dwd-gcfs2",
-  "init": "2026-12",
+  "init": "2026-11",
   "name": "DWD GCFS2.2",
   "current": true,
   "manifest": "snowmap_dwd-gcfs2.json"
@@ -50,7 +50,7 @@
  },
  {
   "tag": "meteo-france-s9",
-  "init": "2026-12",
+  "init": "2026-11",
   "name": "METFR System 9",
   "current": true,
   "manifest": "snowmap_meteo-france-s9.json"
@@ -64,24 +64,10 @@
  },
  {
   "tag": "ukmo-gloseas6",
-  "init": "2026-12",
+  "init": "2026-11",
   "name": "UKMO GloSeas6-GC5.1",
   "current": true,
   "manifest": "snowmap_ukmo-gloseas6.json"
- },
- {
-  "tag": "cmcc-sps4",
-  "init": "2026-11",
-  "name": "CMCC SPS4",
-  "current": false,
-  "manifest": "maps/cmcc-sps4/2026-11/snowmap_cmcc-sps4.json"
- },
- {
-  "tag": "dwd-gcfs2",
-  "init": "2026-11",
-  "name": "DWD GCFS2.2",
-  "current": false,
-  "manifest": "maps/dwd-gcfs2/2026-11/snowmap_dwd-gcfs2.json"
  },
  {
   "tag": "eccc-cansips",
@@ -105,24 +91,10 @@
   "manifest": "maps/ecmwf-seas5/2026-11/snowmap_ecmwf-seas5.json"
  },
  {
-  "tag": "meteo-france-s9",
-  "init": "2026-11",
-  "name": "METFR System 9",
-  "current": false,
-  "manifest": "maps/meteo-france-s9/2026-11/snowmap_meteo-france-s9.json"
- },
- {
   "tag": "sfsv1",
   "init": "2026-11",
   "name": "NOAA SFS Beta v3.0",
   "current": false,
   "manifest": "maps/sfsv1/2026-11/snowmap_sfsv1.json"
- },
- {
-  "tag": "ukmo-gloseas6",
-  "init": "2026-11",
-  "name": "UKMO GloSeas6-GC5.1",
-  "current": false,
-  "manifest": "maps/ukmo-gloseas6/2026-11/snowmap_ukmo-gloseas6.json"
  }
 ]
