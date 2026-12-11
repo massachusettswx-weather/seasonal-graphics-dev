@@ -1,43 +1,17 @@
 {
  "current": {
-  "version": "20261211004329",
-  "sha": "21a0350",
-  "date": "2026-12-10"
+  "version": "20261211004547",
+  "sha": "a86712a",
+  "date": "2026-12-11"
  },
  "entries": [
   {
-   "version": "20261211004329",
+   "version": "20261211004503",
    "date": "2026-12-11",
-   "sha": "",
-   "subject": "the seasonal: the December init",
+   "sha": "a86712a",
+   "subject": "the site moves again: a half-moved card is held, not mixed, and the update log lists the version being published",
    "detail": "",
-   "changes": [
-    {
-     "sha": "cd651b741352d5a0a3934b2e9d9cc4de3383d5f8",
-     "date": "2026-12-10",
-     "subject": "the 500 mb scenarios: the members split into camps, on the house map",
-     "detail": ""
-    },
-    {
-     "sha": "21ede9a2a34134edb26c4cc5cde06734ba59f3dd",
-     "date": "2026-12-10",
-     "subject": "the 500 mb puller: the init is YYYY-MM, not YYYYMM",
-     "detail": ""
-    },
-    {
-     "sha": "3cf831c2ab4b993fb9a4b04cb4eacd487585ad39",
-     "date": "2026-12-10",
-     "subject": "the 500 mb tests: the init is read, not guessed",
-     "detail": ""
-    },
-    {
-     "sha": "21a03503c3beaf2429aceb9232c503015694c960",
-     "date": "2026-12-10",
-     "subject": "the 500 mb campaigns: the colours were painted against the letters, and the bar lost its top tick",
-     "detail": ""
-    }
-   ],
-   "current": true
+   "changes": []
   },
   {
    "version": "20261210210109",

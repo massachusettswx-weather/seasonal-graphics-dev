@@ -99,16 +99,16 @@
  },
  "SPV_ukmo-gloseas6_60N.png": {
   "model": "UKMO GloSeas6-GC5.1",
-  "model_end": "2027-05-04",
-  "axis_end": "2027-05-05",
-  "over_days": 1.0,
+  "model_end": "2027-05-31",
+  "axis_end": "2027-05-31",
+  "over_days": 0.0,
   "file": "SPV_ukmo-gloseas6_60N.png"
  },
  "SPV_ukmo-gloseas6_NH.png": {
   "model": "UKMO GloSeas6-GC5.1",
-  "model_end": "2027-05-04",
-  "axis_end": "2027-05-05",
-  "over_days": 1.0,
+  "model_end": "2027-05-31",
+  "axis_end": "2027-05-31",
+  "over_days": 0.0,
   "file": "SPV_ukmo-gloseas6_NH.png"
  }
 }
