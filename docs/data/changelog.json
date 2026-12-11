@@ -1,10 +1,33 @@
 {
  "current": {
-  "version": "20261211004547",
-  "sha": "a86712a",
+  "version": "20261211004950",
+  "sha": "2c628ce",
   "date": "2026-12-11"
  },
  "entries": [
+  {
+   "version": "20261211004619",
+   "date": "2026-12-11",
+   "sha": "2c628ce",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "2c628ce1449298ed09b316a90a2e46fc6641a44c",
+     "date": "2026-12-11",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261211004610",
+   "date": "2026-12-11",
+   "sha": "066ae72",
+   "subject": "the December init: the centres still on November are held, and the plumes are current",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261211004503",
    "date": "2026-12-11",
