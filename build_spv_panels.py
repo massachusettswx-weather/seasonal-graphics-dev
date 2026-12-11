@@ -21,7 +21,7 @@ that date), so the model trace and the ERA5 climatology line - which is also a
 usage: python3 build_spv_panels.py
 """
 import glob
-import os, sys, json, collections, calendar
+import os, sys, json, collections, calendar, shutil
 import numpy as np
 from datetime import datetime, timedelta, date
 
@@ -335,26 +335,107 @@ POOLED_INTO = init_info.POOLED_INTO
 
 KIND_FILE = os.path.join(DATA, "spv_panel_kind.json")
 
+# THE ASSETS FOLDER - where the published panels are.
+#
+# The panel that is ON the site lives in docs/assets/spv, and it is the
+# one that is kept when the working file behind it is gone: a published
+# chart is not taken down because a working file is missing.
+ASSETS = os.path.join(HERE, "docs", "assets")
+
+
+# WHAT IS PUBLISHED FOR A CENTRE.
+#
+# Not only a picture: a KIND (a daily series or a monthly one) and an
+# INIT (the run the chart was drawn from).  Both are written when the
+# panel is drawn, so the next render knows whether the chart on the site
+# is a daily one - and so the card can say which run it is showing while
+# the new one is still queued at the archive.
+def panel_info(tag):
+    """-> {"kind": "daily"|"monthly", "init": ..., "members": ..., "days": ...}"""
+    if os.path.exists(KIND_FILE):
+        try:
+            v = json.load(open(KIND_FILE)).get(tag)
+            if isinstance(v, dict):
+                return v
+            if v:
+                return {"kind": v}
+        except Exception:
+            pass
+    return {}
+
 
 def panel_kind(tag):
     """-> "daily" or "monthly" for the panel that is published for a centre."""
-    p = os.path.join(DATA, "spv_panel_kind.json")
-    if os.path.exists(p):
-        try:
-            return json.load(open(p)).get(tag)
-        except Exception:
-            return None
-    return None
+    return panel_info(tag).get("kind")
+
+
+def set_panel_info(tag, kind, **kw):
+    try:
+        d = json.load(open(KIND_FILE)) if os.path.exists(KIND_FILE) else {}
+    except Exception:
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+    info = d.get(tag)
+    if not isinstance(info, dict):
+        info = {"kind": info} if info else {}
+    info["kind"] = kind
+    info.update(kw)
+    d[tag] = info
+    json.dump(d, open(KIND_FILE, "w"), indent=1)
 
 
 def set_panel_kind(tag, kind):
-    p = os.path.join(DATA, "spv_panel_kind.json")
-    d = json.load(open(p)) if os.path.exists(p) else {}
-    d[tag] = kind
-    json.dump(d, open(p, "w"), indent=1)
+    set_panel_info(tag, kind)
+
+
+def series_complete(tag, ndays):
+    """-> True when a daily series covers the centre's own whole run.
+
+    A PARTIAL RUN NEVER REPLACES A COMPLETE SERIES.  The daily series
+    arrives in chunks, so a centre whose new series has one chunk of
+    three on disk has a chart of a third of its run - and that must not
+    be published in place of the complete series that is already there.
+
+    The archive serves the system's own run length, which for some
+    systems is a few days short of the window that was asked for, so a
+    small slack is allowed.
+    """
+    want = init_info.DAILY_DAYS.get(tag)
+    if not want:
+        return True
+    return ndays >= want - init_info.DAILY_SLACK
+
+
+def keep_published_panel(tag):
+    """Put the published daily panel back into the working tree.
+
+    The working copy is what the site is built from, so a panel that is
+    kept has to be in it - and it has to be the PUBLISHED one, not the
+    monthly fallback that was drawn in its place.
+    """
+    for dom in ("60N", "NH"):
+        for suffix in (".png", "_table.json"):
+            fn = "SPV_%s_%s%s" % (tag, dom, suffix)
+            src = os.path.join(ASSETS, "spv", fn)
+            dst = os.path.join(OUT, fn)
+            if not os.path.exists(src):
+                continue
+            if os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src):
+                continue
+            shutil.copyfile(src, dst)
+            print("   kept the published %s panel for %s (%s)"
+                  % (dom, tag, fn), flush=True)
 
 
 def build_one(tag, name, init):
+        # THE CARD'S OWN INIT.
+        #
+        # The chart has to be from the same run as the card: a card that
+        # is on the December init with a November chart on it is a card
+        # with two months at once.  The init the chart is drawn from
+        # comes from its data, and this is what it has to agree with.
+        card_init = init
         if tag == "ecmwf-seas5" and seas5_daily_file("daily"):
             build_ecmwf_daily(name, init)
             return
@@ -383,8 +464,20 @@ def build_one(tag, name, init):
             # the whole ensemble.  The monthly series is used instead.
             nmem_d = len(members) if hasattr(members, "__len__") else 0
             if nmem_d < 10:
-                print("   %s: the daily series has only %d members - using "
-                      "the monthly wind instead" % (tag, nmem_d), flush=True)
+                print("   %s: the daily series has only %d members - it is "
+                      "not a series" % (tag, nmem_d), flush=True)
+                npz = None
+            elif not series_complete(tag, len(dates)):
+                # A PARTIAL RUN NEVER REPLACES A COMPLETE SERIES.
+                #
+                # The daily series comes in chunks.  A centre whose new
+                # series has one chunk of three on disk would be published
+                # with a chart of a third of its run, in place of the
+                # complete series that is already on the site.
+                print("   %s: the daily series has %d days of the %d its "
+                      "run covers - it is not the whole run yet"
+                      % (tag, len(dates),
+                         init_info.DAILY_DAYS.get(tag, len(dates))), flush=True)
                 npz = None
         if npz and os.path.exists(npz):
             dates, m60, mnh, members, m = load_npz(npz)
@@ -395,27 +488,33 @@ def build_one(tag, name, init):
             # seasonal run is the init month.
             dinit = "%04d-%02d" % (times[0].year, times[0].month)
             render_daily(tag, name, dinit, times, m60, mnh, "daily", src=src)
-            set_panel_kind(tag, "daily")
+            set_panel_info(tag, "daily", init=dinit,
+                           members=len(members) if hasattr(members, "__len__")
+                           else 0, days=len(times))
             return
 
-        # monthly fallback - but only when there is nothing published yet.
-        # A centre whose daily series has not been re-pulled keeps the daily
-        # panel it already has; the monthly fallback would be a step back.
+        # A PUBLISHED DAILY PANEL IS KEPT UNTIL THE NEW SERIES IS WHOLE.
+        #
+        # A published chart is not taken down because a working file is
+        # missing.  When a centre moves to a new init the daily series of
+        # the old one is cleared away, and until the new one comes down
+        # there is nothing to draw a daily panel from - but the DAILY
+        # panel that is on the site is still the right chart, and the
+        # monthly fallback would take it down and put six points in its
+        # place.
+        #
+        # So the published panel stays until the new daily series is
+        # whole, and the card says which run it is showing.
+        info = panel_info(tag)
         pub = os.path.join(OUT, "SPV_%s_60N.png" % tag)
-        if os.path.exists(pub) and panel_kind(tag) == "daily":
-            # keep the published daily panel only if the daily series behind
-            # it is usable - a couple of members is not an ensemble
-            npz0 = os.path.join(wdir, "u10_daily.npz")
-            nmem0 = 0
-            if os.path.exists(npz0):
-                try:
-                    nmem0 = len(load_npz(npz0)[3])
-                except Exception:
-                    nmem0 = 0
-            if nmem0 >= 10:
-                print("keep the published daily panel for %s (no daily series "
-                      "yet)" % tag, flush=True)
-                return
+        published = os.path.join(ASSETS, "spv", "SPV_%s_60N.png" % tag)
+        if info.get("kind") == "daily" and (os.path.exists(pub) or
+                                            os.path.exists(published)):
+            keep_published_panel(tag)
+            print("   %s: the published daily panel is kept (it is the %s "
+                  "run; the new daily series is not down yet)"
+                  % (tag, info.get("init") or "previous"), flush=True)
+            return
 
         ug = os.path.join(wdir, "u10_monthly.grib")
         if not os.path.exists(ug):
@@ -439,7 +538,21 @@ def build_one(tag, name, init):
         # that claims November
         init = "%04d-%02d" % (rep[0].year, rep[0].month)
 
-        set_panel_kind(tag, "monthly")
+        # THE WIND MUST BE ON THE CARD'S INIT.
+        #
+        # The BoM's and the JMA's December wind arrived before their
+        # December sea surface temperature, and a card that is on the
+        # November init with a December chart on it is a card with two
+        # months at once.  So the published chart is kept and the card
+        # waits, whole, until the rest of the centre has moved.
+        if card_init and init != card_init:
+            keep_published_panel(tag)
+            print("   %s: the wind on disk is the %s run and the card is on "
+                  "%s - the published panel is kept"
+                  % (tag, init, card_init), flush=True)
+            return
+
+        set_panel_info(tag, "monthly", init=init)
         for dom, idx, key in (("60", 0, "60N"), ("NH", 1, "NH")):
             arr = np.full((nmem, len(dates)), np.nan)
             for j, d in enumerate(dates):

@@ -1,10 +1,37 @@
 {
  "ecmwf-seas5": "daily",
- "cmcc-sps4": "daily",
- "dwd-gcfs2": "daily",
- "ukmo-gloseas6": "monthly",
- "meteo-france-s9": "daily",
- "eccc-cansips": "monthly",
- "bom-access-s2": "monthly",
- "jma-jra3": "monthly"
+ "cmcc-sps4": {
+  "kind": "daily",
+  "init": "2026-11",
+  "members": 50,
+  "days": 184
+ },
+ "dwd-gcfs2": {
+  "kind": "daily",
+  "init": "2026-11",
+  "members": 50,
+  "days": 181
+ },
+ "ukmo-gloseas6": {
+  "kind": "monthly",
+  "init": "2026-12"
+ },
+ "meteo-france-s9": {
+  "kind": "daily",
+  "init": "2026-11",
+  "members": 51,
+  "days": 212
+ },
+ "eccc-cansips": {
+  "kind": "monthly",
+  "init": "2026-11"
+ },
+ "bom-access-s2": {
+  "kind": "monthly",
+  "init": "2026-11"
+ },
+ "jma-jra3": {
+  "kind": "monthly",
+  "init": "2026-11"
+ }
 }

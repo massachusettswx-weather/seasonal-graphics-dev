@@ -190,6 +190,21 @@ def main():
             continue
         models[tag] = products(tag)
 
+    # THE TWO ECCC SOURCES ARE NOT CARDS.
+    #
+    # They are the systems the archive's pooled canSIPS is built from,
+    # and the site shows the POOLED member (the mean's ECCC member) and
+    # the ECCC's own card.  Neither of those is the source: a source
+    # whose own fields have moved on ahead of the others is a fact about
+    # the archive, not a fault on the site - and the pooled member, which
+    # IS what the site shows, is checked in its own right.
+    #
+    # Before this was said, the ECCC's December wind - which arrived
+    # before its December snowfall - stopped the whole site from going
+    # out, for a card that nobody sees.
+    for tag in init_info.POOLED_SOURCES:
+        models.pop(tag, None)
+
     # the registry that is published
     reg = {}
     reg_note = {}

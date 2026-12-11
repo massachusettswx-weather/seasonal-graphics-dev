@@ -159,21 +159,65 @@ def merge_ext(dst, paths):
 
 
 def build_into(d, srcs, wind=True):
-    """The pooled product, written into one directory."""
-    os.makedirs(d, exist_ok=True)
+    """The pooled product, written into one directory.
 
-    # the forecast and the climate: one file holding every member
-    for name in ("snowfall_monthly", "snowfall_hindcast"):
-        ps = [os.path.join(s, name + ".grib") for s in srcs]
-        if not all(os.path.exists(p) for p in ps):
-            log("%s: not all the source files are there" % name)
-            continue
-        concat_grib(os.path.join(d, name + ".grib"), ps)
-        log("%s: the two systems' members in one file" % name)
+    ONLY THE FILES OF THE MEMBER'S OWN INIT ARE POOLED.
+
+    The two ECCC systems do not move together: the archive's wind for
+    them can be on the new init while their snowfall is still on the
+    old one.  A pooled member that took one field from each month would
+    be a mixed set, and the rule is that the mean is never drawn from a
+    mixed set - so the file that is on another init is left out, and the
+    member waits whole until the rest of the ECCC has moved.
+    """
+    os.makedirs(d, exist_ok=True)
+    want = src_init()
+
+    def on_init(path, kind):
+        """-> True when the file belongs to the member's own init."""
+        try:
+            if kind == "grib":
+                from audit_inits import grib_init
+                got = grib_init(path)
+            elif kind == "npz":
+                from audit_inits import npz_init
+                got = npz_init(path)
+            elif kind == "json":
+                from audit_inits import json_init
+                got = json_init(path)
+            else:
+                return True          # the hindcast does not change
+        except Exception:
+            return True
+        if not got:
+            return True              # an unreadable file is not a fault
+        if got != want:
+            log("%s: %s is on %s, not on %s - left out of the pooled member"
+                % (os.path.basename(path), os.path.basename(path), got, want))
+            return False
+        return True
+
+    # the forecast: one file holding every member
+    ps = [os.path.join(s, "snowfall_monthly.grib") for s in srcs]
+    if not all(os.path.exists(p) for p in ps):
+        log("snowfall_monthly: not all the source files are there")
+    elif not all(on_init(p, "grib") for p in ps):
+        log("snowfall_monthly: a source is on another init - not pooled")
+    else:
+        concat_grib(os.path.join(d, "snowfall_monthly.grib"), ps)
+        log("snowfall_monthly: the two systems' members in one file")
+
+    # the hindcast climate: it does not change between the inits, so it
+    # is pooled whatever init the sources are on
+    ps = [os.path.join(s, "snowfall_hindcast.grib") for s in srcs]
+    if all(os.path.exists(p) for p in ps):
+        concat_grib(os.path.join(d, "snowfall_hindcast.grib"), ps)
+        log("snowfall_hindcast: the two systems' climate in one file")
 
     # the lead month past the sixth, when both systems have it
     ps = [os.path.join(s, "snowfall_ext.npz") for s in srcs]
-    if all(os.path.exists(p) for p in ps):
+    if all(os.path.exists(p) for p in ps) and \
+            all(on_init(p, "npz") for p in ps):
         try:
             if merge_ext(os.path.join(d, "snowfall_ext.npz"), ps):
                 log("snowfall_ext: the two systems' accumulations pooled")
@@ -182,7 +226,8 @@ def build_into(d, srcs, wind=True):
 
     # the daily wind
     ps = [os.path.join(s, "u10_daily.npz") for s in srcs]
-    if all(os.path.exists(p) for p in ps):
+    if all(os.path.exists(p) for p in ps) and \
+            all(on_init(p, "npz") for p in ps):
         ok, n = merge_u10(os.path.join(d, "u10_daily.npz"), ps)
         if ok:
             log("u10_daily: %d member traces pooled" % n)
@@ -193,13 +238,15 @@ def build_into(d, srcs, wind=True):
     # product carries no upper-air field at all, so the card's 10 hPa
     # panel is this product, read from here (init_info.WIND_SOURCE).
     ps = [os.path.join(s, "u10_monthly.grib") for s in srcs]
-    if wind and all(os.path.exists(p) for p in ps):
+    if wind and all(os.path.exists(p) for p in ps) and \
+            all(on_init(p, "grib") for p in ps):
         concat_grib(os.path.join(d, "u10_monthly.grib"), ps)
         log("u10_monthly: the two systems' upper air in one file")
 
     # the ENSO plume
     ps = [os.path.join(s, "enso.json") for s in srcs]
-    if all(os.path.exists(p) for p in ps):
+    if all(os.path.exists(p) for p in ps) and \
+            all(on_init(p, "json") for p in ps):
         ok, n = merge_enso(os.path.join(d, "enso.json"), ps)
         if ok:
             log("enso: %d members pooled over %d months"
@@ -207,7 +254,8 @@ def build_into(d, srcs, wind=True):
 
     # the sea surface temperature the plume is built on
     ps = [os.path.join(s, "sst_monthly.grib") for s in srcs]
-    if all(os.path.exists(p) for p in ps):
+    if all(os.path.exists(p) for p in ps) and \
+            all(on_init(p, "grib") for p in ps):
         concat_grib(os.path.join(d, "sst_monthly.grib"), ps)
 
     # the member count, for the registration

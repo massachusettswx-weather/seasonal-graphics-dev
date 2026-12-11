@@ -886,6 +886,65 @@ def main():
             entry["enso"] = lst
             entry["enso_ok"] = True
 
+    # A CARD THAT IS HALF MOVED IS HELD, NOT MIXED - THE CARDS WITH NO
+    # SNOWFALL PANEL.
+    #
+    # The cards that carry a snowfall panel are held above, when their
+    # own products are on two inits.  The cards that do not - the BoM
+    # and the JMA, which publish no snowfall at all - are held here, for
+    # the same reason: their wind has moved on and the series that go
+    # with it have not, and a card with two months at once is not
+    # published.
+    #
+    # The card keeps the published one, whole, and says why.  When the
+    # missing series arrives the card moves, in one step, to the new
+    # init - the same as any other update.
+    if product_inits is not None:
+        remote = remote_entries()
+        for i, entry in enumerate(list(reg["models"])):
+            tag = entry["id"]
+            if entry.get("held") or tag in POOLED_INTO or tag in MEMBER_ONLY:
+                continue
+            uniq = sorted({v for v in (product_inits(tag) or {}).values() if v})
+            if len(uniq) < 2:
+                continue
+            pub = remote.get(tag)
+            if pub is None:
+                continue
+            held = dict(pub)
+            held["held"] = True
+            why = ("Held at the %s init: the %s monthly fields are in and the "
+                   "series that go with them are not, so the card waits "
+                   "rather than showing two months at once."
+                   % (init_text(held.get("init")), init_text(uniq[-1])))
+            base_note = re.sub(HELD_NOTE_RE, "", pub.get("note") or "").strip()
+            held["note"] = ((base_note + " ") if base_note else "") + why
+            reg["models"][i] = held
+            print("   the %s card is HELD at %s (its own products are on %s)"
+                  % (tag, held.get("init"), ", ".join(uniq)))
+
+    # THE 10 hPa PANEL'S OWN RECORD.
+    #
+    # What is published for a centre is a KIND (a daily series or a
+    # monthly one) and an INIT (the run the chart was drawn from).  The
+    # panel builder writes it, and the card reads it: while a centre's
+    # new daily series is queued at the archive, the panel on the site is
+    # still the previous run's - which is the right chart, and taking it
+    # down for a monthly one would be a step back - but the card has to
+    # say which run it is showing.
+    def panel_record(tag):
+        # the record lives in the repo's data folder, not in the site's
+        p = os.path.join(HERE, "data", "spv_panel_kind.json")
+        if not os.path.exists(p):
+            return {}
+        try:
+            v = json.load(open(p)).get(tag)
+        except Exception:
+            return {}
+        if isinstance(v, dict):
+            return v
+        return {"kind": v} if v else {}
+
     # attach the SPV panels
     for entry in reg["models"]:
         tag = entry["id"]
@@ -917,7 +976,30 @@ def main():
                               else "Northern Hemisphere")}
             if "tbl" in d:
                 info["table"] = json.load(open(os.path.join(OUT, d["tbl"])))
+                # the table is published with the chart: when a chart is
+                # kept because the series behind it has not come down, the
+                # table that goes with it is kept as well
+                shutil.copyfile(os.path.join(OUT, d["tbl"]),
+                                os.path.join(SPVDIR, d["tbl"]))
             entry["spv"]["60" if dom == "60N" else "NH"] = info
+        # THE CARD SAYS WHICH RUN THE 10 hPa PANEL IS FROM.
+        #
+        # The panel keeps its own init: a daily chart is drawn from a
+        # daily series, and the new series of a centre that has just
+        # moved is still queued at the archive.  So the published daily
+        # panel stays up - a monthly fallback in its place would be a
+        # step back - and the card says, in words, that the chart is the
+        # previous run's.
+        pinfo = panel_record(tag)
+        if pinfo.get("kind") == "daily" and pinfo.get("init"):
+            pinit = pinfo["init"]
+            cinit = entry.get("init") or ""
+            if cinit and pinit != cinit:
+                entry["note"] = (
+                    (entry.get("note") or "").rstrip() + " " +
+                    "The 10 hPa panel is the %s run; the %s daily series is "
+                    "still queued at the archive."
+                    % (init_text(pinit), init_text(cinit)))
 
     # the polar-cap time-height sections
     POLARDIR = os.path.join(ASSETS, "polar")

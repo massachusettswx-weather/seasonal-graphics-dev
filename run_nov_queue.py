@@ -71,7 +71,7 @@ DS_ORIGINAL_PL = "seasonal-original-pressure-levels"
 # How many requests to hold at once.  Measured: two is what the account
 # gets, and a third is usually refused - but the ceiling drifts, so the
 # pool also tries for a third when it can.
-POOL_SIZE = 2
+POOL_SIZE = 3
 
 # The gap between two submissions, and how long to wait before asking
 # again after a refusal.
@@ -107,15 +107,13 @@ NO_DATA_WAIT = 2 * 3600
 STUCK_S = 60 * 60
 
 # The daily wind comes in 72-day chunks: that size completes, larger ones
-# are refused.
-DAILY_CHUNK = 72
-
-# The archive answers a sub-daily request with a capped amount of data, so
-# a centre with a big ensemble gets a short chunk: the UKMO's 60-member
-# 72-day request came back with two members and the JMA's 155-member
-# request with five, while the 50-member CMCC request came back whole.
-# The centres that hit the cap are asked for fewer days at a time.
-DAILY_CHUNK_LEN = {"ukmo-gloseas6": 36, "jma-jra3": 12, "bom-access-s2": 24}
+# are refused, and a centre with a big ensemble is served a short answer
+# and is asked for fewer days at a time.  The numbers live in init_info,
+# because the SPV panel builder needs the same ones: a daily series that
+# covers only part of a centre's run must not replace the complete one
+# that is published.
+DAILY_CHUNK = init_info.DAILY_CHUNK
+DAILY_CHUNK_LEN = init_info.DAILY_CHUNK_LEN
 
 
 def chunk_len(tag):
@@ -123,11 +121,7 @@ def chunk_len(tag):
     return DAILY_CHUNK_LEN.get(tag, DAILY_CHUNK)
 
 # How many days each centre's daily series covers - its own forecast range.
-DAILY_DAYS = {
-    "ecmwf-seas5": 215, "ukmo-gloseas6": 215, "eccc-canesm5": 214,
-    "eccc-gem5": 214, "cmcc-sps4": 184, "dwd-gcfs2": 184,
-    "meteo-france-s9": 215, "jma-jra3": 215, "bom-access-s2": 215,
-}
+DAILY_DAYS = init_info.DAILY_DAYS
 
 # How far past the sixth lead month each centre actually runs.  These are
 # the systems' own published ranges: the ECMWF and the UKMO to 215 days,
@@ -205,9 +199,16 @@ def monthly_steps():
     # updated.  The centres that are RELEASED come first: a request for a
     # centre that has not staged its init is a request that waits for
     # hours, and it would hold a slot the released centres need.
-    for tag in ("ecmwf-seas5", "ukmo-gloseas6", "cmcc-sps4", "dwd-gcfs2",
-                "meteo-france-s9", "jma-jra3", "bom-access-s2",
-                "eccc-gem5", "eccc-canesm5"):
+    # The ECCC COMES FIRST (11 December 2026).
+    #
+    # The ECCC is the multi-model mean's last member: the mean is never
+    # drawn from a mixed set, so the mean - and with it the reopening of
+    # the ops site - waits for the ECCC's own December data.  A slot is
+    # worth more to the ECCC than to the JMA or the BoM, whose cards can
+    # wait a day.
+    for tag in ("eccc-gem5", "eccc-canesm5",
+                "ecmwf-seas5", "ukmo-gloseas6", "cmcc-sps4", "dwd-gcfs2",
+                "meteo-france-s9", "jma-jra3", "bom-access-s2"):
         out.append(("sst:" + tag, tag, "sst"))
     return out
 
@@ -737,11 +738,23 @@ def daily_best_members(tag):
 
 
 def daily_done():
-    """-> {tag: set(chunk)} already decoded."""
+    """-> {(tag, init): set(chunk)} already decoded.
+
+    THE INIT IS PART OF THE ANSWER.  A chunk index is not an init: the
+    CMCC's chunk 0 of the November init and its chunk 0 of the December
+    init are different days, and the daily series is merged member by
+    member - so a November chunk counted as "done" stops the December
+    one from ever being asked for, the series never moves, and the 10 hPa
+    panel falls back to the monthly wind and stops being a daily chart.
+    That is exactly what happened on 11 December 2026: the December
+    init's monthly fields were on the disk and the daily series was
+    still the November one, and the pool said the chunks were decoded.
+    """
     out = {}
     for j in daily_state()["jobs"]:
         if j.get("status") == "decoded":
-            out.setdefault(j["tag"], set()).add(j.get("chunk", 0))
+            out.setdefault((j.get("tag"), j.get("init")), set()).add(
+                j.get("chunk", 0))
     return out
 
 
@@ -1306,18 +1319,28 @@ def run(c, steps, only=None, dry=False):
                 # a daily chunk that is already decoded is not asked for
                 if kind == "u10d":
                     k = int(step.rsplit(":", 1)[1])
-                    if k in done.get(tag, ()):
+                    if k in done.get((tag, centre_init(tag)), ()):
                         continue
                     # a centre the sub-daily product does not serve in full
                     # is given up on, so its chunks are not asked for again
                     if daily_given_up(tag):
                         continue
-                    # finish one centre before starting the next
-                    n = DAILY_DAYS.get(tag, 215)
-                    cl = chunk_len(tag)
-                    nch = (n + cl - 1) // cl
-                    if any((kk not in done.get(tag, ()))
-                           for kk in range(nch) if kk < k):
+                    # ONE CHUNK PER CENTRE IN FLIGHT.
+                    #
+                    # The rule used to be "finish one centre before the
+                    # next is started".  That was right when the archive
+                    # served a chunk in minutes.  It is wrong now: the
+                    # sub-daily queue is thousands deep, so a centre's
+                    # first chunk can wait a whole day - and with the old
+                    # rule every other centre's chunks stayed at home and
+                    # the whole season was serialised behind one chunk.
+                    #
+                    # One chunk per centre keeps every centre's series
+                    # moving at once; the account's three slots are the
+                    # hard limit, and the chunks of a centre still go in
+                    # order (the next one is only asked for when the one
+                    # before it has been decoded).
+                    if any(v[1] == tag for v in pool.live.values()):
                         continue
                 if pool.submit(step, tag, kind):
                     pend[step] = [j for j, v in pool.live.items()

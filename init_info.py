@@ -94,6 +94,35 @@ WIND_SOURCE = {"eccc-cansips": POOLED_MEMBER}
 # one card, which is the drift the audit exists to catch.
 ENSO_SOURCE = {"eccc-cansips": POOLED_MEMBER}
 
+# THE DAILY 10 hPa WIND: HOW MANY DAYS, AND HOW MANY PER REQUEST.
+#
+# The daily series of a centre covers its own forecast range - the days
+# the system actually runs for - and the archive serves it in chunks: a
+# request for more than 72 days is refused, and a centre with a big
+# ensemble is served a short answer, so it is asked for fewer days at a
+# time.
+#
+# These live here, and not in the pool that fetches them, because the
+# SPV panel builder needs them too: a daily series that covers only
+# part of a centre's run must not replace the complete one that is
+# published.
+DAILY_DAYS = {
+    "ecmwf-seas5": 215, "ukmo-gloseas6": 215, "eccc-canesm5": 214,
+    "eccc-gem5": 214, "cmcc-sps4": 184, "dwd-gcfs2": 184,
+    "meteo-france-s9": 215, "jma-jra3": 215, "bom-access-s2": 215,
+}
+
+# The days one request may ask for, per centre.  72 days is the archive's
+# limit; the UKMO's 60 members, the JMA's 155 and the BoM's 99 come back
+# short of that, so they are asked for less.
+DAILY_CHUNK = 72
+DAILY_CHUNK_LEN = {"ukmo-gloseas6": 36, "jma-jra3": 12, "bom-access-s2": 24}
+
+# How many days short of the full run a series may be and still count as
+# the whole thing.  The archive serves the system's own run length, which
+# for some systems is a few days short of the window that was asked for.
+DAILY_SLACK = 5
+
 CENTRES = {
     "ecmwf-seas5": ("ecmwf", "51"),
     "ukmo-gloseas6": ("ukmo", "610"),
