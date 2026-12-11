@@ -907,21 +907,22 @@ class Pool(object):
         # of requests" that ECMWF's protection measures warn about
         self.cooldown_until = 0.0
 
-    def qos_busy(self, jid):
-        """-> True when the ARCHIVE's own queue for the dataset is deep.
+    def deep_queue(self, dataset):
+        """-> True when this dataset's queue is the deep one.
 
-        The job's record carries the dataset's own queue: the sub-daily
-        products report "Number of available slots for this dataset has
-        been reached" with a depth, and the monthly ones carry nothing.
-        That is the difference between standing in a line and waiting
-        for the centre to publish its data at all.
+        The sub-daily products are the deep queues of the four: the
+        sub-daily pressure-levels product reported queued 2758, running
+        100, with the dataset's own slots all taken (11 December 2026).
+        The monthly ones are served - and an admitted monthly request
+        waits for the CENTRE to publish its data, which is what the
+        UKMO's probe did on the 10th: accepted from 17:05:33 to 19:52,
+        two hours and forty-seven minutes, and served exactly when the
+        archive published the UKMO's December data.
+
+        The two waits are not the same wait, and the log must not say
+        they are.
         """
-        try:
-            r = self.c._request("GET", "/retrieve/v1/jobs/%s" % jid)
-            st = (r.json().get("metadata", {}) or {}).get("qos", {}) or {}
-            return bool(st.get("status"))
-        except Exception:
-            return False
+        return dataset in (DS_ORIGINAL_SL, DS_ORIGINAL_PL)
 
     def held(self, step):
         return any(v[0] == step for v in self.live.values())
@@ -1168,7 +1169,7 @@ class Pool(object):
                 # JMA and the BoM in December 2026 was measured at about
                 # 16:00-17:30 UTC.  The two waits are not the same wait,
                 # and the log must not say they are.
-                if self.qos_busy(jid):
+                if self.deep_queue(dataset):
                     print("   %s: still queued after %.0f min (the archive's "
                           "queue for this dataset is deep - leaving it in "
                           "the line)"
