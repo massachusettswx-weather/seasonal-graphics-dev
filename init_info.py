@@ -323,6 +323,18 @@ def due(tag, when=None):
     return when >= moment
 
 
+def now():
+    """The current UTC time.
+
+    A hook, so that the tests can move the clock.  The release calendar
+    is a function of the HOUR - a centre is on the new init from its
+    release moment, not from midnight - and a test that cannot move the
+    hour cannot test the calendar at all.
+    """
+    import datetime
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
 def newest_init(tag, when=None):
     """The newest init a centre could be serving now.
 
@@ -330,8 +342,7 @@ def newest_init(tag, when=None):
     a request is not made for a date the archive does not have yet and
     the queue is not spent on it.
     """
-    import datetime
-    when = when or datetime.datetime.now(datetime.timezone.utc)
+    when = when or now()
     day, hour = clock_of(tag)
     y, m = when.year, when.month
     if (when.day < day or

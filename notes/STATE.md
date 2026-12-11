@@ -3931,3 +3931,108 @@ served the rest of it.  The chart is never a splice of two runs, and
 never shorter than the run it came from - so the section waits, and it
 says which run it is on.  Neither is a fault of tonight's work and
 neither was fixed tonight; they are the two loose ends.
+
+## 11 DECEMBER 2026, 04:20-05:40 UTC - THE 10 hPa PANELS ARE DAILY AGAIN, AND WHAT THE ARCHIVE'S QUEUE WILL NOT SERVE
+
+**THE OWNER WAS RIGHT, AND THE PANELS HAD BEEN TAKEN DOWN.**  The
+December rollover clears a centre's old derived files when the centre
+moves, and the daily 10 hPa series (u10_daily.npz) was in that list.
+So when the publish at 02:11 drew the panels, the CMCC's, the DWD's and
+Meteo-France's daily series were gone and the builder fell back to the
+MONTHLY wind: three centres that had a daily chart - 184 daily steps,
+50 members, the ensemble spread and the ERA5 climatology on one axis -
+were showing six points, labelled "monthly means at 10 hPa".  The
+owner's complaint ("it is SUPPOSED TO BE DAILY 10 hPa SPV plots") was
+the rule working against itself, and the rule that was broken is older:
+**a published chart is not taken down because a working file is missing.**
+
+**THE PANEL IS NOW KEPT UNTIL THE NEW SERIES IS WHOLE.**  Three changes
+in build_spv_panels.py:
+
+  * the daily panel is drawn from the daily series only when that
+    series COVERS THE CENTRE'S WHOLE RUN - a series that has one chunk
+    of three on disk is a chart of a third of the run, and a partial
+    run never replaces a complete series;
+  * when the series is missing or short, the PUBLISHED panel is kept:
+    the chart that is on the site is the right chart, and the monthly
+    fallback in its place is a step back;
+  * the panel is drawn only when the wind on disk is on the CARD's own
+    init.  The BoM's and the JMA's December wind arrived before their
+    December sea surface temperature, and a card on the November init
+    with a December chart on it is a card with two months at once.
+
+The card now says which run its chart is from: "The 10 hPa panel is the
+1 Nov 2026 run; the 1 Dec 2026 daily series is still queued at the
+archive."  The chart says it on its own subtitle as well.
+
+**THE ARCHIVE'S SUB-DAILY QUEUE IS THE BLOCKER, AND IT IS NOT OUR
+FAULT.**  The dataset's own qos says it: "Number of available slots
+for this dataset has been reached", queued 2758, running 100, and a
+second limit on the MARS side at 65 running with 1750 queued.  A
+request there does not run that day.  What was done about it:
+
+  * the two jobs that had been sitting since 01:28 with nothing back -
+    they were holding two of the account's three slots for hours - were
+    dismissed, and the ECCC's December snowfall and the ECCC's other
+    system were asked again;
+  * the pool keeps ONE CHUNK PER CENTRE in flight instead of finishing
+    one centre before the next.  The old rule was right when the
+    archive served a chunk in minutes and it is wrong now: the whole
+    season was being serialised behind one chunk of one centre;
+  * the pool now holds three requests (the measured ceiling), so the
+    METFR's daily chunk, the ECCC's snowfall and the ECCC's other
+    snowfall are all standing in the queue at once.
+
+**THE ECCC's DECEMBER WIND ARRIVED BEFORE ITS DECEMBER SNOWFALL, AND
+THAT STOPPED THE SITE.**  The two ECCC systems were then on two inits
+each, which is a mixed set, and the publish gate refused the site - for
+two centres that have no card of their own.  Three fixes:
+
+  * the POOLED member takes only the files of its OWN init, so the
+    ECCC's December wind is left out of the member until the rest of
+    the ECCC has moved (build_cansips.py);
+  * the two ECCC SOURCES are not cards - the site shows the pooled
+    member and ECCC's own card - so they are not in the coherence gate
+    (audit_inits.py);
+  * the BoM and the JMA, which publish no snowfall and so were never
+    covered by the held-card rule, are HELD at the November init with
+    their published panels (build_registry.py).  They were the two
+    cards the December wind had made mixed.
+
+**THE DAILY CHAIN HAD NOT RUN SINCE 8 DECEMBER.**  The watcher had not
+run for three days, so the observed SST, the NOAA ENSO, the CFSv2 and
+the polar series on the site were days old.  The refresh was started
+at 04:17 and finished at 04:20 - and it made the GEFSv12 section a day
+out of date, because the section on the site (the 20261209 00Z cycle)
+was older than the series that had just been fetched.  The narrow
+publisher redrew it from the fresh 20261210 00Z run and published it.
+
+**THE TEST SUITE.**  test_december_transition.py was failing on three
+groups, and none of them was the product's fault:
+
+  * the release calendar was right and the TEST was wrong - it patched
+    init_info.date, a name the calendar never reads, so every case ran
+    on today's date.  init_info now has a now() hook and the test moves
+    the clock;
+  * the wipe test wanted the ENSO plume to be wiped.  It is not, and
+    that is deliberate: the plume is the old init's ANSWER and it is
+    still true until the SST moves, and wiping it would let a card move
+    to the new init with the old plume on it;
+  * the gate test passed only because the data on disk happened to be
+    in a mixed state.  It now hands the audit a fixed table of
+    products, so it tests the gate and not the machine.
+
+One check in tools/test_seasonal_watch.py still fails: "the ecmwf-seas5
+section and its card are on the same day".  The SEAS5's polar-cap
+section is on the November run while its card is on December, because
+the SEAS5's own December polar series is in the same sub-daily queue as
+everything else (data/polar_model_jobs.json is full of retries).  The
+section waits, and it says which run it is on - it is never a splice of
+two runs.
+
+**WHAT IS STILL WAITING.**  The ECCC's December snowfall (the last mean
+member, and so the reopening of the ops site), the December daily
+10 hPa series for the CMCC, the DWD, the UKMO and Meteo-France (15
+chunks), the JMA's and the BoM's December SST, and the December
+hindcast climate for the CMCC, the DWD and Meteo-France.  All of it is
+the same archive queue.

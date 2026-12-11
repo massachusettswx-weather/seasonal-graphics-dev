@@ -38,21 +38,16 @@ def check(name, got, want):
 def calendar():
     print("1. the release calendar")
     # the ECMWF publishes on the 6th, every other centre on the 10th
-    real_date = init_info.date
-
-    class FakeDate(real_date):
-        """A date the test can move."""
-        _today = real_date(2026, 12, 5)
-
-        @classmethod
-        def today(cls):
-            return cls._today
+    #
+    # The calendar is a function of the HOUR, so the test moves the
+    # clock and not the day: init_info.now() is the hook.
+    real_now = init_info.now
 
     def at(y, m, d):
-        FakeDate._today = real_date(y, m, d)
+        init_info.now = lambda: real_now.__call__().replace(
+            year=y, month=m, day=d)
 
     try:
-        init_info.date = FakeDate
         at(2026, 12, 5)
         check("the ECMWF on 5 December", init_info.newest_init("ecmwf-seas5"),
               "2026-11")
@@ -72,7 +67,7 @@ def calendar():
         check("the UKMO on 3 January", init_info.newest_init("ukmo-gloseas6"),
               "2026-12")
     finally:
-        init_info.date = real_date
+        init_info.now = real_now
 
 
 def wipe():
@@ -97,7 +92,14 @@ def wipe():
         finally:
             run_nov_queue.MDIR = old
         left = sorted(os.listdir(d))
-        check("the derived files are gone", left, [keep])
+        # THE PLUME STAYS.  It is drawn from the centre's own SST and it
+        # carries its own init, so it is not a leftover of the old init -
+        # it is the old init's ANSWER, and the answer is still true
+        # until the SST moves.  Wiping it would let the card move to the
+        # new init with the old plume on it, which is the two months at
+        # once that the house rules are against.  Leaving it alone makes
+        # the card wait until the new SST is in.
+        check("the derived files are gone", left, sorted([keep, "enso.json"]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -120,36 +122,40 @@ def run_gate():
 
 def gate():
     print("3. the publish gate")
-    st = init_info.state()
-    tmp = tempfile.mkdtemp(prefix="gate-test-")
+    import audit_inits
+    real_products = audit_inits.products
     try:
-        # a mixed state: the ECMWF has moved, the others have not
-        mixed = dict(st)
-        mixed["ecmwf-seas5"] = dict(st.get("ecmwf-seas5", {}))
-        mixed["ecmwf-seas5"]["init"] = "2026-12"
-        init_info.STATE = os.path.join(tmp, "models_fetched.json")
-        json.dump(mixed, open(init_info.STATE, "w"), indent=1)
-        import audit_inits
+        # A MIXED STATE: one model's own products are on two inits.
+        #
+        # The audit reads the products from the data on disk, so the test
+        # hands it a fixed table instead.  The point of the check is the
+        # GATE, not whatever happens to be on the machine this runs on -
+        # and the check used to pass only because the disk happened to be
+        # in a mixed state, which is a test that stops testing the thing
+        # it was written for the moment the site is coherent again.
+        audit_inits.products = lambda tag: (
+            {"snowfall": "2026-12", "u10": "2026-11"}
+            if tag == "ecmwf-seas5" else {})
         rc, out = run_gate()
         check("a mixed state is refused", rc, 1)
-        check("the refusal says why", "two months at once" in out, True)
-        # a coherent state: everything on December
-        clean = dict(st)
-        for t in clean:
-            if isinstance(clean[t], dict) and "init" in clean[t]:
-                clean[t] = dict(clean[t])
-                clean[t]["init"] = "2026-12"
-        json.dump(clean, open(init_info.STATE, "w"), indent=1)
+        check("the refusal says why", "MIXED PRODUCTS" in out, True)
+
+        # A REGISTRY THAT DISAGREES WITH THE DATA IS REFUSED.  The
+        # ECMWF's card says December and its own products say November.
+        audit_inits.products = lambda tag: (
+            {"snowfall": "2026-11"} if tag == "ecmwf-seas5" else {})
         rc, out = run_gate()
-        print("   [debug] the state the audit read:",
-              init_info.state().get("ukmo-gloseas6", {}).get("init"))
-        # the data on disk is still November, so the audit still finds the
-        # mismatch and refuses - which is the point: the registry and the
-        # data have to agree
         check("a registry that disagrees with the data is refused", rc, 1)
+
+        # A COHERENT STATE IS LET THROUGH: every model on one init, and
+        # the registry saying the same thing.
+        audit_inits.products = lambda tag: (
+            {"snowfall": "2026-12"} if tag in ("ecmwf-seas5", "ukmo-gloseas6")
+            else {})
+        rc, out = run_gate()
+        check("a coherent state is let through", rc, 0)
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-        init_info.STATE = os.path.join(init_info.DATA, "models_fetched.json")
+        audit_inits.products = real_products
 
 
 if __name__ == "__main__":
