@@ -3794,3 +3794,69 @@ December init and its daily series is still on November, so it keeps the
 published card whole and says that it is waiting.  Its December daily
 series is being pulled now, and when it lands the card moves to December
 in one step, with its plume.
+
+## 11 DECEMBER 2026, 01:15-02:20 UTC - THE DECEMBER INIT LANDS, AND THE FOUR DEFECTS THAT HAD IT STUCK
+
+The owner's word at 19:00 on the 10th: "nothing was updated from my main
+requests.  ENSO weren't updated too!  Most C3S models are still on
+November, so I expected them not to update per usual."  He was right
+about every part of it, and the reason was four defects of ours, not the
+archive's.
+
+**THE POOL WAS ASKING FOR THE WRONG THINGS FIRST.**  The archive keeps a
+separate queue for each of the four seasonal datasets and they are not
+equally deep.  Measured tonight: a monthly request on the
+pressure-levels product was served in a MINUTE (the CMCC's 10 hPa wind,
+the DWD's, the METFR's, the UKMO's), a monthly request on the
+single-levels product was served in two or three minutes (the UKMO's,
+the METFR's, the CMCC's and the DWD's December snowfall, and the SST of
+all five), and a request on a centre whose data is not out yet waits in
+the queue for hours.  So the order is now the order of scarcity: the
+monthly wind, the monthly snowfall, the SST, the hindcast climate, and
+only then the sub-daily products - the daily chunks and the extension
+past the sixth lead month.
+
+**THE STATE FILE WAS AHEAD OF THE DATA.**  The UKMO's state said
+December while its snowfall file on disk was still November's, and the
+pool's skip rule asked the state file.  So the pool skipped the request,
+the card stayed a month behind, and nothing said so.  The file's own
+first record says which init it is, and that is what the rule asks now.
+The same thing was true of the wipe: a centre whose derived files
+belong to an older init has them cleared when the DATA moves, whether or
+not the state file noticed the move.
+
+**THE PLUME WAS BEING CLEARED WITH THE OLD DATA.**  The plume is drawn
+from the centre's own SST and carries its own init, so it is not a
+leftover of the old init - it is the old init's ANSWER, and it is still
+true until the SST moves.  Wiping it let a card move to the new init
+with the OLD plume on it, because a card with no plume at all is not
+"mixed" - it quietly kept the published one.  Leaving it alone makes the
+card wait, which is the house rule: a card waits rather than showing two
+months at once.
+
+**A HELD CARD WAS STILL GETTING THE NEW CHARTS.**  The held card kept
+its published entry, but the new render was copied over its 10 hPa panel
+and its plumes - so a card that said "1 Nov 2026" was showing December
+charts.  The held card's charts are the published ones now, and the held
+sentence is written once: the published note already carried it, so
+appending it again made it grow with every publish.
+
+**WHAT THE ARCHIVE TAUGHT US TONIGHT.**  A probe for a centre whose
+data is not out yet is admitted and WAITS - it holds a slot for hours
+and gives nothing back, so the probe was dismissed and the slot was
+used for a centre whose data WAS out.  Two of the probes that were
+dismissed turned out to be the UKMO's and the ECMWF's December
+snowfall: they had been served in seconds, and the queue was not the
+problem at all.  The sub-daily queues are still deep; the monthly ones
+are not.
+
+**WHAT IS ON THE DISK NOW (01:50 UTC).**  December init, and the cards
+can move: the UKMO (snowfall, 10 hPa wind, SST), the CMCC (snowfall,
+10 hPa wind, SST), the DWD (the same) and the METFR (the same).  The
+ECMWF's SST is in, so its plume is redrawn from its own December data.
+Still on November, and rightly so: the two ECCC systems, the JMA and the
+BOM - their December data is not out until about 16:00-17:30 UTC, by
+last month's measured release times.  The C3S mean therefore holds at
+November: it is the average of six members, and five of them on December
+and one on November is not a mean.  The operational site stays dark
+until every member has moved.

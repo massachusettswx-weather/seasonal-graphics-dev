@@ -135,6 +135,10 @@ def init_text(init):
     return "%d %s %s" % (day, abbr[0] if abbr else FULLMONTHS[m - 1], init[:4])
 
 # the model registry: id -> display info
+# The sentence a HELD card carries, so that it can be taken off a
+# published note before it is written on again.
+HELD_NOTE_RE = re.compile(r"\s*Held at the [^.]*?showing two months at once\.")
+
 MODELS = {
     "ecmwf-seas5":     ("ECMWF SEAS5",
                         "ECMWF SEAS5 \u00b7 51-member ensemble \u00b7 1\u00b0 global grid \u00b7 init 1 Nov 2026"),
@@ -552,7 +556,17 @@ def main():
                            "card waits rather than showing two months at "
                            "once." % (init_text(held.get("init")),
                                       init_text(uniq[-1])))
-                    held["note"] = ((held.get("note") + " ") if held.get("note")
+                    # THE HELD SENTENCE IS WRITTEN ONCE.
+                    #
+                    # The published note already carries it - the card was
+                    # held when it was published - so appending it again
+                    # made the sentence grow with every publish, and the
+                    # UKMO's note ended up saying the same thing twice.
+                    # The old sentence is taken off the published note
+                    # before the new one goes on.
+                    base_note = re.sub(HELD_NOTE_RE, "",
+                                       pub.get("note") or "").strip()
+                    held["note"] = ((base_note + " ") if base_note
                                     else "") + why
                     reg["models"].append(held)
                     print("   the %s card is HELD at %s (its own products are "
@@ -829,6 +843,14 @@ def main():
     # attach the ENSO plume charts
     for entry in reg["models"]:
         tag = entry["id"]
+        if entry.get("held"):
+            # A HELD CARD KEEPS ITS PUBLISHED CHARTS.
+            #
+            # The card is the published one, whole, and its charts have to
+            # be the published ones too.  The new render is not copied
+            # over them: a card that says "1 Nov 2026" and shows December
+            # charts is the one thing a held card must never be.
+            continue
         ed = enso.get(tag)
         if not ed:
             # A CENTRE WHOSE INDICES ARE NOT ON DISK KEEPS ITS PUBLISHED
@@ -867,6 +889,8 @@ def main():
     # attach the SPV panels
     for entry in reg["models"]:
         tag = entry["id"]
+        if entry.get("held"):
+            continue           # a held card keeps its published 10 hPa panel
         sd = spv.get(tag)
         if not sd:
             # AND THE SAME FOR THE 10 hPa PANEL: the panel is drawn from

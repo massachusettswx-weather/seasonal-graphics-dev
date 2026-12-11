@@ -1,9 +1,9 @@
 {
  "ecmwf-seas5": "daily",
- "cmcc-sps4": "daily",
- "dwd-gcfs2": "daily",
+ "cmcc-sps4": "monthly",
+ "dwd-gcfs2": "monthly",
  "ukmo-gloseas6": "monthly",
- "meteo-france-s9": "daily",
+ "meteo-france-s9": "monthly",
  "eccc-cansips": "monthly",
  "bom-access-s2": "monthly",
  "jma-jra3": "monthly"

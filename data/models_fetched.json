@@ -34,11 +34,11 @@
   },
   "done": true,
   "expected_leads": 7,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 7,
   "members": 50,
   "name": "CMCC SPS4",
-  "probe_date": "2026-11-10",
+  "probe_date": "2026-12-11",
   "snow": {
    "fields": 300,
    "grid": null,
@@ -67,11 +67,11 @@
   },
   "done": true,
   "expected_leads": 7,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 7,
   "members": 50,
   "name": "DWD GCFS2.2",
-  "probe_date": "2026-11-10",
+  "probe_date": "2026-12-11",
   "snow": {
    "fields": 300,
    "grid": null,
@@ -279,9 +279,9 @@
   },
   "done": true,
   "expected_leads": 6,
-  "init": "2026-11",
+  "init": "2026-12",
   "name": "METFR System 9",
-  "probe_date": "2026-11-10",
+  "probe_date": "2026-12-11",
   "snow": {
    "fields": 306,
    "grid": null,
@@ -307,13 +307,13 @@
   }
  },
  "sfsv1": {
+  "experiment": "beta3",
   "init": "2026-12",
   "leads": 12,
   "members": 31,
   "name": "NOAA SFS Beta v3.0",
-  "source": "NOAA NODD",
-  "experiment": "beta3",
-  "sfs_version": "v3.0"
+  "sfs_version": "v3.0",
+  "source": "NOAA NODD"
  },
  "synthetic-test": {
   "centre": "test",
@@ -332,29 +332,29 @@
   "leads": 6,
   "members": 62,
   "name": "UKMO GloSeas6-GC5.1",
-  "probe_date": "2026-12-10",
-  "system": "610",
+  "probe_date": "2026-12-11",
   "snow": {
    "fields": 372,
+   "grid": null,
    "steps": [
     720,
     744,
     768,
     792,
     816
-   ],
-   "grid": null
+   ]
   },
+  "system": "610",
   "u10m": {
    "fields": 360,
+   "grid": null,
    "steps": [
     744,
     768,
     792,
     816,
     840
-   ],
-   "grid": null
+   ]
   }
  }
 }

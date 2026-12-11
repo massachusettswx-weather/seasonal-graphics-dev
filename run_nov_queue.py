@@ -195,7 +195,19 @@ def monthly_steps():
     # the SST of the centres that are not on the site yet, and of the ECCC
     # centres whose plume still points at the October init - it is what the
     # ENSO plumes are built from
-    for tag in ("jma-jra3", "bom-access-s2", "eccc-gem5", "eccc-canesm5"):
+    # The SST of EVERY centre whose plume is drawn from its own SST.
+    #
+    # The list used to hold only the centres that were not on the site yet
+    # and the two ECCC centres.  But the working tree is disposable, and a
+    # sandbox rebuild takes the SST files with it - so the plumes of the
+    # ECMWF, the UKMO, the CMCC, the DWD and Meteo-France were frozen
+    # with their SST gone, and the owner was told the plumes had not been
+    # updated.  The centres that are RELEASED come first: a request for a
+    # centre that has not staged its init is a request that waits for
+    # hours, and it would hold a slot the released centres need.
+    for tag in ("ecmwf-seas5", "ukmo-gloseas6", "cmcc-sps4", "dwd-gcfs2",
+                "meteo-france-s9", "jma-jra3", "bom-access-s2",
+                "eccc-gem5", "eccc-canesm5"):
         out.append(("sst:" + tag, tag, "sst"))
     return out
 
@@ -240,12 +252,24 @@ def u10m_steps():
     wind at all.
     """
     out = []
-    for tag in ("eccc-gem5", "eccc-canesm5", "cmcc-sps4", "dwd-gcfs2",
+    for tag in ("ukmo-gloseas6", "cmcc-sps4", "dwd-gcfs2",
+                "meteo-france-s9", "eccc-gem5", "eccc-canesm5",
                 "jma-jra3", "bom-access-s2"):
-        # a centre whose daily wind is on its way does not need the monthly
-        # one - the chart is built from the daily series
-        if os.path.exists(os.path.join(MDIR, tag, "u10_daily.npz")):
-            continue
+        # THE MONTHLY WIND IS A PRODUCT OF ITS OWN.
+        #
+        # A centre whose daily series was on its way used to be skipped
+        # here, on the grounds that the chart is built from the daily
+        # series.  But the card carries BOTH: the audit reads the init out
+        # of every product, so a card whose monthly wind is on the old
+        # init and whose daily series is on the new one is a card with two
+        # months on it - it would be HELD, and the site would keep showing
+        # the old month even though the new data was in.  The monthly wind
+        # is also the FALLBACK for the panel when there is no daily series
+        # (build_spv_panels.py), so a centre whose daily chunks are stuck
+        # in the sub-daily queue still gets a current panel.
+        #
+        # So the monthly wind is asked for for every centre that is not on
+        # the newest init, daily series or not.
         p = os.path.join(MDIR, tag, "u10_monthly.grib")
         if os.path.exists(p) and os.path.getsize(p) > 10000:
             if u10_init_on_disk(p) == newest_init(tag):
@@ -297,7 +321,21 @@ def all_steps():
     # and DWD have no chart at all until their wind arrives.  The
     # extension also sits in the archive's queue for the sub-daily
     # product, which is the deepest of the three.
-    return (monthly_steps() + clim_steps() + daily_steps() + u10m_steps() +
+    # THE ORDER IS THE SCARCITY ORDER (11 December 2026).
+    #
+    # The archive keeps a SEPARATE queue for each dataset, and they are
+    # not equally deep: a monthly request on the pressure-levels product
+    # was served in seconds while a single-levels request for the same
+    # centres sat for an hour.  The sub-daily products are the deepest
+    # queues of the four - a request there does not run that day - so a
+    # slot is worth far more to a MONTHLY product than to another
+    # sub-daily one.
+    #
+    # So the order is: the monthly wind (fast), the monthly snowfall and
+    # the SST (the card and the plume), the hindcast climate, and only
+    # then the sub-daily work - the daily chunks and the extension past
+    # the sixth lead month.
+    return (u10m_steps() + monthly_steps() + clim_steps() + daily_steps() +
             ext_steps())
 
 
@@ -352,7 +390,40 @@ def record_init(tag, init=None):
               "old data" % (tag, old, init), flush=True)
         wipe_centre(tag)
     else:
+        stale = stale_derived(tag, init)
+        if stale:
+            print("   %s: the state already said the %s init, but %s still "
+                  "belonged to an older one - clearing it"
+                  % (tag, init, ", ".join(stale)), flush=True)
+            wipe_centre(tag)
         print("   %s is on the %s init" % (tag, init), flush=True)
+
+
+def stale_derived(tag, init):
+    """The derived files of a centre that belong to an OLDER init.
+
+    THE DATA IS THE AUTHORITY, NOT THE STATE FILE.  The state's init can
+    be ahead of the files: the UKMO's state said December while its daily
+    series, its extension and its plume were still November's.  So a
+    derived file that belongs to an older init must not be used with a
+    card that has moved on - a chart from the old month beside a new
+    label is exactly what the site must never show.
+
+    -> the names of the files that are on an older init.
+    """
+    d = os.path.join(MDIR, tag)
+    out = []
+    for fn in ("u10_daily.npz", "snowfall_ext.npz"):
+        p = os.path.join(d, fn)
+        if not os.path.exists(p):
+            continue
+        try:
+            v = _carried_init(p)
+        except Exception:
+            v = None
+        if v and v < init:
+            out.append(fn)
+    return out
 
 
 def wipe_centre(tag):
@@ -365,7 +436,18 @@ def wipe_centre(tag):
     d = os.path.join(MDIR, tag)
     if not os.path.isdir(d):
         return
-    for fn in ("u10_daily.npz", "snowfall_ext.npz", "enso.json",
+    # THE PLUME IS NOT IN THE LIST, and that is deliberate.
+    #
+    # The plume is drawn from the centre's own SST and it carries its own
+    # init, so it is not a leftover of the old init: it is the old init's
+    # ANSWER, and the answer is still true until the SST moves.  Wiping it
+    # would let the card move to the new init with the OLD plume on it,
+    # because a card with no plume at all is not "mixed" - it would just
+    # be a card that quietly kept the published one.  Leaving it alone
+    # makes the card HELD until the new SST is in and the plume is
+    # rebuilt from it, which is the house rule: a card waits rather than
+    # showing two months at once.
+    for fn in ("u10_daily.npz", "snowfall_ext.npz",
                "sst_extended.npz", "u10_daily_c0.grib", "u10_daily_c1.grib",
                "u10_daily_c2.grib", "snowfall_ext.grib",
                "snow_daily.npz"):
@@ -474,6 +556,16 @@ def ext_init_on_disk(path):
         return meta.get("init")
     except Exception:
         return None
+
+
+def snow_init_on_disk(path):
+    """The init a monthly snowfall file belongs to.
+
+    The same rule as the monthly wind: a monthly_mean field is valid at
+    the END of the averaging period, so the first lead month is the
+    month before the first valid date - and that is the init month.
+    """
+    return u10_init_on_disk(path)
 
 
 def u10_init_on_disk(path):
@@ -1136,12 +1228,19 @@ def run(c, steps, only=None, dry=False):
                 # it already has, and the request it makes instead is a
                 # duplicate the archive has to serve.
                 if kind == "snow":
-                    # the forecast belongs to one init only, so it counts
-                    # only once the centre is recorded on that init
+                    # THE FILE IS THE AUTHORITY, NOT THE STATE FILE.
+                    #
+                    # The state file says what was fetched and it travels in
+                    # git, so it survives a sandbox rebuild that took the
+                    # data with it.  The UKMO's state said December while
+                    # the snowfall file on disk was still November's - so
+                    # the pool skipped the request, the card stayed a month
+                    # behind, and nothing said so.  The file's own first
+                    # record says which init it is, and that is what the
+                    # skip rule asks.
                     p = target_for(tag, "snow")
-                    st = json.load(open(STATE)) if os.path.exists(STATE) else {}
                     if (os.path.exists(p) and os.path.getsize(p) > 10000
-                            and st.get(tag, {}).get("init") == newest_init(tag)):
+                            and snow_init_on_disk(p) == newest_init(tag)):
                         continue
                     # A centre whose field has been CARRIED OVER is not
                     # fetched either.  The carry-over writes the same npz
@@ -1180,11 +1279,27 @@ def run(c, steps, only=None, dry=False):
                             and ext_init_on_disk(p) == centre_init(tag)):
                         continue
                 elif kind == "clim":
-                    # the hindcast climate does not change between inits, so
-                    # once it is on disk it never needs fetching again
+                    # THE CLIMATE FILE HAS TO REACH THE NEW INIT'S LAST
+                    # LEAD MONTH.
+                    #
+                    # The hindcast climate for a CALENDAR MONTH does not
+                    # change from one init to the next, so the file on
+                    # disk is right for the months it covers - and the
+                    # panels are measured against the months it does
+                    # cover, never against the wrong one.  But the
+                    # December init runs a month further than the
+                    # November one did, and the month it reaches past is
+                    # in no file at all: that month has no baseline and
+                    # its anomaly cannot be drawn.
+                    #
+                    # So the file is asked for again when it starts on an
+                    # older init than the one the centre is on.  The old
+                    # file stays on disk until the new one has landed, so
+                    # the panels are never measured against nothing.
                     p = target_for(tag, "clim")
                     if os.path.exists(p) and os.path.getsize(p) > 10000:
-                        continue
+                        if u10_init_on_disk(p) == newest_init(tag):
+                            continue
                     # nor when it has been carried over
                     if clim_carried_over(tag):
                         continue
@@ -1227,7 +1342,18 @@ def run(c, steps, only=None, dry=False):
                 # one the previous init left behind
                 if os.path.exists(p) and os.path.getmtime(p) > time.time() - 3600:
                     st = json.load(open(STATE)) if os.path.exists(STATE) else {}
-                    if st.get(tag, {}).get("init") != newest_init(tag):
+                    on_disk = snow_init_on_disk(p)
+                    # THE FILE IS THE AUTHORITY.
+                    #
+                    # The state's init can be ahead of the data: the UKMO's
+                    # said December while the snowfall file on disk was
+                    # still November's.  So the init is recorded from the
+                    # file that just landed - and a centre whose data has
+                    # moved is cleared of the files that belonged to the
+                    # old one, which is what makes its card coherent.
+                    if on_disk and on_disk != st.get(tag, {}).get("init"):
+                        record_init(tag, on_disk)
+                    elif st.get(tag, {}).get("init") != newest_init(tag):
                         record_init(tag, newest_init(tag))
         if time.time() - last_report > 300:
             last_report = time.time()

@@ -68,8 +68,17 @@ def basin_means(lat, lon, field, land=None):
     return out
 
 
-def fetch_c3s_sst(tag, centre, system, leads, init=None):
-    """-> path to the SST GRIB (already downloaded if present)."""
+def fetch_c3s_sst(tag, centre, system, leads, init=None,
+                  dataset="seasonal-monthly-single-levels"):
+    """-> path to the SST GRIB (already downloaded if present).
+
+    THE DATASET.  The monthly product is the processed multi-system one;
+    the ORIGINAL product is the same numbers as the centre put them
+    there, before the service packaged them.  The two are different
+    datasets and the archive keeps a separate queue for each, so when the
+    monthly one is full the original one still has room - and the plume is
+    drawn from the same indices either way.
+    """
     import cds_direct
     d = os.path.join(MDIR, tag)
     os.makedirs(d, exist_ok=True)
@@ -103,7 +112,7 @@ def fetch_c3s_sst(tag, centre, system, leads, init=None):
         jid = None
         for attempt in range(40):
             try:
-                jid = c.submit("seasonal-monthly-single-levels", req)
+                jid = c.submit(dataset, req)
                 break
             except cds_direct.QueueFull:
                 if attempt == 0:
@@ -194,11 +203,15 @@ def main():
     only = [x for x in args.only.split(",") if x] or None
 
     # the C3S centres first (one CDS request at a time)
+    ap.add_argument("--dataset", default="seasonal-monthly-single-levels",
+                    help="the archive dataset to ask for")
+    args = ap.parse_args()
     for tag, centre, system, leads in C3S:
         if only and tag not in only:
             continue
         print("== %s" % tag, flush=True)
-        p = fetch_c3s_sst(tag, centre, system, leads)
+        p = fetch_c3s_sst(tag, centre, system, leads,
+                           dataset=args.dataset)
         if p:
             got = indices_from_grib(p)
             if got:

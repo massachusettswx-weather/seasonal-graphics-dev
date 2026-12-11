@@ -88,6 +88,17 @@ def products(tag):
     p = os.path.join(d, "snowfall_monthly.npz")
     if os.path.exists(p):
         out["snowfall"] = npz_init(p)
+    # THE GRIB IS A PRODUCT TOO.
+    #
+    # The C3S centres' panels are drawn from the GRIB - the npz is only
+    # written for the models that arrive as one (the NOAA systems, the
+    # ECCC's own release, the SEAS5 carried over) - so without this the
+    # audit could not see which init a centre's snowfall was on, and a
+    # card with December panels beside a November 10 hPa panel would
+    # look coherent.  The two readings agree where both are there.
+    p = os.path.join(d, "snowfall_monthly.grib")
+    if os.path.exists(p):
+        out["snowfall grib"] = grib_init(p)
     p = os.path.join(d, "snowfall_hindcast.npz")
     if os.path.exists(p):
         out["snowfall clim"] = npz_init(p)

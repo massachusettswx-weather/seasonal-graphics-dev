@@ -1,10 +1,97 @@
 {
  "current": {
-  "version": "20261211004950",
-  "sha": "2c628ce",
+  "version": "20261211021026",
+  "sha": "89d5de6",
   "date": "2026-12-11"
  },
  "entries": [
+  {
+   "version": "20261211021026",
+   "date": "2026-12-11",
+   "sha": "",
+   "subject": "the December init: the UKMO, the CMCC, the DWD and the METFR move to December, and the plumes are redrawn",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "57ab4009a3075cc0a1a9b4a59627b45518eefe6d",
+     "date": "2026-12-11",
+     "subject": "the notes: the gate was wrong in three ways, and the clustering is dropped",
+     "detail": ""
+    },
+    {
+     "sha": "efa9e1f2273119b24cdb7dcdc0358e7296a10732",
+     "date": "2026-12-11",
+     "subject": "the notes: the archive queue, and what it takes to get a slot",
+     "detail": ""
+    },
+    {
+     "sha": "13c3852c672d9209b6e19b5b89a10b6502241e33",
+     "date": "2026-12-11",
+     "subject": "the pool works the queue by scarcity, and the held card says it once",
+     "detail": "THE POOL'S ORDER WAS THE WRONG WAY ROUND. The archive keeps a separate queue for each of the four seasonal datasets and they are not equally deep: a monthly request on the pressure-levels product was served in a minute, while a single-levels request for the same centres sat for an hour, and the sub-daily products are deeper still. A queue slot is worth far more to a monthly product than to another sub-daily one, so the order is now the monthly wind, the monthly snowfall and the SST, the hindcast climate, and only then the daily chunks and the extension."
+    },
+    {
+     "sha": "c435e0ad2c5fa95ed259981cf1d2bbf8bacfedb8",
+     "date": "2026-12-11",
+     "subject": "the rollover follows the data, and a held card keeps its charts",
+     "detail": "THE STATE FILE WAS AHEAD OF THE DATA. The UKMO's state said December while its snowfall file on disk was still November's, so the pool skipped the request and the card stayed a month behind with nothing saying so. The file's own first record says which init it is, and that is what the skip rule asks now - and the init that is recorded is the one the file itself is on."
+    },
+    {
+     "sha": "89d5de6c0a8790ce178b7eb50f2cf14b3383d58e",
+     "date": "2026-12-11",
+     "subject": "the audit can see the C3S centres' snowfall, and the climate has to reach the new init",
+     "detail": "THE AUDIT COULD NOT SEE THE SNOWFALL OF THE C3S CENTRES. It read the npz, and the npz is only written for the models that arrive as one - the NOAA systems, the ECCC's own release, the SEAS5 carried over. The C3S centres' panels are drawn from the GRIB, so the audit saw no init for their snowfall at all, and a card with December panels beside a November 10 hPa panel looked coherent. The GRIB is a product too, and it is read now."
+    }
+   ],
+   "current": true
+  },
+  {
+   "version": "20261211005024",
+   "date": "2026-12-11",
+   "sha": "dd949e7",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "57ab4009a3075cc0a1a9b4a59627b45518eefe6d",
+     "date": "2026-12-11",
+     "subject": "the notes: the gate was wrong in three ways, and the clustering is dropped",
+     "detail": ""
+    },
+    {
+     "sha": "efa9e1f2273119b24cdb7dcdc0358e7296a10732",
+     "date": "2026-12-11",
+     "subject": "the notes: the archive queue, and what it takes to get a slot",
+     "detail": ""
+    },
+    {
+     "sha": "13c3852c672d9209b6e19b5b89a10b6502241e33",
+     "date": "2026-12-11",
+     "subject": "the pool works the queue by scarcity, and the held card says it once",
+     "detail": "THE POOL'S ORDER WAS THE WRONG WAY ROUND. The archive keeps a separate queue for each of the four seasonal datasets and they are not equally deep: a monthly request on the pressure-levels product was served in a minute, while a single-levels request for the same centres sat for an hour, and the sub-daily products are deeper still. A queue slot is worth far more to a monthly product than to another sub-daily one, so the order is now the monthly wind, the monthly snowfall and the SST, the hindcast climate, and only then the daily chunks and the extension."
+    },
+    {
+     "sha": "c435e0ad2c5fa95ed259981cf1d2bbf8bacfedb8",
+     "date": "2026-12-11",
+     "subject": "the rollover follows the data, and a held card keeps its charts",
+     "detail": "THE STATE FILE WAS AHEAD OF THE DATA. The UKMO's state said December while its snowfall file on disk was still November's, so the pool skipped the request and the card stayed a month behind with nothing saying so. The file's own first record says which init it is, and that is what the skip rule asks now - and the init that is recorded is the one the file itself is on."
+    },
+    {
+     "sha": "89d5de6c0a8790ce178b7eb50f2cf14b3383d58e",
+     "date": "2026-12-11",
+     "subject": "the audit can see the C3S centres' snowfall, and the climate has to reach the new init",
+     "detail": "THE AUDIT COULD NOT SEE THE SNOWFALL OF THE C3S CENTRES. It read the npz, and the npz is only written for the models that arrive as one - the NOAA systems, the ECCC's own release, the SEAS5 carried over. The C3S centres' panels are drawn from the GRIB, so the audit saw no init for their snowfall at all, and a card with December panels beside a November 10 hPa panel looked coherent. The GRIB is a product too, and it is read now."
+    }
+   ]
+  },
+  {
+   "version": "20261211005015",
+   "date": "2026-12-11",
+   "sha": "73c161c",
+   "subject": "the plumes: every model against the current observed SST",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261211004619",
    "date": "2026-12-11",
