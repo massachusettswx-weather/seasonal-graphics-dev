@@ -3682,3 +3682,67 @@ that paints one camp's cells was inverted, so every cell came out the
 camp's colour and not its own.  Both were found by checking the picture
 against the numbers behind it - the colours in the PNG against the labels
 in the JSON - rather than by looking at it.
+
+## 11 DECEMBER 2026, 00:40-01:15 UTC - THE OWNER SAYS NOTHING MOVED, AND THREE THINGS WERE WRONG
+
+The owner's word: *"terrible of course so we probably wont go through with
+this clustering..and also nothing was updated from my main requests"*.
+
+**THE CLUSTERING IS DROPPED.**  It was an exploration and it was not
+good; the code and the panels are out of the tree, and the watcher no
+longer asks the archive for the 500 mb fields - which matters, because
+every request it made took a slot the December release needed.
+
+**"NOTHING WAS UPDATED" WAS TRUE, AND NOT FOR THE REASON IT LOOKED LIKE.**
+
+The site was not frozen by the missing data.  It was frozen by the
+PUBLISH GATE, and the gate was wrong in three separate ways.
+
+1. **THE ESCAPE HATCH DID NOTHING.**  refresh_site.sh documents
+   ALLOW_MIXED=1 as the way to publish when a centre is deliberately held
+   back - and audit_inits.py checked the flag AFTER it had already
+   returned "the publish is blocked".  The one thing the flag was for
+   could not happen.
+
+2. **A CARD THAT WAS HALF MOVED BLOCKED THE WHOLE SITE.**  The UKMO's
+   monthly fields moved to the December init and its daily series did
+   not, so its products were on two inits - and the audit called that a
+   fault.  But the rule the audit was there to enforce is "the site must
+   never show a chart whose label disagrees with its data", and a card
+   that is HELD at the published init shows one month throughout.  The
+   site was held back for a day over a card that could have been held
+   cleanly.
+
+   So a card whose own products are on two inits is now HELD: it keeps
+   the published card, whole, and says why it is waiting.  The registry
+   writes that into the card, and the audit reads it back - a held card
+   is noted, not blocking.
+
+3. **THE UPDATE LOG WAS A RELEASE BEHIND.**  The log is written from the
+   git history, and the release commit does not exist yet when the site
+   is built - so the version being published was not in the log, and the
+   log's newest entry was the release BEFORE it.  The site was updated
+   and the log said nothing had happened, which is the one thing the log
+   is for.  The build in progress now gets its own entry, carrying the
+   changes it is about to publish; when the release commit exists, the
+   next build moves those changes under it, so nothing is listed twice.
+
+**THE ENSO: WHAT WAS AND WAS NOT CURRENT.**  The plumes for BOM, JMA,
+CFSv2, the SFS and the ECCC's pooled card were rebuilt on the 10th
+against the current observed SST, and the observed line now runs through
+9 December on every model.  The plumes of the UKMO's, the CMCC's, the
+DWD's, the METFR's, the SEAS5's and the C3S mean are still the published
+ones, and the reason is the same for all of them: their working files
+were taken by a sandbox rebuild and their sea surface temperature can
+only come back through the archive, whose queue is full of our own
+December requests until the centres release.  The indices are small
+enough to travel in git - the ones that were on disk are - and the rule
+that lets them is already in .gitignore, so they will not be lost twice.
+
+**WHAT IS STILL WAITING ON THE ARCHIVE.**  The December init of the
+CMCC, the DWD, the METFR, the JMA, the BOM and the two ECCC systems.
+The measured release times from November put the CMCC, the DWD and the
+METFR at about 22:33 UTC and the JMA, the BOM and the ECCC at about
+16:00-17:30 UTC on the 11th - and the archive holds a request until the
+data is released, so a request made before the release moment occupies a
+slot without giving anything back.
