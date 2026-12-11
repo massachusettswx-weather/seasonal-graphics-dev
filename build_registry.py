@@ -10,6 +10,13 @@ import os, re, json, shutil, time, subprocess
 
 import init_info
 from snow_baseline import ERA5_BASELINE, clim_baseline
+# THE INIT OF EVERY PRODUCT OF A MODEL, read out of the files themselves.
+# The same reader the init audit uses, so the registry and the gate ask
+# the same question of the same files.
+try:
+    from audit_inits import products as product_inits
+except Exception:                       # the audit is a script; this only
+    product_inits = None                # keeps the build from stopping
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
@@ -349,6 +356,28 @@ def remote_narrow_entries(ref="origin/main"):
     return out
 
 
+def remote_entries(ref="origin/main"):
+    """-> every entry the remote's published registry carries.
+
+    The remote is where the site as it stands is written.  A card that
+    cannot be drawn from the working tree keeps the published one, so a
+    card that is a day out is better than no card at all.
+    """
+    out = {}
+    p = subprocess.run(["git", "show", "%s:docs/data/models.json" % ref],
+                       cwd=HERE, capture_output=True, text=True)
+    if p.returncode != 0:
+        return out
+    try:
+        reg = json.loads(p.stdout)
+    except Exception:
+        return out
+    for e in (reg.get("models") or []):
+        if e.get("id"):
+            out[e["id"]] = e
+    return out
+
+
 def main():
     mp = os.path.join(HERE, "data", "render_manifest.json")
     if os.path.exists(mp):
@@ -488,6 +517,47 @@ def main():
             clear_assets(tag)
             continue
         d = snow[tag]
+        # A CARD THAT IS HALF MOVED IS HELD, NOT MIXED.
+        #
+        # When a centre's monthly fields move to the new init and the
+        # series that go with them - the daily wind, the sea surface
+        # temperature - are still on the old one, the card would carry
+        # two months at once: the new snowfall beside the old plume.  The
+        # site must never show that, and it must not sit frozen until
+        # the rest arrives either.
+        #
+        # So a model whose own products are on two inits is HELD: the
+        # card keeps the published one, whole, and says why.  When the
+        # missing series arrives the card moves, in one step, to the new
+        # init - the same as any other update.
+        held = None
+        if product_inits is not None:
+            uniq = sorted({v for v in (product_inits(tag) or {}).values() if v})
+            if len(uniq) > 1:
+                pub = remote_entries().get(tag)
+                if pub is None:
+                    try:
+                        for e in (json.load(open(os.path.join(
+                                HERE, "data", "models.json"))).get("models") or []):
+                            if e.get("id") == tag:
+                                pub = e
+                                break
+                    except Exception:
+                        pub = None
+                if pub is not None:
+                    held = dict(pub)
+                    held["held"] = True
+                    why = ("Held at the %s init: the %s monthly fields are in "
+                           "and the series that go with them are not, so the "
+                           "card waits rather than showing two months at "
+                           "once." % (init_text(held.get("init")),
+                                      init_text(uniq[-1])))
+                    held["note"] = ((held.get("note") + " ") if held.get("note")
+                                    else "") + why
+                    reg["models"].append(held)
+                    print("   the %s card is HELD at %s (its own products are "
+                          "on %s)" % (tag, held.get("init"), ", ".join(uniq)))
+                    continue
         name, note = MODELS.get(tag, (tag.replace("-", " ").title(), ""))
         st = fstate.get(tag, {})
         nmem = st.get("members", "?")

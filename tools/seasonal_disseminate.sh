@@ -250,19 +250,6 @@ if [ -z "${DUE// /}" ]; then
         BUILD_RC=$?
         say "   the daily build rc=$BUILD_RC"
     fi
-    # ------------------------------------------------------------------
-    # 1d. THE 500 mb CLUSTERS' FIELDS.
-    #
-    # The scenarios of the 500 mb clusters are drawn from the members'
-    # own 500 mb height and the model's own hindcast climate, and both
-    # come from the archive - so they are asked for here, when the pool
-    # is not there to ask for them.  The puller asks for one centre at a
-    # time and skips the ones it already has, so this costs nothing on
-    # the passes where it is already done.
-    if ! pool_alive; then
-        say "the 500 mb clusters' fields"
-        python3 -u tools/fetch_500mb.py --leads 3 >>"logs_fetch_500mb.log" 2>&1 || true
-    fi
     say "Nothing is fetched."
     exit 0
 fi
@@ -316,21 +303,6 @@ else
         [ "$attempt" = "3" ] || sleep 480
     done
     python3 -u wipe_changed_inits.py wipe >>"$LOG" 2>&1
-fi
-
-# ------------------------------------------------------------------
-# 2a. THE 500 mb CLUSTERS' FIELDS.
-#
-# The scenarios of the 500 mb clusters need the members' own 500 mb
-# height and the model's own hindcast climate, and both are on the
-# archive.  They are asked for AFTER the rollover's own requests: the
-# rollover is the site's critical path and it has the first claim on the
-# queue's slots, and the puller asks for one centre at a time.
-#
-# While the pool is ALIVE this watcher submits nothing at all.
-if ! pool_alive; then
-    say "the 500 mb clusters' fields"
-    python3 -u tools/fetch_500mb.py --leads 3 >>"logs_fetch_500mb.log" 2>&1 || true
 fi
 
 # ------------------------------------------------------------------
@@ -493,16 +465,6 @@ python3 -u tools/carry_over_seas5.py --force >>"$LOG" 2>&1 || true
 
 say "the seasonal panels"
 python3 -u plot_snow_models.py --unit snow >>"$LOG" 2>&1 || true
-
-# ------------------------------------------------------------------
-# 4a. THE 500 mb SCENARIOS.
-#
-# The members of every C3S centre, split into two scenarios by the
-# pattern of their 500 mb height, drawn on the house map: the ensemble
-# mean and the two camps.  The fields come from the pull above, so this
-# draws them as soon as they are on the disk.
-say "the 500 mb scenarios of the C3S centres"
-python3 -u tools/plot_c3s_clusters.py >>"$LOG" 2>&1 || true
 
 say "the interactive map"
 python3 -u export_snow_map.py >>"$LOG" 2>&1 || true

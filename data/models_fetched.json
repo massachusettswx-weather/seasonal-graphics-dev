@@ -100,7 +100,7 @@
     3624
    ]
   },
-  "done": true,
+  "done": false,
   "expected_leads": 7,
   "init": "2026-11",
   "leads": 7,
@@ -325,47 +325,36 @@
  },
  "ukmo-gloseas6": {
   "centre": "ukmo",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1464,
-    2208,
-    2952,
-    3624
-   ]
-  },
   "daily_wind": true,
   "done": true,
   "expected_leads": 6,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 6,
   "members": 62,
   "name": "UKMO GloSeas6-GC5.1",
-  "probe_date": "2026-11-10",
+  "probe_date": "2026-12-10",
+  "system": "610",
   "snow": {
    "fields": 372,
-   "grid": null,
    "steps": [
     720,
     744,
     768,
     792,
     816
-   ]
+   ],
+   "grid": null
   },
-  "system": "610",
   "u10m": {
-   "fields": 372,
-   "grid": null,
+   "fields": 360,
    "steps": [
-    720,
     744,
     768,
     792,
-    816
-   ]
+    816,
+    840
+   ],
+   "grid": null
   }
  }
 }

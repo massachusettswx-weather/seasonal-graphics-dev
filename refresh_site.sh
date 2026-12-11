@@ -44,7 +44,7 @@ python3 build_registry.py
 # built from the repository's history and from GitHub's own traffic
 # count, so they are read fresh before the site is built.
 echo ">> reading the update log"
-python3 tools/build_changelog.py
+RELEASE_MSG="$MSG" python3 tools/build_changelog.py
 
 echo ">> counting the views"
 python3 tools/fetch_traffic.py || echo "   the traffic count could not be fetched"

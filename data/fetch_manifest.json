@@ -628,6 +628,31 @@
     ],
     "data_format": "grib"
    }
+  },
+  {
+   "model": "ukmo-gloseas6",
+   "target": "data/models/ukmo-gloseas6/u10_monthly.grib",
+   "job": "551b744c-84e9-45de-b3cc-d6e160ae6027",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-pressure-levels",
+   "request": {
+    "originating_centre": "ukmo",
+    "system": "610",
+    "variable": "u_component_of_wind",
+    "pressure_level": "10",
+    "product_type": "monthly_mean",
+    "year": "2026",
+    "month": "12",
+    "leadtime_month": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "data_format": "grib"
+   }
   }
  ]
 }

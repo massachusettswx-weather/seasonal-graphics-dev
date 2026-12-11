@@ -107,8 +107,14 @@ def main():
     cs = commits()
     entries = []
     pending = []
+    # THE COMMITS SINCE THE NEWEST RELEASE: what the build that is
+    # running now is about to publish.  The loop walks the history newest
+    # first, so the first group it collects is that one.
+    head_pending = []
     for sha, date, subject, body in cs:
         if sha in rel:
+            if not entries:
+                head_pending = list(pending)
             changes = []
             for psha, pdate, psubject, pbody in reversed(pending):
                 changes.append({"sha": psha, "date": pdate,
@@ -138,6 +144,37 @@ def main():
             })
         else:
             pending.append((sha, date, subject, body))
+
+    # THE RELEASE THAT IS BEING BUILT.
+    #
+    # The log is written from the history, and the release commit does
+    # not exist yet when the site is built - so the version that is being
+    # published was NOT in the log, and the log's newest entry was the
+    # release BEFORE it.  The site was updated and the log said nothing
+    # had happened, which is the one thing the log is for.
+    #
+    # So the build in progress gets its own entry, carrying the changes
+    # it is about to publish.  When the release commit exists, the next
+    # build moves those changes under it and this entry goes away - so
+    # nothing is listed twice.
+    if head_pending:
+        import datetime
+        today = datetime.date.today().isoformat()
+        subject = os.environ.get("RELEASE_MSG") or "the site, rebuilt"
+        changes = []
+        for psha, pdate, psubject, pbody in reversed(head_pending):
+            changes.append({"sha": psha, "date": pdate,
+                            "subject": psubject,
+                            "detail": first_paragraph(pbody)})
+        entries.insert(0, {
+            "version": build_version(),
+            "date": today,
+            "sha": "",
+            "subject": subject,
+            "detail": "",
+            "changes": changes,
+            "current": True,
+        })
 
     doc = {
         "current": {"version": build_version(),

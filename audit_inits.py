@@ -182,12 +182,14 @@ def main():
     # the registry that is published
     reg = {}
     reg_note = {}
+    reg_held = {}
     rp = os.path.join(DOCS, "data", "models_public.json")
     if os.path.exists(rp):
         try:
             for m in json.load(open(rp)).get("models", []):
                 reg[m.get("id")] = m.get("init")
                 reg_note[m.get("id")] = m.get("note") or ""
+                reg_held[m.get("id")] = bool(m.get("held"))
         except Exception:
             pass
 
@@ -204,21 +206,42 @@ def main():
         vals = [v for v in prods.values() if v]
         uniq = sorted(set(vals))
         own = st.get(tag, {}).get("init")
+        held = reg_held.get(tag)
         verdict = "ok"
         if uniq and len(uniq) > 1:
-            verdict = "MIXED PRODUCTS %s" % uniq
-            problems.append("%s: its own products are on different inits %s"
-                            % (tag, uniq))
+            # A CARD THAT IS DELIBERATELY HELD.
+            #
+            # A model whose monthly fields have moved on and whose series
+            # have not would show two months at once, so the card is held
+            # at the published init until the rest arrives.  That is the
+            # registry's decision and it is a GOOD one: the card is whole,
+            # it says which init it is on, and it says why it is waiting.
+            # It is not a reason to stop the site going out - the other
+            # cards, and the plumes, and the panels, are all current.
+            if held:
+                verdict = "HELD at %s (its own products are on %s)" % (
+                    pub, ",".join(uniq))
+                warnings.append("%s: the card is held at %s - its own products "
+                                "are on %s" % (tag, pub, ",".join(uniq)))
+            else:
+                verdict = "MIXED PRODUCTS %s" % uniq
+                problems.append("%s: its own products are on different inits %s"
+                                % (tag, uniq))
         if pub and uniq and pub not in uniq:
             verdict = "MISLABELLED (the registry says %s, the data says %s)" % (
                 pub, ",".join(uniq))
             problems.append("%s: the registry says %s but the data is on %s"
                             % (tag, pub, ",".join(uniq)))
         if pub and own and pub != own:
-            verdict = "THE STATE AND THE REGISTRY DISAGREE (%s vs %s)" % (
-                own, pub)
-            problems.append("%s: the state says %s but the registry says %s"
-                            % (tag, own, pub))
+            if held:
+                verdict = "HELD at %s (the state is on %s)" % (pub, own)
+                warnings.append("%s: the state says %s and the card is held at "
+                                "%s" % (tag, own, pub))
+            else:
+                verdict = "THE STATE AND THE REGISTRY DISAGREE (%s vs %s)" % (
+                    own, pub)
+                problems.append("%s: the state says %s but the registry says %s"
+                                % (tag, own, pub))
         if not pub:
             verdict = "not published"
         else:
@@ -238,10 +261,14 @@ def main():
                 if len(own) > 7:
                     said = "%s-%02d" % (said, int(m.group(1)))
                 if said != own:
-                    verdict = "THE CARD SAYS %s (the model is on %s)" % (said, own)
-                    problems.append("%s: the card says the %s init but the "
-                                    "model is on the %s init"
-                                    % (tag, said, own))
+                    if held:
+                        verdict = "HELD at %s (the card says %s)" % (pub, said)
+                        warnings.append("%s: the card is held at %s" % (tag, said))
+                    else:
+                        verdict = "THE CARD SAYS %s (the model is on %s)" % (said, own)
+                        problems.append("%s: the card says the %s init but the "
+                                        "model is on the %s init"
+                                        % (tag, said, own))
         print("%-22s %-14s %-14s %-14s %s"
               % (tag, own or "-", pub or "-", ",".join(uniq) or "-", verdict))
 
@@ -392,13 +419,19 @@ def main():
         print("NOT COHERENT")
         for p in problems:
             print("   - " + p)
-        if gate:
+        if gate and not allow_mixed:
             print("   the publish is blocked")
             return 1
+        if gate:
+            # THE ESCAPE HATCH, WHICH USED TO DO NOTHING.
+            #
+            # The flag was checked AFTER the block was returned, so a
+            # publish that was allowed on purpose was still blocked - the
+            # one thing the flag was for could not happen.
+            print("   (a mixed state was allowed on purpose - the publish "
+                  "goes out)")
     else:
         print("COHERENT")
-    if gate and allow_mixed and problems:
-        print("   (a mixed state was allowed on purpose)")
     return 0
 
 
