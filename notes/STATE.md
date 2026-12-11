@@ -3905,3 +3905,29 @@ newer copies), and the update log still lists the commits with their
 text, because the log is built before the reset.  But the history is
 flattened, and a commit that is only in the local history is a commit
 that never happened.
+
+**THE ECCC'S DECEMBER DATA IS OUT, TOO.**  At 02:16-02:22 the two ECCC
+systems' 10 hPa wind and the JMA's and the BOM's came down, all on the
+December init.  The ECCC's and the JMA's and the BOM's SNOWFALL is
+still standing in the archive's queue, and the queue for that dataset
+is deep again - the requests are admitted and judged, and the refusal
+says the account's own slots are full.  So the C3S mean waits for the
+ECCC's snowfall, the pool holds the request, and the watcher publishes
+the moment it lands.
+
+**TWO CHECKS IN THE TEST SUITE FAIL, AND THEY FAILED BEFORE THIS RUN.**
+tools/test_seasonal_watch.py says "the map's run is the section's run"
+and "the ecmwf-seas5 section and its card are on the same day" - and
+they failed the same way at efa9e1f, before anything tonight touched
+them.  The first is the EC46's map (the general build's export, on the
+2026-12-04 init) against the EC46's polar section (the narrow
+publisher's, on the 2026-12-06 run): the two are drawn in two different
+trees, so the section is always the fresher of the two.  The second is
+the SEAS5's polar section, which is on the November run while the card
+is on December: the December series is STAGED under its own key and the
+chart only moves over when it is as long as the run it replaces (185
+days), and it is 29 days long, because the sub-daily queue has not
+served the rest of it.  The chart is never a splice of two runs, and
+never shorter than the run it came from - so the section waits, and it
+says which run it is on.  Neither is a fault of tonight's work and
+neither was fixed tonight; they are the two loose ends.
