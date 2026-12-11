@@ -3860,3 +3860,48 @@ last month's measured release times.  The C3S mean therefore holds at
 November: it is the average of six members, and five of them on December
 and one on November is not a mean.  The operational site stays dark
 until every member has moved.
+
+**THE SITE IS OUT (02:11 UTC).**  The live registry now reads:
+
+    ecmwf-seas5       2026-12      ukmo-gloseas6   2026-12
+    cmcc-sps4         2026-12      dwd-gcfs2       2026-12
+    meteo-france-s9   2026-12      cfsv2           2026-12
+    sfsv1             2026-12      eccc-cansips    2026-12
+    bom-access-s2     2026-11      jma-jra3        2026-11
+    c3s-multi         2026-11
+
+The UKMO's card is no longer HELD: it is on the December init with its
+own December plume, its own December 10 hPa panel and its own December
+snowfall panels.  The same for the CMCC, the DWD and the METFR.  The
+plumes of the ECMWF, the UKMO, the CMCC, the DWD and the METFR are all
+redrawn from their own December SST - the owner's "ENSO weren't updated
+too!" is answered for the five centres whose sea surface temperature
+has been released.
+
+**WHAT IS STILL ON NOVEMBER, AND WHY.**  The two ECCC systems, the JMA
+and the BOM: their December data is not staged at the archive yet.  The
+measured release times from November put them at about 16:00-17:30 UTC
+on the 11th, so the requests are in the queue and will be served when it
+is staged.  And the C3S mean holds at November: it is the average of six
+members, and five on December with one on November is not a mean.  The
+operational site stays dark for the same reason - reopen_ops.py says so
+and changes nothing.
+
+**THE ANOMALY PANELS ARE ONE MONTH SHORT, FOR NOW.**  The hindcast
+climate for a calendar month does not change from one init to the next,
+but the December init runs a month further than the November one did,
+and that month is in no file at all.  So the cards carry six monthly
+panels and five anomaly panels until the December climate is fetched -
+the panel that is missing is the one with no baseline, not one measured
+against the wrong one.  The pool is fetching those climates now, and the
+next publish picks them up.
+
+**THE PUBLISH SCRIPT THROWS THE LOCAL COMMITS AWAY.**  push_retry.sh
+puts the tree back on the remote with "git reset --mixed FETCH_HEAD"
+when the remote has moved - and the three commits this run had made
+were flattened into the publish's own commit.  The FILES are safe (a
+mixed reset leaves the working tree alone, and sync_source.py keeps the
+newer copies), and the update log still lists the commits with their
+text, because the log is built before the reset.  But the history is
+flattened, and a commit that is only in the local history is a commit
+that never happened.
