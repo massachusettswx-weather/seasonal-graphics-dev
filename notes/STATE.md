@@ -3746,3 +3746,51 @@ METFR at about 22:33 UTC and the JMA, the BOM and the ECCC at about
 16:00-17:30 UTC on the 11th - and the archive holds a request until the
 data is released, so a request made before the release moment occupies a
 slot without giving anything back.
+
+## 11 DECEMBER 2026, 01:00-01:30 UTC - THE ARCHIVE'S QUEUE, AND WHAT IT TAKES TO GET A SLOT
+
+The site was published twice tonight, and the December data is on its
+way.  What was learned about the archive is worth writing down, because
+it is the difference between a fetch that lands and one that does not.
+
+**THE CAP IS PER DATASET, AND IT IS COUNTED AT THE MOMENT OF THE
+ADMISSION.**  A request is admitted at once and judged about half a
+minute later, and the refusal says so: "Maximum number queued requests
+for this dataset has been reached.  Please configure your scripts to
+request data sequentially."
+
+**A REQUEST THAT IS ACCEPTED BUT WAITING FOR A RELEASE STILL HOLDS A
+SLOT.**  That is the trap.  Our own requests for the ECCC, the JMA and
+the BOM - centres whose December data is not out until the middle of
+the day - sat in the queue as "accepted", and while they sat there
+nothing else for that dataset could be admitted, including the requests
+for the centres whose data WAS out.  The site looked stuck because of a
+request for data that does not exist yet.
+
+**A QUEUED REQUEST CAN BE DISMISSED.**  The archive takes
+DELETE /api/retrieve/v1/jobs/<uuid>, and the job's status goes to
+"dismissed".  Three waiting requests were dismissed at 01:00 UTC so that
+the slot could be used for the CMCC, whose data was out, and the CMCC's
+request is now admitted and waiting in its turn.  The dismissed ones
+have to be asked for again - which the watcher does on every pass - and
+nothing is lost, because a request for data that is not out yet has no
+result to lose.
+
+**ONE SUBMITTER AT A TIME.**  The refusals come when a second request
+goes in while the first is still being judged, so the pullers ask for
+one thing at a time and wait for the answer.  The watcher and a puller
+must never run beside each other.
+
+**WHAT IS STILL MISSING, AND WHY.**  The CMCC's, the DWD's and the
+METFR's December monthly fields are requested and waiting.  The JMA's,
+the BOM's and the two ECCC systems' December data is not out until about
+16:00-17:30 UTC on the 11th, by last month's measured release times.
+The sea surface temperature of the UKMO, the CMCC, the DWD, the METFR
+and the SEAS5 - whose files a sandbox rebuild took - is behind the same
+queue, so their plumes stay as published until it moves.
+
+The UKMO's card is HELD rather than mixed: its monthly fields are on the
+December init and its daily series is still on November, so it keeps the
+published card whole and says that it is waiting.  Its December daily
+series is being pulled now, and when it lands the card moves to December
+in one step, with its plume.
