@@ -907,6 +907,22 @@ class Pool(object):
         # of requests" that ECMWF's protection measures warn about
         self.cooldown_until = 0.0
 
+    def qos_busy(self, jid):
+        """-> True when the ARCHIVE's own queue for the dataset is deep.
+
+        The job's record carries the dataset's own queue: the sub-daily
+        products report "Number of available slots for this dataset has
+        been reached" with a depth, and the monthly ones carry nothing.
+        That is the difference between standing in a line and waiting
+        for the centre to publish its data at all.
+        """
+        try:
+            r = self.c._request("GET", "/retrieve/v1/jobs/%s" % jid)
+            st = (r.json().get("metadata", {}) or {}).get("qos", {}) or {}
+            return bool(st.get("status"))
+        except Exception:
+            return False
+
     def held(self, step):
         return any(v[0] == step for v in self.live.values())
 
@@ -1140,9 +1156,28 @@ class Pool(object):
                 # So the pool just says so, and waits.  The only way to
                 # tell a request that will never be served is a wrong
                 # system number - and that is checked in CENTRES.
-                print("   %s: still queued after %.0f min (the archive's queue "
-                      "for this dataset is deep - leaving it in the line)"
-                      % (step, (time.time() - since) / 60), flush=True)
+                # WHICH KIND OF WAITING IS IT?
+                #
+                # The job's own record says: the sub-daily products
+                # carry the archive's queue depth ("Number of available
+                # slots for this dataset has been reached", queued N,
+                # running M) and the monthly ones carry nothing.  So a
+                # job on a monthly product is not standing in a line -
+                # it is admitted, and the archive serves it when the
+                # CENTRE publishes its data, which for the ECCC, the
+                # JMA and the BoM in December 2026 was measured at about
+                # 16:00-17:30 UTC.  The two waits are not the same wait,
+                # and the log must not say they are.
+                if self.qos_busy(jid):
+                    print("   %s: still queued after %.0f min (the archive's "
+                          "queue for this dataset is deep - leaving it in "
+                          "the line)"
+                          % (step, (time.time() - since) / 60), flush=True)
+                else:
+                    print("   %s: still waiting after %.0f min (the request is "
+                          "admitted; the archive serves it when the centre "
+                          "publishes its data)"
+                          % (step, (time.time() - since) / 60), flush=True)
         return acted
 
 
