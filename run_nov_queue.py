@@ -1393,18 +1393,18 @@ def run(c, steps, only=None, dry=False):
                   flush=True)
         # THE POOL'S HEARTBEAT.
         #
-        # The watcher asks "is the pool alive?" before it fetches
-        # anything itself, and it used to answer with ps - which can
-        # only see the processes of the sandbox the question is asked
-        # in.  The watcher runs in a sandbox of its own, so it never saw
-        # this pool and fetched the SAME centres itself: every one of
-        # those requests came back refused, because the account's slots
-        # were already held by the pool's own requests.  The account was
-        # spending requests on duplicates.
+        # The account's ONE submitter for the seasonal archive, saying
+        # that it is alive and what it is holding.  A watcher in
+        # another sandbox can read it, and on 11 December 2026 that is
+        # how the two submitters were found: the watcher (in a sandbox
+        # of its own, with a tree of its own) could not see this pool
+        # and fetched the SAME centres itself, and every one of those
+        # requests came back refused because the account's slots were
+        # already held here.
         #
-        # The heartbeat is a file on the shared volume, stamped every
-        # cycle, so a watcher in any sandbox can see a pool that is
-        # running in another one.
+        # The heartbeat is a RECORD, not a lock: the watcher must
+        # still fetch its own copy, because the data a pool downloads
+        # never travels to another tree.
         try:
             with open(HEARTBEAT, "w") as f:
                 f.write("%.0f %d %s\n" % (time.time(), os.getpid(),
