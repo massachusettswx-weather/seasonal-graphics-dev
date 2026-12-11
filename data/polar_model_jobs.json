@@ -6460,6 +6460,92 @@
    "job": "9cd708b7-8b8d-49ca-99b8-93036b4b95ab",
    "status": "retry",
    "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 0,
+   "end": 15,
+   "job": "8f433ec8-42f3-4587-af49-92f2533e0f70",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 15,
+   "end": 30,
+   "job": "52d656ec-5c58-4cf4-9c3f-ccd079fc849d",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 30,
+   "end": 45,
+   "job": "4bd3cde4-ea43-4bb2-a16e-39463ed8aa49",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 45,
+   "end": 60,
+   "job": "d3a6d9b2-67a8-4e4f-9a7e-0a74a305be04",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 60,
+   "end": 75,
+   "job": "0ffc73ae-d541-4d88-a3f4-88f8206b6a81",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 75,
+   "end": 90,
+   "job": "6c50bc1d-3f51-4b9a-9182-2242b358cca9",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 90,
+   "end": 105,
+   "job": "ceed5cd1-b959-43e5-9d59-c2f61619125d",
+   "status": "accepted",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 105,
+   "end": 120,
+   "job": "aaffd975-89b3-4db8-8963-218246ba022e",
+   "status": "accepted",
+   "init": "2026-12"
   }
  ]
 }

@@ -1,37 +1,72 @@
 {
  "current": {
-  "version": "20261211051108",
-  "sha": "fb552a0",
+  "version": "20261211084529",
+  "sha": "a2898e6",
   "date": "2026-12-11"
  },
  "entries": [
   {
-   "version": "20261211051108",
+   "version": "20261211082235",
    "date": "2026-12-11",
-   "sha": "",
-   "subject": "the 10 hPa panels are daily again, and the observed SST and the polar sections are current",
+   "sha": "a2898e6",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261211051802",
+   "date": "2026-12-11",
+   "sha": "2f8f93e",
+   "subject": "the GEFSv12 polar section, redrawn from the fresh series",
    "detail": "",
    "changes": [
     {
-     "sha": "b6cc82d67fc2d7636c7aee907f5f3b5c969b3aaf",
+     "sha": "477f01735559241539421d792d6f4b085cd25753",
      "date": "2026-12-11",
-     "subject": "the notes: the ECCC is out, and the two loose ends in the test suite",
+     "subject": "the 10 hPa panel is kept until the new daily series is whole, and the cards that cannot move are held",
      "detail": ""
     },
     {
-     "sha": "87d7ad92201ef1b6c896a9ea8c2fe8d86feb8d0a",
+     "sha": "5eb47dff8bdd47cfbcb95570364847c3233f8a2f",
      "date": "2026-12-11",
-     "subject": "Merge remote-tracking branch 'origin/main'",
+     "subject": "the notes: the pool dies with the sandbox and the requests do not",
      "detail": ""
     },
     {
-     "sha": "fb552a0827c3522aef2b531f79979a3a3ed0d9ca",
+     "sha": "267c08e7a4bd86e2a8f89e7a22424d2bee8e23e8",
      "date": "2026-12-11",
-     "subject": "the daily chunks are counted per init, not per chunk number",
-     "detail": "THE DAILY SERIES NEVER MOVED. The pool's state file records the chunks it has decoded by CENTRE and by CHUNK NUMBER - and a chunk number is not an init: the CMCC's chunk 0 of the November init and its chunk 0 of the December init are different days. So the November chunks, which were decoded, counted as the December ones and the December chunks were never asked for. The daily series stayed on the old init, the card's 10 hPa panel fell back to the monthly wind, and the chart that is supposed to be a daily series of the stratosphere became six points."
+     "subject": "the pool writes a heartbeat, so a watcher in another sandbox knows it is alive",
+     "detail": ""
+    },
+    {
+     "sha": "89fb9bbdd381d7af980b56676b756e02ca0a5ca9",
+     "date": "2026-12-11",
+     "subject": "the pool's heartbeat: the account's one submitter, saying what it holds",
+     "detail": ""
+    },
+    {
+     "sha": "ad740f4e91cd191fee69b28402cdef4894dfa7af",
+     "date": "2026-12-11",
+     "subject": "the notes: the ECCC's December data is due at 16:00-17:30, and the two submitters",
+     "detail": ""
     }
-   ],
-   "current": true
+   ]
+  },
+  {
+   "version": "20261211051212",
+   "date": "2026-12-11",
+   "sha": "ff615d9",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261211034418",
+   "date": "2026-12-11",
+   "sha": "82910cf",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": []
   },
   {
    "version": "20261211021641",
@@ -51,12 +86,6 @@
      "date": "2026-12-11",
      "subject": "Merge remote-tracking branch 'origin/main'",
      "detail": ""
-    },
-    {
-     "sha": "fb552a0827c3522aef2b531f79979a3a3ed0d9ca",
-     "date": "2026-12-11",
-     "subject": "the daily chunks are counted per init, not per chunk number",
-     "detail": "THE DAILY SERIES NEVER MOVED. The pool's state file records the chunks it has decoded by CENTRE and by CHUNK NUMBER - and a chunk number is not an init: the CMCC's chunk 0 of the November init and its chunk 0 of the December init are different days. So the November chunks, which were decoded, counted as the December ones and the December chunks were never asked for. The daily series stayed on the old init, the card's 10 hPa panel fell back to the monthly wind, and the chart that is supposed to be a daily series of the stratosphere became six points."
     }
    ]
   },
