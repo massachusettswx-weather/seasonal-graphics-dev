@@ -1,25 +1,71 @@
 {
  "current": {
-  "version": "20261212091041",
-  "sha": "8e2ea40",
+  "version": "20261212195142",
+  "sha": "f7c6bfa",
   "date": "2026-12-12"
  },
  "entries": [
   {
-   "version": "20261212091041",
+   "version": "20261212195142",
    "date": "2026-12-12",
    "sha": "",
-   "subject": "New seasonal data",
+   "subject": "the seasonal: the December init",
    "detail": "",
    "changes": [
     {
-     "sha": "8e2ea4042dc9f334a6f7581ba9eeea33beca2f91",
+     "sha": "f7c6bfa6e111bf4d4f3f01f49ad610b882dd3b02",
      "date": "2026-12-12",
-     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "subject": "the seasonal: when the new inits turned up",
      "detail": ""
     }
    ],
    "current": true
+  },
+  {
+   "version": "20261212120928",
+   "date": "2026-12-12",
+   "sha": "64e4d01",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f7c6bfa6e111bf4d4f3f01f49ad610b882dd3b02",
+     "date": "2026-12-12",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261212120907",
+   "date": "2026-12-12",
+   "sha": "6c3dada",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-12 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261212091110",
+   "date": "2026-12-12",
+   "sha": "980af1d",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "980af1d62c84b9a25be6bf2c76bc0e992850968a",
+     "date": "2026-12-12",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261212091104",
+   "date": "2026-12-12",
+   "sha": "bc7e445",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
   },
   {
    "version": "20261212085255",
