@@ -58,6 +58,38 @@ def wipe():
                 json.dump(j, open(p, "w"), indent=1)
                 print("   dropped %s jobs from %s" % (k, jf))
 
+    # THE POOLED MEMBER MOVES WITH ITS SOURCES.
+    #
+    # eccc-cansips-c3s is the archive's pooled canSIPS: it is built from
+    # eccc-canesm5 and eccc-gem5, so its init is DERIVED from theirs and
+    # it moves when they move.  Its own state entry is written AFTER this
+    # wipe runs - the build pools the two systems later - so the
+    # comparison above cannot see it, and the pooled member was left
+    # holding the plume of the OLD init while its snowfall had already
+    # moved on to the new one.  The audit reads the pooled member's own
+    # products, calls that a card on two inits, and refuses the publish.
+    #
+    # Its plume is POOLED FROM the sources' plumes (build_cansips.py
+    # merges them), so when the sources' plumes are wiped the pooled
+    # plume is stale in exactly the same way and has to go with them.
+    # The build pools a new one from the new plumes when the SST is on
+    # disk; when it is not, the published plume is kept - which is the
+    # rule the registry already follows for a card whose working files
+    # are gone.
+    try:
+        import init_info
+        sources = list(init_info.POOLED_SOURCES)
+        member = init_info.POOLED_MEMBER
+    except Exception:                                    # noqa: BLE001
+        sources, member = [], None
+    if member and any(s in changed for s in sources):
+        for f in FILES:
+            p = os.path.join(MDIR, member, f)
+            if os.path.exists(p):
+                os.remove(p)
+                print("   removed %s/%s (the pooled member moved with its "
+                      "sources)" % (member, f))
+
 
 if __name__ == "__main__":
     (snapshot if (sys.argv[1] if len(sys.argv) > 1 else "") == "snapshot"

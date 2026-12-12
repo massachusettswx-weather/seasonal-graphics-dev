@@ -4076,3 +4076,97 @@ must NOT use it to sit quiet, because **the data a pool downloads never
 travels**: the model's own files are not in git, so a watcher in
 another tree has to fetch its own copy or it has nothing to publish.
 The heartbeat is a record, not a lock.
+
+**THE NOTES OF THE 12 DECEMBER 2026, 01:00 UTC**
+
+**THE ECCC IS OUT, AND THE CALENDAR PROBE SAID OTHERWISE.**  The calendar
+probe printed "eccc-canesm5 2026-12: NOT there yet" and "eccc-gem5 2026-12:
+NOT there yet", and the fetch's own probe found BOTH at 2026-12 within a
+minute.  canesm5 came back complete - the snowfall monthly (120 fields),
+the hindcast climate and the 10 hPa monthly - and gem5 came back with the
+snowfall monthly and the climate and NO 10 hPa monthly (four queue-full
+pauses and then FAILED).  So a "NOT there yet" line in the calendar probe
+is NOT evidence that a centre is unavailable: the fetch's probe is the one
+that asks for the data.
+
+**A PROBE CAN FALL BACK A YEAR, AND IT MUST BE ENDED.**  fetch_models.py's
+probe walks the months back from this one and takes the freshest one the
+archive will SERVE.  The Meteo-France probe was refused for every recent
+month and came back with **2025-11** - a YEAR behind the centre's real
+2026-12 init - and began writing that old month's fields over the
+December data.  (The 11 December's version of this walked back six months.
+The gap grows as the archive's queue saturates.)  The answer is a misread
+of a saturated queue, not a fact about the centre, so **the fetch child
+must be ended the moment the probe reports an init OLDER than the one the
+centre already has**.  The child was ended in time on the 12th, so
+data/models_fetched.json was never corrupted; the two 2025-11 GRIBs that
+had been written were deleted by hand.
+
+**THE POOLED canSIPS PLUME IS WHAT BLOCKED THE PUBLISH - AND IT IS FIXED.**
+The wipe removes the per-init files of a centre whose init moved, and on the
+12th it removed eccc-canesm5/enso.json and eccc-gem5/enso.json.  But the
+POOLED member eccc-cansips-c3s is DERIVED from those two, its state entry
+is written AFTER the wipe (the build pools them later), and its own pooled
+enso.json was left behind on 2026-11 while its snowfall had moved to
+2026-12.  The audit reads the pooled member's products, calls that a card
+on two inits, and refuses the publish:
+"eccc-cansips-c3s: its own products are on different inits ['2026-11',
+'2026-12']".  **wipe_changed_inits.py now takes the pooled member's own
+per-init files with it when one of its sources moves** - the pooled plume is
+pooled FROM the sources' plumes, so when those are wiped it is stale in
+exactly the same way.
+
+**THE MEAN'S MEMBERS WERE ALL ON 2026-12 WHILE THE PUBLISH WAS STILL
+BLOCKED.**  So the rc=2 of the first run was NOT the documented "two inits"
+case - it was the stale plume above.  And the mean's PANEL is held by a
+different list than the mean's condition: plot_snow_multi.py's MODELS has
+EIGHT members - the six of init_info.MULTI_MODEL plus jma-jra3 and
+bom-access-s2 - and the JMA and the BOM are still on 2026-11, so the set
+reads as mixed and the mean is not drawn.  So the JMA and the BOM DO gate
+the mean's PANEL, even though reopen_ops.py's condition looks only at the
+six.
+
+**A PARALLEL INSTANCE PUBLISHED THE SAME INIT STATE** to the dev remote
+while this run was working, and its tree had no UKMO data, so its publish
+replaced the UKMO's December maps with blank 304-byte placeholders.  The
+tree was put back on the remote (`git fetch origin main && git reset
+--mixed origin/main`, which keeps the worktree), the remote's state files
+and the ECCC's plumes were taken from it, and this tree's REAL UKMO maps
+were put back from the pre-reset commit - and the WATCHER published it.
+Never by hand.
+
+**THE SUPERVISOR THAT KEEPS A RUN ALIVE THROUGH THE QUEUE CAP** ends the
+CHILD and never the watcher (the script runs its fetchers with `|| true`,
+so the watcher carries on):
+
+  1. fetch_polar_models.py's main loop is `while True:` with NO exit and
+     the watcher calls it in the FOREGROUND, so the run reaches the render
+     and the publish only when that one process ends.  End THAT child
+     after 900 s.
+  2. fetch_models.py's first POST can hang for hours - the peer keeps the
+     connection open with a trickle and requests' socket timeout never
+     fires.  The signature is one ESTABLISHED socket with bytes in the
+     receive queue, one CLOSE_WAIT socket, and no CPU time.
+  3. THE QUEUE-CAP GRIND.  A centre whose every recent month is refused
+     costs about an hour (14 months x 2 tries x 120 s), and three such
+     attempts is three hours before the watcher reaches the daily pulls -
+     the critical path.  So a refusal-grind that has produced nothing for
+     20 minutes is ended and the attempt turns over.  THE WINDOW IS KEYED
+     ON THE FETCH LOG'S ATTEMPT MARKER ("== only these centres:"), or a
+     supervisor that starts mid-run kills the attempt it finds.
+  4. THE DAILY PULLS.  fetch_snow_daily.py and fetch_models_daily.py run
+     a 400-round retry loop and under a saturated queue every round is a
+     refusal.  Their job ledgers are GITIGNORED, so a sandbox rebuild
+     takes the retry history with it and the next run starts the same
+     churn from the beginning: a churn that can never finish across
+     restarts.  If nothing has been DECODED for 40 minutes the child is
+     ended.  The publish tolerates a missing daily series: the card is
+     held, not mixed.
+
+**TWO TRAPS IN THE SUPERVISOR ITSELF.**  Bash reads a script by byte
+offset, so a running supervisor must NEVER be patched in place -
+rewriting the file with python made its loop body unreadable and it
+silently stopped acting (the grind timer never fired).  Rewrite it whole,
+restart it, and keep its timers in FILES so a restart does not reset them.
+And `pkill -f 'fetch_models.py --only'` kills the shell that runs it - the
+pattern matches that shell's own command line - so kill by PID instead.
