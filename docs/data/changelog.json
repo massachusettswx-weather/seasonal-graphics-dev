@@ -1,19 +1,19 @@
 {
  "current": {
-  "version": "20261212195142",
-  "sha": "f7c6bfa",
+  "version": "20261212210306",
+  "sha": "9fd50c1",
   "date": "2026-12-12"
  },
  "entries": [
   {
-   "version": "20261212195142",
+   "version": "20261212210306",
    "date": "2026-12-12",
    "sha": "",
    "subject": "the seasonal: the December init",
    "detail": "",
    "changes": [
     {
-     "sha": "f7c6bfa6e111bf4d4f3f01f49ad610b882dd3b02",
+     "sha": "9fd50c1ba7259f9fd90d04933c5a1334ef7b697c",
      "date": "2026-12-12",
      "subject": "the seasonal: when the new inits turned up",
      "detail": ""
@@ -29,7 +29,7 @@
    "detail": "",
    "changes": [
     {
-     "sha": "f7c6bfa6e111bf4d4f3f01f49ad610b882dd3b02",
+     "sha": "9fd50c1ba7259f9fd90d04933c5a1334ef7b697c",
      "date": "2026-12-12",
      "subject": "the seasonal: when the new inits turned up",
      "detail": ""

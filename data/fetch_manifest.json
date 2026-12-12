@@ -70,7 +70,7 @@
     "data_format": "grib"
    },
    "note": "the model's own forecast",
-   "job": "6c2902d0-93b4-4975-8b72-5f19f24fbdee"
+   "job": "1755ee88-1c32-4869-a0f7-3a4d3369445e"
   },
   {
    "model": "cmcc-sps4",
@@ -95,7 +95,7 @@
     "data_format": "grib"
    },
    "note": "the model's own hindcast climate (the anomaly baseline)",
-   "job": "a6a83da4-0b13-4fdf-b46a-5f7e5f18fced"
+   "job": "aeb8a5be-f44e-478e-a605-9b1610a029d9"
   },
   {
    "model": "dwd-gcfs2",
@@ -120,7 +120,7 @@
     "data_format": "grib"
    },
    "note": "the model's own forecast",
-   "job": "100282f1-dc71-422f-bb39-91986a50c4e6"
+   "job": "9da09284-42e6-42ab-a68c-dc65cd4bfe58"
   },
   {
    "model": "dwd-gcfs2",
@@ -145,7 +145,7 @@
     "data_format": "grib"
    },
    "note": "the model's own hindcast climate (the anomaly baseline)",
-   "job": "938bc0dd-026e-4169-9f86-26905171da81"
+   "job": "57b60a15-f385-45c7-8a04-fff1b48c6d0b"
   },
   {
    "model": "eccc-canesm5",
@@ -231,8 +231,8 @@
     "system": "5",
     "variable": "snowfall",
     "product_type": "hindcast_climate_mean",
-    "year": 2026,
-    "month": 12,
+    "year": "2026",
+    "month": "12",
     "leadtime_month": [
      "1",
      "2",
@@ -245,7 +245,7 @@
     "data_format": "grib"
    },
    "note": "the model's own hindcast climate (the anomaly baseline)",
-   "job": "f57c3b80-3d85-48e3-8d5f-4e26d8fe1fca"
+   "job": "e1e196c5-04f8-469f-b7ca-841c22a3568e"
   },
   {
    "model": "ecmwf-seas5",
@@ -623,16 +623,16 @@
   {
    "model": "tmp",
    "target": "/tmp/probe_init.grib",
-   "job": "65a5af2c-7cda-434e-bcc7-cebcddede749",
+   "job": "e0b425e3-7a98-4690-8ce0-f2ec66c6f20d",
    "note": "recorded after the fact",
    "dataset": "seasonal-monthly-single-levels",
    "request": {
-    "originating_centre": "cmcc",
-    "system": "4",
+    "originating_centre": "dwd",
+    "system": "22",
     "variable": "snowfall",
     "product_type": "monthly_mean",
     "year": "2026",
-    "month": "12",
+    "month": "11",
     "leadtime_month": [
      "1"
     ],
@@ -691,34 +691,9 @@
    }
   },
   {
-   "model": "meteo-france-s9",
-   "target": "data/models/meteo-france-s9/u10_monthly.grib",
-   "job": "78d7331c-0bf2-47b6-8cb5-388de592a6be",
-   "note": "recorded after the fact",
-   "dataset": "seasonal-monthly-pressure-levels",
-   "request": {
-    "originating_centre": "meteo_france",
-    "system": "9",
-    "variable": "u_component_of_wind",
-    "pressure_level": "10",
-    "product_type": "monthly_mean",
-    "year": 2026,
-    "month": 12,
-    "leadtime_month": [
-     "1",
-     "2",
-     "3",
-     "4",
-     "5",
-     "6"
-    ],
-    "data_format": "grib"
-   }
-  },
-  {
    "model": "cmcc-sps4",
    "target": "data/models/cmcc-sps4/u10_monthly.grib",
-   "job": "b74660b7-a8da-4ccd-bf1d-be68acd1b323",
+   "job": "bae5fe34-a719-4cfa-86dc-4a2c2a6a3d4a",
    "note": "recorded after the fact",
    "dataset": "seasonal-monthly-pressure-levels",
    "request": {
@@ -744,7 +719,7 @@
   {
    "model": "dwd-gcfs2",
    "target": "data/models/dwd-gcfs2/u10_monthly.grib",
-   "job": "afbf11ee-04d0-4630-a748-fe34cff3a4fb",
+   "job": "b61450a5-03cf-408a-8f11-7ec086fb1763",
    "note": "recorded after the fact",
    "dataset": "seasonal-monthly-pressure-levels",
    "request": {
@@ -763,6 +738,31 @@
      "5",
      "6",
      "7"
+    ],
+    "data_format": "grib"
+   }
+  },
+  {
+   "model": "meteo-france-s9",
+   "target": "data/models/meteo-france-s9/u10_monthly.grib",
+   "job": "a581d9e2-715a-4f2d-bb1e-8ad702c580fb",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-pressure-levels",
+   "request": {
+    "originating_centre": "meteo_france",
+    "system": "9",
+    "variable": "u_component_of_wind",
+    "pressure_level": "10",
+    "product_type": "monthly_mean",
+    "year": 2026,
+    "month": 12,
+    "leadtime_month": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
     ],
     "data_format": "grib"
    }
