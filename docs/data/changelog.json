@@ -1,10 +1,162 @@
 {
  "current": {
-  "version": "20261212065843",
-  "sha": "41833f7",
+  "version": "20261212091041",
+  "sha": "8e2ea40",
   "date": "2026-12-12"
  },
  "entries": [
+  {
+   "version": "20261212091041",
+   "date": "2026-12-12",
+   "sha": "",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8e2ea4042dc9f334a6f7581ba9eeea33beca2f91",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    }
+   ],
+   "current": true
+  },
+  {
+   "version": "20261212085255",
+   "date": "2026-12-12",
+   "sha": "6fe93de",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "8e2ea4042dc9f334a6f7581ba9eeea33beca2f91",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261212085210",
+   "date": "2026-12-12",
+   "sha": "3df37d5",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-11 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261212065901",
+   "date": "2026-12-12",
+   "sha": "ced144f",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "b54c97c200aeb23c95f6d367c5978af7ac7ac62b",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "a1ba3e1485b186e8d310e816355cfda5c944e5a2",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "ecd33d7f3134a30ade9d90ee01e1fa0b24d4fb63",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "46f768cab2c510425265b135576ef6990dfd1128",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "5871c3af095227d65d7d0a8e74b3c1b2076a6e8c",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "5e840010647a1d9ef567a48a80304670a5f5766d",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "ef1bd64254be0f3151df7cf3623cca738767b381",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "6bed268833a36282a33d29e644bf51247b2b4846",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "75ea01aee9209bab9c469046496a4b82f25f8a09",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "77aa111f82935ac8d071ef18942fd057fa1566b0",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "3655d30944f2e8d68c1530e82ef0096e422df223",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "d578aa369c2656a490ecb935205a67a2eba857dc",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "5a462a355cd4437b28ba3a92532b5532b5d4429e",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "35abbcc885f8d5e63967ebf0222204fb76d08cf5",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "1fe315842cb80752a2733a97f5fca79449d02076",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "d4c4b7fa5c4c440a9b44423f66dea29c32d4d609",
+     "date": "2026-12-12",
+     "subject": "The GEFSv12 fetch state, saved while the fetch runs",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261212065857",
+   "date": "2026-12-12",
+   "sha": "f2fec64",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261212065047",
    "date": "2026-12-12",

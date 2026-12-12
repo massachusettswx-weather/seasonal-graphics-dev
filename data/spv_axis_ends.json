@@ -43,15 +43,15 @@
  },
  "SPV_eccc-cansips_60N.png": {
   "model": "ECCC canSIPS",
-  "model_end": "2027-04-30",
-  "axis_end": "2027-04-30",
+  "model_end": "2027-05-31",
+  "axis_end": "2027-05-31",
   "over_days": 0.0,
   "file": "SPV_eccc-cansips_60N.png"
  },
  "SPV_eccc-cansips_NH.png": {
   "model": "ECCC canSIPS",
-  "model_end": "2027-04-30",
-  "axis_end": "2027-04-30",
+  "model_end": "2027-05-31",
+  "axis_end": "2027-05-31",
   "over_days": 0.0,
   "file": "SPV_eccc-cansips_NH.png"
  },
