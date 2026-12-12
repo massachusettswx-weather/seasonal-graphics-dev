@@ -34,7 +34,40 @@
   "members": 50,
   "name": "CMCC SPS4",
   "probe_date": "2026-12-12",
-  "system": "4"
+  "system": "4",
+  "snow": {
+   "fields": 300,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "clim": {
+   "fields": 6,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "u10m": {
+   "fields": 300,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  }
  },
  "dwd-gcfs2": {
   "centre": "dwd",
@@ -45,7 +78,40 @@
   "members": 50,
   "name": "DWD GCFS2.2",
   "probe_date": "2026-12-12",
-  "system": "22"
+  "system": "22",
+  "snow": {
+   "fields": 300,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "clim": {
+   "fields": 6,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "u10m": {
+   "fields": 300,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  }
  },
  "eccc-canesm5": {
   "centre": "eccc",
@@ -56,7 +122,40 @@
   "members": 20,
   "name": "ECCC CanESM5.1p1bc",
   "probe_date": "2026-12-12",
-  "system": "4"
+  "system": "4",
+  "snow": {
+   "fields": 120,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "clim": {
+   "fields": 6,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "u10m": {
+   "fields": 120,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  }
  },
  "eccc-cansips": {
   "centre": "eccc",
@@ -190,7 +289,29 @@
   "init": "2026-12",
   "name": "METFR System 9",
   "probe_date": "2026-12-12",
-  "system": "9"
+  "system": "9",
+  "snow": {
+   "fields": 306,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  },
+  "u10m": {
+   "fields": 306,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ],
+   "grid": null
+  }
  },
  "sfsv1": {
   "experiment": "beta3",
@@ -221,6 +342,28 @@
   "members": 62,
   "name": "UKMO GloSeas6-GC5.1",
   "probe_date": "2026-12-12",
-  "system": "610"
+  "system": "610",
+  "snow": {
+   "fields": 360,
+   "steps": [
+    744,
+    768,
+    792,
+    816,
+    840
+   ],
+   "grid": null
+  },
+  "u10m": {
+   "fields": 360,
+   "steps": [
+    744,
+    768,
+    792,
+    816,
+    840
+   ],
+   "grid": null
+  }
  }
 }
