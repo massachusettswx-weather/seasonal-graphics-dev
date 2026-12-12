@@ -1,17 +1,119 @@
 {
  "current": {
-  "version": "20261211084529",
-  "sha": "a2898e6",
-  "date": "2026-12-11"
+  "version": "20261212043526",
+  "sha": "5e411aa",
+  "date": "2026-12-12"
  },
  "entries": [
+  {
+   "version": "20261212043526",
+   "date": "2026-12-12",
+   "sha": "",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5e411aa892a80ed9a3b1f6d7f9f34734bd1415ea",
+     "date": "2026-12-12",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ],
+   "current": true
+  },
+  {
+   "version": "20261212021036",
+   "date": "2026-12-12",
+   "sha": "73b2873",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "5e411aa892a80ed9a3b1f6d7f9f34734bd1415ea",
+     "date": "2026-12-12",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261212021014",
+   "date": "2026-12-12",
+   "sha": "938faf2",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-11 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261211120928",
+   "date": "2026-12-11",
+   "sha": "c19f28d",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "3eb63007968984880b04a6b32fbaf4cd7ab71122",
+     "date": "2026-12-12",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261211120909",
+   "date": "2026-12-11",
+   "sha": "c8ef11e",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-11 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261211084617",
+   "date": "2026-12-11",
+   "sha": "7ea9604",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "7f66fc36625169d16a2b839fa20ca0b5f0927af6",
+     "date": "2026-12-11",
+     "subject": "the December arrival measurement: the release times are recorded on their own, so they survive a blocked publish",
+     "detail": ""
+    },
+    {
+     "sha": "48c95215a8b899a1bde12703d86f40540a964ddd",
+     "date": "2026-12-11",
+     "subject": "Merge remote-tracking branch 'origin/main'",
+     "detail": ""
+    }
+   ]
+  },
   {
    "version": "20261211082235",
    "date": "2026-12-11",
    "sha": "a2898e6",
    "subject": "the polar cap: the archive of earlier runs",
    "detail": "",
-   "changes": []
+   "changes": [
+    {
+     "sha": "6d8b05de461d7f3475d849fafdb2bd174ce38d3f",
+     "date": "2026-12-11",
+     "subject": "the pool's log says which kind of waiting it is: the archive's queue, or the centre's publication",
+     "detail": ""
+    },
+    {
+     "sha": "df8400f0d3956261a062ae9cc736fdc4b67619a1",
+     "date": "2026-12-11",
+     "subject": "Merge remote-tracking branch 'origin/main'",
+     "detail": ""
+    },
+    {
+     "sha": "d5c2e1984b259a5adf6aad4043eba1f5536b063e",
+     "date": "2026-12-11",
+     "subject": "the pool's log says which kind of waiting it is",
+     "detail": ""
+    }
+   ]
   },
   {
    "version": "20261211051802",

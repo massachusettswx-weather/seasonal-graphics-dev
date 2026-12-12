@@ -151,8 +151,9 @@
     "originating_centre": "eccc",
     "system": "4",
     "variable": "snowfall",
+    "product_type": "monthly_mean",
     "year": "2026",
-    "month": "11",
+    "month": "12",
     "leadtime_month": [
      "1",
      "2",
@@ -162,10 +163,10 @@
      "6",
      "7"
     ],
-    "data_format": "grib",
-    "product_type": "monthly_mean"
+    "data_format": "grib"
    },
-   "note": "the model's own forecast"
+   "note": "the model's own forecast",
+   "job": "4bdfb758-b9af-4336-adbd-db15f7e9ba48"
   },
   {
    "model": "eccc-canesm5",
@@ -175,8 +176,9 @@
     "originating_centre": "eccc",
     "system": "4",
     "variable": "snowfall",
+    "product_type": "hindcast_climate_mean",
     "year": "2026",
-    "month": "11",
+    "month": "12",
     "leadtime_month": [
      "1",
      "2",
@@ -186,10 +188,10 @@
      "6",
      "7"
     ],
-    "data_format": "grib",
-    "product_type": "hindcast_climate_mean"
+    "data_format": "grib"
    },
-   "note": "the model's own hindcast climate (the anomaly baseline)"
+   "note": "the model's own hindcast climate (the anomaly baseline)",
+   "job": "80663c22-b899-4ec8-9e18-bbe775ded201"
   },
   {
    "model": "eccc-gem5",
@@ -199,8 +201,9 @@
     "originating_centre": "eccc",
     "system": "5",
     "variable": "snowfall",
+    "product_type": "monthly_mean",
     "year": "2026",
-    "month": "11",
+    "month": "12",
     "leadtime_month": [
      "1",
      "2",
@@ -210,10 +213,10 @@
      "6",
      "7"
     ],
-    "data_format": "grib",
-    "product_type": "monthly_mean"
+    "data_format": "grib"
    },
-   "note": "the model's own forecast"
+   "note": "the model's own forecast",
+   "job": "74900fca-b214-47d9-9f35-108cfdbe3e65"
   },
   {
    "model": "eccc-gem5",
@@ -223,8 +226,9 @@
     "originating_centre": "eccc",
     "system": "5",
     "variable": "snowfall",
+    "product_type": "hindcast_climate_mean",
     "year": "2026",
-    "month": "11",
+    "month": "12",
     "leadtime_month": [
      "1",
      "2",
@@ -234,10 +238,10 @@
      "6",
      "7"
     ],
-    "data_format": "grib",
-    "product_type": "hindcast_climate_mean"
+    "data_format": "grib"
    },
-   "note": "the model's own hindcast climate (the anomaly baseline)"
+   "note": "the model's own hindcast climate (the anomaly baseline)",
+   "job": "e1e196c5-04f8-469f-b7ca-841c22a3568e"
   },
   {
    "model": "ecmwf-seas5",
@@ -340,10 +344,11 @@
    "dataset": "seasonal-monthly-single-levels",
    "request": {
     "originating_centre": "meteo_france",
-    "system": "9",
+    "system": 9,
     "variable": "snowfall",
-    "year": "2026",
-    "month": "11",
+    "product_type": "monthly_mean",
+    "year": 2026,
+    "month": 12,
     "leadtime_month": [
      "1",
      "2",
@@ -352,10 +357,10 @@
      "5",
      "6"
     ],
-    "data_format": "grib",
-    "product_type": "monthly_mean"
+    "data_format": "grib"
    },
-   "note": "the model's own forecast"
+   "note": "the model's own forecast",
+   "job": "b457e08f-3a02-460e-bfce-2abf961030c0"
   },
   {
    "model": "meteo-france-s9",
@@ -388,8 +393,9 @@
     "originating_centre": "ukmo",
     "system": "610",
     "variable": "snowfall",
+    "product_type": "monthly_mean",
     "year": "2026",
-    "month": "11",
+    "month": "12",
     "leadtime_month": [
      "1",
      "2",
@@ -398,10 +404,10 @@
      "5",
      "6"
     ],
-    "data_format": "grib",
-    "product_type": "monthly_mean"
+    "data_format": "grib"
    },
-   "note": "the model's own forecast"
+   "note": "the model's own forecast",
+   "job": "d41da5da-b624-461d-8d1e-15e6450996b4"
   },
   {
    "model": "ukmo-gloseas6",
@@ -613,12 +619,12 @@
   {
    "model": "tmp",
    "target": "/tmp/probe_init.grib",
-   "job": "b8630c27-ab22-4b8c-9bdb-fd377860ece2",
+   "job": "65a5af2c-7cda-434e-bcc7-cebcddede749",
    "note": "recorded after the fact",
    "dataset": "seasonal-monthly-single-levels",
    "request": {
-    "originating_centre": "ukmo",
-    "system": "610",
+    "originating_centre": "cmcc",
+    "system": "4",
     "variable": "snowfall",
     "product_type": "monthly_mean",
     "year": "2026",
@@ -632,7 +638,7 @@
   {
    "model": "ukmo-gloseas6",
    "target": "data/models/ukmo-gloseas6/u10_monthly.grib",
-   "job": "551b744c-84e9-45de-b3cc-d6e160ae6027",
+   "job": "f5704c99-440a-4e9b-a56c-a14982e3a01d",
    "note": "recorded after the fact",
    "dataset": "seasonal-monthly-pressure-levels",
    "request": {
@@ -650,6 +656,32 @@
      "4",
      "5",
      "6"
+    ],
+    "data_format": "grib"
+   }
+  },
+  {
+   "model": "eccc-canesm5",
+   "target": "data/models/eccc-canesm5/u10_monthly.grib",
+   "job": "c82dcf6a-dc18-4cf4-a8df-7448874561bf",
+   "note": "recorded after the fact",
+   "dataset": "seasonal-monthly-pressure-levels",
+   "request": {
+    "originating_centre": "eccc",
+    "system": "4",
+    "variable": "u_component_of_wind",
+    "pressure_level": "10",
+    "product_type": "monthly_mean",
+    "year": "2026",
+    "month": "12",
+    "leadtime_month": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
     ],
     "data_format": "grib"
    }

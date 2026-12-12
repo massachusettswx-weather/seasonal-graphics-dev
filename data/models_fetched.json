@@ -21,35 +21,13 @@
  },
  "cmcc-sps4": {
   "centre": "cmcc",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1464,
-    2208,
-    2952,
-    3624
-   ]
-  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
   "leads": 7,
   "members": 50,
   "name": "CMCC SPS4",
-  "probe_date": "2026-12-11",
-  "snow": {
-   "fields": 300,
-   "grid": null,
-   "steps": [
-    720,
-    1464,
-    2208,
-    2880,
-    3624
-   ]
-  },
+  "probe_date": "2026-12-12",
   "system": "4"
  },
  "dwd-gcfs2": {
@@ -72,17 +50,6 @@
   "members": 50,
   "name": "DWD GCFS2.2",
   "probe_date": "2026-12-11",
-  "snow": {
-   "fields": 300,
-   "grid": null,
-   "steps": [
-    720,
-    1464,
-    2208,
-    2880,
-    3624
-   ]
-  },
   "system": "22"
  },
  "eccc-canesm5": {
@@ -90,33 +57,29 @@
   "clim": {
    "fields": 6,
    "grid": null,
-   "nlat": 1,
-   "nlon": 1,
    "steps": [
     744,
-    1464,
-    2208,
-    2952,
+    1488,
+    2160,
+    2904,
     3624
    ]
   },
-  "done": false,
+  "done": true,
   "expected_leads": 7,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 7,
   "members": 20,
   "name": "ECCC CanESM5.1p1bc",
-  "probe_date": "2026-11-11",
+  "probe_date": "2026-12-12",
   "snow": {
    "fields": 120,
    "grid": null,
-   "nlat": 1,
-   "nlon": 1,
    "steps": [
     744,
-    1464,
-    2208,
-    2952,
+    1488,
+    2160,
+    2904,
     3624
    ]
   },
@@ -124,13 +87,11 @@
   "u10m": {
    "fields": 120,
    "grid": null,
-   "nlat": 1,
-   "nlon": 1,
    "steps": [
     744,
-    1464,
-    2208,
-    2952,
+    1488,
+    2160,
+    2904,
     3624
    ]
   }
@@ -138,16 +99,19 @@
  "eccc-cansips": {
   "centre": "eccc",
   "init": "2026-12",
-  "leads": 8,
+  "leads": 7,
   "members": 40,
+  "merged_from": [
+   "eccc-canesm5",
+   "eccc-gem5"
+  ],
   "name": "ECCC canSIPS",
-  "note": "ECCC's own release, initialized on the last day of the month before the forecast starts (measured: the December product was written on 30 November 2026 at 12:36 UTC), ten days before the C3S archive releases the same two systems on the 10th.  No upper-air field of its own: the card's 10 hPa wind chart is the C3S archive's release of the same two systems.",
-  "source": "ECCC's own canSIPS (the MSC Datamart)",
-  "system": "cansips-msc"
+  "note": "until ECCC's own release can be fetched the card carries the archive's pooled product - the two systems as the C3S serves them. ECCC's own release is issued on the 1st of the month, and its 10 hPa panel and its ENSO plume are the archive's release either way.",
+  "system": "cansips"
  },
  "eccc-cansips-c3s": {
   "centre": "eccc",
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 7,
   "members": 40,
   "merged_from": [
@@ -163,49 +127,33 @@
   "clim": {
    "fields": 6,
    "grid": null,
-   "nlat": 1,
-   "nlon": 1,
    "steps": [
     744,
-    1464,
-    2208,
-    2952,
+    1488,
+    2160,
+    2904,
     3624
    ]
   },
+  "done": true,
   "expected_leads": 7,
-  "init": "2026-11",
+  "init": "2026-12",
   "leads": 7,
   "members": 20,
   "name": "ECCC GEM5.2-NEMO",
-  "probe_date": "2026-11-11",
+  "probe_date": "2026-12-12",
   "snow": {
    "fields": 120,
    "grid": null,
-   "nlat": 1,
-   "nlon": 1,
    "steps": [
     744,
-    1464,
-    2208,
-    2952,
+    1488,
+    2160,
+    2904,
     3624
    ]
   },
-  "system": "5",
-  "u10m": {
-   "fields": 120,
-   "grid": null,
-   "nlat": 1,
-   "nlon": 1,
-   "steps": [
-    744,
-    1464,
-    2208,
-    2952,
-    3624
-   ]
-  }
+  "system": "5"
  },
  "ecmwf-seas5": {
   "centre": "ecmwf",
@@ -286,10 +234,10 @@
    "fields": 306,
    "grid": null,
    "steps": [
-    720,
-    1464,
-    2208,
-    2880,
+    744,
+    1488,
+    2160,
+    2904,
     3624
    ]
   },
@@ -332,16 +280,16 @@
   "leads": 6,
   "members": 62,
   "name": "UKMO GloSeas6-GC5.1",
-  "probe_date": "2026-12-11",
+  "probe_date": "2026-12-12",
   "snow": {
-   "fields": 372,
+   "fields": 360,
    "grid": null,
    "steps": [
-    720,
     744,
     768,
     792,
-    816
+    816,
+    840
    ]
   },
   "system": "610",
