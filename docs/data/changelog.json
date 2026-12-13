@@ -1,25 +1,168 @@
 {
  "current": {
-  "version": "20261213040500",
-  "sha": "f46a4c7",
+  "version": "20261213091301",
+  "sha": "94769f7",
   "date": "2026-12-13"
  },
  "entries": [
   {
-   "version": "20261213040500",
+   "version": "20261213085155",
    "date": "2026-12-13",
-   "sha": "",
-   "subject": "the seasonal: the December init",
+   "sha": "94769f7",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261213085131",
+   "date": "2026-12-13",
+   "sha": "199d1d4",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-12 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261213040524",
+   "date": "2026-12-13",
+   "sha": "6e1bac1",
+   "subject": "Update the development site",
    "detail": "",
    "changes": [
     {
-     "sha": "f46a4c7317fdc9070b9c809fdcf29b8762b7a929",
+     "sha": "f46bd33c8fbddc25adfd8f9904dd5907931daa65",
      "date": "2026-12-13",
-     "subject": "the seasonal: when the new inits turned up",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "1e0ea7c72d31419699863e5ce2304297c615ff26",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "3fa71cedf564b267212964e773f994bb1576d458",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "356360802bc8860d5829aaa73240e5907e05c8aa",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "6090f0ceafa61ab6f9d660516174451b99520c8b",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "d8e9f43f9aee8089e2655eb029bc46a00f054fba",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "e8ac99757b1336a9bd79971b5bee54290fe6b244",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "2790fa72d0fa62a1feaab65de6056a27c66da5e7",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "eb68d1f7c928c261b09015eb062d8ad9bed0a727",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "1ee8d7cd96066138aeecbacb8af3fc3f0bc09501",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "ecbe890a8ad0137c44bee4e172097a579ce61b27",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "70e6a00895a2662e8d42cb36cf43b1d4acbd9a82",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "50c9daec10796cf04ebb7f90b48c687abea140b2",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "4e045daa3b8385ea688114614e6bc2298a0ca01d",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "c7f5c26b5b64320771edd59c602bfb0fe29313c7",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "87fca8598d283faf6b0008a65fa63ae2d9bdb921",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "66dc0a0e306728c5fdd61da564981a5274d837aa",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "acbb0d46a0878321de6d3a22ee00d7f18d89ab1e",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "5475495945b83286d5cdaa0897fb65d131d7587e",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "3b6205c5c4c8ecf8bdb758066573eb6f6659681b",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, committed while the fetch runs",
+     "detail": ""
+    },
+    {
+     "sha": "79bd6cfb3cf279d695ba8e27893801b7fdd80c93",
+     "date": "2026-12-13",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
      "detail": ""
     }
-   ],
-   "current": true
+   ]
+  },
+  {
+   "version": "20261213040518",
+   "date": "2026-12-13",
+   "sha": "778f21f",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
   },
   {
    "version": "20261213024059",
