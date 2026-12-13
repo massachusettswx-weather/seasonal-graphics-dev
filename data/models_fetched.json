@@ -27,6 +27,17 @@
  },
  "cmcc-sps4": {
   "centre": "cmcc",
+  "clim": {
+   "fields": 6,
+   "grid": null,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ]
+  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
@@ -34,43 +45,43 @@
   "members": 50,
   "name": "CMCC SPS4",
   "probe_date": "2026-12-12",
-  "system": "4",
   "snow": {
    "fields": 300,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   },
-  "clim": {
-   "fields": 6,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ],
-   "grid": null
-  },
+  "system": "4",
   "u10m": {
    "fields": 300,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   }
  },
  "dwd-gcfs2": {
   "centre": "dwd",
+  "clim": {
+   "fields": 6,
+   "grid": null,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ]
+  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
@@ -78,43 +89,43 @@
   "members": 50,
   "name": "DWD GCFS2.2",
   "probe_date": "2026-12-12",
-  "system": "22",
   "snow": {
    "fields": 300,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   },
-  "clim": {
-   "fields": 6,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ],
-   "grid": null
-  },
+  "system": "22",
   "u10m": {
    "fields": 300,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   }
  },
  "eccc-canesm5": {
   "centre": "eccc",
+  "clim": {
+   "fields": 6,
+   "grid": null,
+   "steps": [
+    744,
+    1488,
+    2160,
+    2904,
+    3624
+   ]
+  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
@@ -122,39 +133,28 @@
   "members": 20,
   "name": "ECCC CanESM5.1p1bc",
   "probe_date": "2026-12-12",
-  "system": "4",
   "snow": {
    "fields": 120,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   },
-  "clim": {
-   "fields": 6,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ],
-   "grid": null
-  },
+  "system": "4",
   "u10m": {
    "fields": 120,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   }
  },
  "eccc-cansips": {
@@ -289,28 +289,28 @@
   "init": "2026-12",
   "name": "METFR System 9",
   "probe_date": "2026-12-12",
-  "system": "9",
   "snow": {
    "fields": 306,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   },
+  "system": "9",
   "u10m": {
    "fields": 306,
+   "grid": null,
    "steps": [
     744,
     1488,
     2160,
     2904,
     3624
-   ],
-   "grid": null
+   ]
   }
  },
  "sfsv1": {
@@ -342,28 +342,28 @@
   "members": 62,
   "name": "UKMO GloSeas6-GC5.1",
   "probe_date": "2026-12-12",
-  "system": "610",
   "snow": {
    "fields": 360,
+   "grid": null,
    "steps": [
     744,
     768,
     792,
     816,
     840
-   ],
-   "grid": null
+   ]
   },
+  "system": "610",
   "u10m": {
    "fields": 360,
+   "grid": null,
    "steps": [
     744,
     768,
     792,
     816,
     840
-   ],
-   "grid": null
+   ]
   }
  }
 }

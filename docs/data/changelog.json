@@ -1,25 +1,60 @@
 {
  "current": {
-  "version": "20261212222037",
-  "sha": "cb99fa0",
-  "date": "2026-12-12"
+  "version": "20261213001313",
+  "sha": "caf3aac",
+  "date": "2026-12-13"
  },
  "entries": [
   {
-   "version": "20261212222037",
-   "date": "2026-12-12",
+   "version": "20261213001313",
+   "date": "2026-12-13",
    "sha": "",
    "subject": "the seasonal: the December init",
    "detail": "",
    "changes": [
     {
-     "sha": "cb99fa021f79b1e9a53881ce391b53719c932e80",
+     "sha": "72db55489c9b29f3605a4706b2086091529c2d71",
      "date": "2026-12-12",
+     "subject": "the seasonal: the state of what is on disk",
+     "detail": ""
+    },
+    {
+     "sha": "caf3aac7c20800907c5848d79d2a8b3b682dfc09",
+     "date": "2026-12-13",
      "subject": "the seasonal: when the new inits turned up",
      "detail": ""
     }
    ],
    "current": true
+  },
+  {
+   "version": "20261212222105",
+   "date": "2026-12-12",
+   "sha": "cc3366c",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "72db55489c9b29f3605a4706b2086091529c2d71",
+     "date": "2026-12-12",
+     "subject": "the seasonal: the state of what is on disk",
+     "detail": ""
+    },
+    {
+     "sha": "caf3aac7c20800907c5848d79d2a8b3b682dfc09",
+     "date": "2026-12-13",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261212210339",
+   "date": "2026-12-12",
+   "sha": "66b2431",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": []
   },
   {
    "version": "20261212195207",
@@ -29,9 +64,9 @@
    "detail": "",
    "changes": [
     {
-     "sha": "cb99fa021f79b1e9a53881ce391b53719c932e80",
+     "sha": "f72981066f567f5aed2faf7b8c110842c398787a",
      "date": "2026-12-12",
-     "subject": "the seasonal: when the new inits turned up",
+     "subject": "Update the development site",
      "detail": ""
     }
    ]
