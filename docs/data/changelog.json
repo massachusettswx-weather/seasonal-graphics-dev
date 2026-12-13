@@ -1,25 +1,48 @@
 {
  "current": {
-  "version": "20261213215031",
-  "sha": "cb7edfb",
+  "version": "20261213233746",
+  "sha": "1c7da1f",
   "date": "2026-12-13"
  },
  "entries": [
   {
-   "version": "20261213215031",
+   "version": "20261213233746",
    "date": "2026-12-13",
    "sha": "",
    "subject": "the seasonal: the December init",
    "detail": "",
    "changes": [
     {
-     "sha": "cb7edfbb338b671bc74fe27091a6ec0ba86b4b57",
+     "sha": "1c7da1fafed0a7cd623f56a157a702383e124573",
      "date": "2026-12-13",
      "subject": "the seasonal: when the new inits turned up",
      "detail": ""
     }
    ],
    "current": true
+  },
+  {
+   "version": "20261213215055",
+   "date": "2026-12-13",
+   "sha": "6827d03",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "1c7da1fafed0a7cd623f56a157a702383e124573",
+     "date": "2026-12-13",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261213215049",
+   "date": "2026-12-13",
+   "sha": "d9f9bed",
+   "subject": "the seasonal: the December init",
+   "detail": "",
+   "changes": []
   },
   {
    "version": "20261213193828",
