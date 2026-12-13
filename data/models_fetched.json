@@ -27,135 +27,36 @@
  },
  "cmcc-sps4": {
   "centre": "cmcc",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
   "leads": 7,
   "members": 50,
   "name": "CMCC SPS4",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 300,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
-  "system": "4",
-  "u10m": {
-   "fields": 300,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "4"
  },
  "dwd-gcfs2": {
   "centre": "dwd",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
   "leads": 7,
   "members": 50,
   "name": "DWD GCFS2.2",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 300,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
-  "system": "22",
-  "u10m": {
-   "fields": 300,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "22"
  },
  "eccc-canesm5": {
   "centre": "eccc",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
   "leads": 7,
   "members": 20,
   "name": "ECCC CanESM5.1p1bc",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 120,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
-  "system": "4",
-  "u10m": {
-   "fields": 120,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "4"
  },
  "eccc-cansips": {
   "centre": "eccc",
@@ -185,91 +86,25 @@
  },
  "eccc-gem5": {
   "centre": "eccc",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
   "leads": 7,
   "members": 20,
   "name": "ECCC GEM5.2-NEMO",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 120,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
-  "system": "5",
-  "u10m": {
-   "fields": 120,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "5"
  },
  "ecmwf-seas5": {
   "centre": "ecmwf",
-  "clim": {
-   "fields": 6,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
   "done": true,
   "expected_leads": 7,
   "init": "2026-12",
   "leads": 7,
   "members": 51,
   "name": "ECMWF SEAS5",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 306,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
-  "system": "51",
-  "u10m": {
-   "fields": 306,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "51"
  },
  "jma-jra3": {
   "centre": "jma",
@@ -288,30 +123,8 @@
   "expected_leads": 6,
   "init": "2026-12",
   "name": "METFR System 9",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 306,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  },
-  "system": "9",
-  "u10m": {
-   "fields": 306,
-   "grid": null,
-   "steps": [
-    744,
-    1488,
-    2160,
-    2904,
-    3624
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "9"
  },
  "sfsv1": {
   "experiment": "beta3",
@@ -341,29 +154,7 @@
   "leads": 6,
   "members": 62,
   "name": "UKMO GloSeas6-GC5.1",
-  "probe_date": "2026-12-12",
-  "snow": {
-   "fields": 360,
-   "grid": null,
-   "steps": [
-    744,
-    768,
-    792,
-    816,
-    840
-   ]
-  },
-  "system": "610",
-  "u10m": {
-   "fields": 360,
-   "grid": null,
-   "steps": [
-    744,
-    768,
-    792,
-    816,
-    840
-   ]
-  }
+  "probe_date": "2026-12-13",
+  "system": "610"
  }
 }
