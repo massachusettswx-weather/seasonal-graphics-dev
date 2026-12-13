@@ -7,7 +7,7 @@
   "members": 99,
   "name": "BOM ACCESS-S2",
   "note": "sea surface temperature only so far - the snowfall and the 10 hPa wind are still queued",
-  "probe_date": "2026-12-12",
+  "probe_date": "2026-12-13",
   "system": "2"
  },
  "c3s-multi": {
@@ -114,7 +114,7 @@
   "members": 155,
   "name": "JMA CPS4",
   "note": "sea surface temperature only so far - the snowfall and the 10 hPa wind are still queued",
-  "probe_date": "2026-12-12",
+  "probe_date": "2026-12-13",
   "system": "4"
  },
  "meteo-france-s9": {

@@ -1,25 +1,72 @@
 {
  "current": {
-  "version": "20261213024027",
-  "sha": "3d1c141",
+  "version": "20261213040500",
+  "sha": "f46a4c7",
   "date": "2026-12-13"
  },
  "entries": [
   {
-   "version": "20261213024027",
+   "version": "20261213040500",
    "date": "2026-12-13",
    "sha": "",
    "subject": "the seasonal: the December init",
    "detail": "",
    "changes": [
     {
-     "sha": "3d1c1411d6aebb9e7eb92620cdbcd1b023dd0357",
+     "sha": "f46a4c7317fdc9070b9c809fdcf29b8762b7a929",
      "date": "2026-12-13",
      "subject": "the seasonal: when the new inits turned up",
      "detail": ""
     }
    ],
    "current": true
+  },
+  {
+   "version": "20261213024059",
+   "date": "2026-12-13",
+   "sha": "ae56cfb",
+   "subject": "Publish the site (after the remote moved under this run)",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "f46a4c7317fdc9070b9c809fdcf29b8762b7a929",
+     "date": "2026-12-13",
+     "subject": "the seasonal: when the new inits turned up",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261213021248",
+   "date": "2026-12-13",
+   "sha": "036e424",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-08 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261213021043",
+   "date": "2026-12-13",
+   "sha": "13855ad",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261213021021",
+   "date": "2026-12-13",
+   "sha": "e839e6a",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-12 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261213020725",
+   "date": "2026-12-13",
+   "sha": "f43490d",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
   },
   {
    "version": "20261213001333",
@@ -29,9 +76,9 @@
    "detail": "",
    "changes": [
     {
-     "sha": "3d1c1411d6aebb9e7eb92620cdbcd1b023dd0357",
+     "sha": "8598fbf7d00d40839d81a13e6df3a09bc5152388",
      "date": "2026-12-13",
-     "subject": "the seasonal: when the new inits turned up",
+     "subject": "Update the development site",
      "detail": ""
     }
    ]
