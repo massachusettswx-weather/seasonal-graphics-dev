@@ -17,6 +17,24 @@
    "label": "15 December 2026",
    "cap": "assets/polar/archive/gefsv12/2026-12-15/polar_cap_gefsv12.png",
    "sectors": "assets/polar/archive/gefsv12/2026-12-15/polar_sectors_gefsv12.png"
+  },
+  {
+   "init": "2026-12-14",
+   "label": "14 December 2026",
+   "cap": "assets/polar/archive/gefsv12/2026-12-14/polar_cap_gefsv12.png",
+   "sectors": "assets/polar/archive/gefsv12/2026-12-14/polar_sectors_gefsv12.png"
+  },
+  {
+   "init": "2026-12-13",
+   "label": "13 December 2026",
+   "cap": "assets/polar/archive/gefsv12/2026-12-13/polar_cap_gefsv12.png",
+   "sectors": "assets/polar/archive/gefsv12/2026-12-13/polar_sectors_gefsv12.png"
+  },
+  {
+   "init": "2026-12-12",
+   "label": "12 December 2026",
+   "cap": "assets/polar/archive/gefsv12/2026-12-12/polar_cap_gefsv12.png",
+   "sectors": "assets/polar/archive/gefsv12/2026-12-12/polar_sectors_gefsv12.png"
   }
  ],
  "ec46": [
@@ -25,9 +43,39 @@
    "label": "15 December 2026",
    "cap": "assets/polar/archive/ec46/2026-12-15/polar_cap_ec46.png",
    "sectors": "assets/polar/archive/ec46/2026-12-15/polar_sectors_ec46.png"
+  },
+  {
+   "init": "2026-12-14",
+   "label": "14 December 2026",
+   "cap": "assets/polar/archive/ec46/2026-12-14/polar_cap_ec46.png",
+   "sectors": "assets/polar/archive/ec46/2026-12-14/polar_sectors_ec46.png"
+  },
+  {
+   "init": "2026-12-13",
+   "label": "13 December 2026",
+   "cap": "assets/polar/archive/ec46/2026-12-13/polar_cap_ec46.png",
+   "sectors": "assets/polar/archive/ec46/2026-12-13/polar_sectors_ec46.png"
+  },
+  {
+   "init": "2026-12-12",
+   "label": "12 December 2026",
+   "cap": "assets/polar/archive/ec46/2026-12-12/polar_cap_ec46.png",
+   "sectors": "assets/polar/archive/ec46/2026-12-12/polar_sectors_ec46.png"
+  },
+  {
+   "init": "2026-12-08",
+   "label": "8 December 2026",
+   "cap": "assets/polar/archive/ec46/2026-12-08/polar_cap_ec46.png",
+   "sectors": "assets/polar/archive/ec46/2026-12-08/polar_sectors_ec46.png"
   }
  ],
  "eps": [
+  {
+   "init": "2026-12-18_12Z",
+   "label": "18 December 2026 12Z",
+   "cap": "assets/polar/archive/eps/2026-12-18_12Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-18_12Z/polar_sectors_eps.png"
+  },
   {
    "init": "2026-12-18_00Z",
    "label": "18 December 2026 00Z",
@@ -51,6 +99,48 @@
    "label": "16 December 2026 12Z",
    "cap": "assets/polar/archive/eps/2026-12-16_12Z/polar_cap_eps.png",
    "sectors": "assets/polar/archive/eps/2026-12-16_12Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-16_00Z",
+   "label": "16 December 2026 00Z",
+   "cap": "assets/polar/archive/eps/2026-12-16_00Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-16_00Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-15_12Z",
+   "label": "15 December 2026 12Z",
+   "cap": "assets/polar/archive/eps/2026-12-15_12Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-15_12Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-15_00Z",
+   "label": "15 December 2026 00Z",
+   "cap": "assets/polar/archive/eps/2026-12-15_00Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-15_00Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-14_12Z",
+   "label": "14 December 2026 12Z",
+   "cap": "assets/polar/archive/eps/2026-12-14_12Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-14_12Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-14_00Z",
+   "label": "14 December 2026 00Z",
+   "cap": "assets/polar/archive/eps/2026-12-14_00Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-14_00Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-13_12Z",
+   "label": "13 December 2026 12Z",
+   "cap": "assets/polar/archive/eps/2026-12-13_12Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-13_12Z/polar_sectors_eps.png"
+  },
+  {
+   "init": "2026-12-13_00Z",
+   "label": "13 December 2026 00Z",
+   "cap": "assets/polar/archive/eps/2026-12-13_00Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-13_00Z/polar_sectors_eps.png"
   }
  ]
 }
