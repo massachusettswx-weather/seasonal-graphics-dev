@@ -7508,6 +7508,36 @@
    "status": "decoded",
    "init": "2026-12",
    "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 0,
+   "end": 15,
+   "job": "e2565561-8d5f-4e0a-848a-210bddbcc6a6",
+   "status": "accepted",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 15,
+   "end": 30,
+   "job": "af7e60d2-dfe2-4daf-870e-d0d37a525fd7",
+   "status": "accepted",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 30,
+   "end": 45,
+   "job": "807a99c2-5b80-486a-8c49-e8c3ec2deba9",
+   "status": "accepted",
+   "init": "2026-12"
   }
  ]
 }
