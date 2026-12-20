@@ -754,5 +754,13 @@
  "SNOW_DWD-GCFS2_May2027_anom_in.png": {
   "label": "May 2027",
   "lead": 6
+ },
+ "SNOW_METEO-FRANCE-S9_May2027_anom_in.png": {
+  "label": "May 2027",
+  "lead": 6
+ },
+ "SNOW_UKMO-GLOSEAS6_May2027_anom_in.png": {
+  "label": "May 2027",
+  "lead": 6
  }
 }

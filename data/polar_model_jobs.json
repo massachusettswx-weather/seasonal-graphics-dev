@@ -7516,8 +7516,9 @@
    "chunk": 0,
    "end": 15,
    "job": "e2565561-8d5f-4e0a-848a-210bddbcc6a6",
-   "status": "accepted",
-   "init": "2026-12"
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
   },
   {
    "tag": "ecmwf-seas5",
@@ -7526,8 +7527,9 @@
    "chunk": 15,
    "end": 30,
    "job": "af7e60d2-dfe2-4daf-870e-d0d37a525fd7",
-   "status": "accepted",
-   "init": "2026-12"
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
   },
   {
    "tag": "ecmwf-seas5",
@@ -7536,6 +7538,133 @@
    "chunk": 30,
    "end": 45,
    "job": "807a99c2-5b80-486a-8c49-e8c3ec2deba9",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 45,
+   "end": 60,
+   "job": "c8266708-49bc-4841-accf-a336e8969613",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 60,
+   "end": 75,
+   "job": "f441a4a6-47f4-48fe-91b7-bc196a3fddc6",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 75,
+   "end": 90,
+   "job": "fadb97ef-3295-48ea-952c-3afa31ae81dd",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 90,
+   "end": 105,
+   "job": "281b9649-b6ac-47ad-8787-89c20b46d2c8",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 105,
+   "end": 120,
+   "job": "98cf9230-bfe6-4faf-9a21-08d58f585b37",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 120,
+   "end": 135,
+   "job": "a809cde8-b114-47c5-99c2-622f6a93f6c7",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 135,
+   "end": 150,
+   "job": "4cd336e4-4f7e-4df2-8b7b-6fc8d1f41530",
+   "status": "retry",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 150,
+   "end": 165,
+   "job": "f384b8bb-0284-461d-a10d-1ae7c9188a16",
+   "status": "retry",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 165,
+   "end": 180,
+   "job": "d6cd9cb9-67ae-4419-94af-c3731b6aed3d",
+   "status": "retry",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 135,
+   "end": 150,
+   "job": "2cb6a210-8d0b-4483-9f22-0766563782ee",
+   "status": "running",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 150,
+   "end": 165,
+   "job": "c3507b4f-9e75-4339-a4ec-5754ca7b32f3",
+   "status": "accepted",
+   "init": "2026-12"
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 165,
+   "end": 180,
+   "job": "2ba435e5-c1da-4804-8f97-4cdd371ce309",
    "status": "accepted",
    "init": "2026-12"
   }
