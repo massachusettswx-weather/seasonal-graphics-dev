@@ -1,10 +1,274 @@
 {
  "current": {
-  "version": "20261221093155",
-  "sha": "606fe01",
-  "date": "2026-12-21"
+  "version": "20261222093630",
+  "sha": "f0ee89a",
+  "date": "2026-12-22"
  },
  "entries": [
+  {
+   "version": "20261222085104",
+   "date": "2026-12-22",
+   "sha": "f0ee89a",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261222085024",
+   "date": "2026-12-22",
+   "sha": "f51b7da",
+   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-21 cycle",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261222023249",
+   "date": "2026-12-22",
+   "sha": "428ad5b",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-20 run",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "63b3ab543622a8b5610ad4430a20fc97c2d2d91d",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "38be141898bd11c2d6e7e9160cc6a7310b212c98",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "4b4244d2b525d71c5c294d6d8e982b696119da99",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "709b3f4261f7f48f21037cf8878a0bc568f95a3b",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "4447d5a22e19336812a84823003bc26edb850749",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "5834d1cc029ccdc89f722cf3e31c8845d9980906",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "fb376cea1e40b728104b608cd4162c713d77cb80",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "924030ebadad1cbeb88e66186d20b483d3ca7961",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "0a48296b177c3f7f12e50b6507d14c5db0578c78",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "f1ca154937fc75b0cd51169596cce9b099e1ba02",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "04b5d735ca9ce9ee116d220bc74c39134ba09abd",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "699cd156b6de2fcab428ad8adc41c380154eb4cd",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "e7b8d49341e16f0d911a1365755ab80a700cff09",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "810bd7683d725271288f50dabeddc2019abd99dc",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "30acd171658686f68dbcee3753b2d160ef6f202d",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "738428d4dde5c4086dbd5a836cf83a0a04661c9a",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "deaae9c8d85a4ff678a15f2a9d92855b2fcf9610",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "143179542a85c7d0fa87194f63adf475968f8f09",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "d2644f3c0f0a597e959aa7b21e2ace359459fbe3",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "069c34b606ffd7f0058ac50a11ac4e3fb04587e9",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "3fbf543913acf0e135476417be294dda7f314498",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "2c04402e26a633219cdfc5a87fb5e1c8aac7bcd3",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "0430ad2d92b7a4ed02014c0950b153db9e1fb514",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "83c5d6292df2176ccdea963a59cdd32a71b99b95",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "5a5c5ac589a5c1f6817b6fe1dc59d077af44db03",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "cd0f3a87e5420e72c821ab57945c05c4b3463a2b",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "37873390c1323f649968c2360ccccf32b9fd843a",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, the resume point",
+     "detail": ""
+    },
+    {
+     "sha": "cc51e3084d217ea2a23f9c5a1c72ff975f815e7b",
+     "date": "2026-12-22",
+     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261222021754",
+   "date": "2026-12-22",
+   "sha": "363bc1b",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261222021740",
+   "date": "2026-12-22",
+   "sha": "6378fd2",
+   "subject": "The ECMWF EC46 polar-cap section: the 2026-12-20 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261222021009",
+   "date": "2026-12-22",
+   "sha": "c08cab1",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261222020952",
+   "date": "2026-12-22",
+   "sha": "ef62487",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-21 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261221120615",
+   "date": "2026-12-21",
+   "sha": "55dd4c4",
+   "subject": "the polar cap: the archive of earlier runs",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261221120559",
+   "date": "2026-12-21",
+   "sha": "ba792d1",
+   "subject": "The ECMWF EPS polar-cap section: the 2026-12-21 run",
+   "detail": "",
+   "changes": []
+  },
+  {
+   "version": "20261221093203",
+   "date": "2026-12-21",
+   "sha": "a422f0e",
+   "subject": "Update the development site",
+   "detail": "",
+   "changes": [
+    {
+     "sha": "a422f0ef9e1ef932353c38ccafa22bbda0c7dc1f",
+     "date": "2026-12-21",
+     "subject": "Update the development site",
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "version": "20261221093159",
+   "date": "2026-12-21",
+   "sha": "b61a97b",
+   "subject": "New seasonal data",
+   "detail": "",
+   "changes": []
+  },
   {
    "version": "20261221085530",
    "date": "2026-12-21",
@@ -1247,78 +1511,12 @@
    "changes": []
   },
   {
-   "version": "20261216020948",
+   "version": "20261216083853",
    "date": "2026-12-16",
-   "sha": "6e3169a",
-   "subject": "the polar cap: the archive of earlier runs",
+   "sha": "8bf39c0",
+   "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
    "detail": "",
    "changes": [
-    {
-     "sha": "8c2594d55ee706ca63797f1dd8ee329b93c5d271",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "186f2d80bc3913975f95f597ecfdc2fb25283954",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "a1c02bec3300355aadb8cc71d17dc8ab1340b44a",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "c9248b37bb371ddf835e39b21c48d36ce9390e52",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "99fd0c51d7e5eb0637fb59452e48021c7525cb50",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "899b97ca33cf0ce079170eb7a7ddd8da2d45a4f3",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "1c7ab584e7f61a2016e1256c2f52618b9ac1c235",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "c4acf5cbbe60cd3831a1a5f9d02fad4b89f54e0f",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "efb5b5b369f85d67fef9dd72bd4dca3512c557c3",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "89a15b467902ac560aa2fa765495b391b6c33f35",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
-    {
-     "sha": "8bf39c0efb969b9829008c4d2e0cafc7e872776e",
-     "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    },
     {
      "sha": "0957886a33718573208b84328003b3b2b041c43a",
      "date": "2026-12-16",
@@ -1376,216 +1574,6 @@
     {
      "sha": "f7b9a7fa667232e06cbac5b8d8d988ae7e67ca72",
      "date": "2026-12-16",
-     "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
-     "detail": ""
-    }
-   ]
-  },
-  {
-   "version": "20261216020928",
-   "date": "2026-12-16",
-   "sha": "852d983",
-   "subject": "The ECMWF EPS polar-cap section: the 2026-12-15 run",
-   "detail": "",
-   "changes": []
-  },
-  {
-   "version": "20261215120932",
-   "date": "2026-12-15",
-   "sha": "06f1c95",
-   "subject": "the polar cap: the archive of earlier runs",
-   "detail": "",
-   "changes": []
-  },
-  {
-   "version": "20261215120910",
-   "date": "2026-12-15",
-   "sha": "5c17740",
-   "subject": "The ECMWF EPS polar-cap section: the 2026-12-15 run",
-   "detail": "",
-   "changes": []
-  },
-  {
-   "version": "20261215092217",
-   "date": "2026-12-15",
-   "sha": "dd93958",
-   "subject": "Update the development site",
-   "detail": "",
-   "changes": [
-    {
-     "sha": "dd93958bf0d0e8f571abb92071a97375a6fdeb00",
-     "date": "2026-12-15",
-     "subject": "Update the development site",
-     "detail": ""
-    }
-   ]
-  },
-  {
-   "version": "20261215092211",
-   "date": "2026-12-15",
-   "sha": "404ef12",
-   "subject": "New seasonal data",
-   "detail": "",
-   "changes": []
-  },
-  {
-   "version": "20261215085332",
-   "date": "2026-12-15",
-   "sha": "25fcde7",
-   "subject": "the polar cap: the archive of earlier runs",
-   "detail": "",
-   "changes": []
-  },
-  {
-   "version": "20261215085245",
-   "date": "2026-12-15",
-   "sha": "17c6bc5",
-   "subject": "The daily gefsv12 sub-seasonal update: the 2026-12-14 cycle",
-   "detail": "",
-   "changes": []
-  },
-  {
-   "version": "20261215082605",
-   "date": "2026-12-15",
-   "sha": "effc4ac",
-   "subject": "The GEFSv12 fetch state, the resume point",
-   "detail": "",
-   "changes": [
-    {
-     "sha": "0b3f33144e0025f7801f9ea3f9f0aca6ed0d4f59",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "5d02d465eebb4315be591a8f1baa600da4ec4a45",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "5b9cab9400dae9d638c759874e2720215960e5d3",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "a53ce7caf36dc81551c2cc549a7d65a61c2ab37e",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "90ea230fbd5463d8bc155a5d1fa9f063721c5d27",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "bc57992c870ea7c10d22c4266c8e4d6e80e7903e",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "4e4bfb4f6d849b225a58c11dfbad00905cfed5a8",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "27adc39ee802d17f1f058524c6f022fde76b2d06",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "5ef53c4025bb1eff9e0b0cff53dd0307066ea692",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "7c10b5aa65070c2d1ee53852d81a9213c50d4ae8",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "03af73268c67aa2f161c66806a51445367fb0c63",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "f00f3c9a29a8900b1d21a7e4b0bc6469cacf64a9",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "a8b7047a19ff089c29a6dc5a406ea0703141b0a5",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "08f2a3095e80366881494f6da0a9f967acf78446",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "ea1b92f7a1be8851f89863f6c74a341bc55b655e",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "072a8761633a0b9c198bc885140bee44fa00af5c",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "702d60dea423326fbae83b1fb01ced983d11143f",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "7757b53f71cbd41e03cffa556d9874c5cf160ab8",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "ed4320f8db2167ff2ede9d76bc346630bc4f647c",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "8dcf24b5aa65d6fe1d00da6b0546ce52ab1c343a",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "e0c69f15f4e132e9680a8447f0120c15bc67647f",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "259165b3d7da53699ddbb6b66041b8f64b3cd7d7",
-     "date": "2026-12-15",
-     "subject": "The GEFSv12 fetch state, the resume point",
-     "detail": ""
-    },
-    {
-     "sha": "63500924dd5e8b1924d2386b41d9fa2514ffd585",
-     "date": "2026-12-15",
      "subject": "The GEFSv12 fetch state, so a rebuild does not download it again",
      "detail": ""
     }
