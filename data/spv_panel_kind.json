@@ -2,15 +2,15 @@
  "ecmwf-seas5": "daily",
  "cmcc-sps4": {
   "kind": "daily",
-  "init": "2026-11",
+  "init": "2026-12",
   "members": 50,
   "days": 184
  },
  "dwd-gcfs2": {
   "kind": "daily",
-  "init": "2026-11",
+  "init": "2026-12",
   "members": 50,
-  "days": 181
+  "days": 182
  },
  "ukmo-gloseas6": {
   "kind": "monthly",
