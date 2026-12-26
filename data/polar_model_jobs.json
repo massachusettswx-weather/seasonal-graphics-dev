@@ -7964,8 +7964,9 @@
    "chunk": 180,
    "end": 195,
    "job": "8a44741e-51ee-4784-8bb1-c9da1bd14f8a",
-   "status": "accepted",
-   "init": "2026-12"
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
   }
  ]
 }
