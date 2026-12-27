@@ -123,13 +123,13 @@
   "system": "9"
  },
  "sfsv1": {
-  "name": "NOAA SFS Beta v3.0",
   "experiment": "beta3",
-  "sfs_version": "v3.0",
   "init": "2026-12",
+  "leads": 12,
   "members": 31,
-  "source": "NOAA NODD",
-  "leads": 12
+  "name": "NOAA SFS Beta v3.0",
+  "sfs_version": "v3.0",
+  "source": "NOAA NODD"
  },
  "synthetic-test": {
   "centre": "test",
