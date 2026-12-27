@@ -35,12 +35,6 @@
    "label": "20 December 2026",
    "cap": "assets/polar/archive/gefsv12/2026-12-20/polar_cap_gefsv12.png",
    "sectors": "assets/polar/archive/gefsv12/2026-12-20/polar_sectors_gefsv12.png"
-  },
-  {
-   "init": "2026-12-19",
-   "label": "19 December 2026",
-   "cap": "assets/polar/archive/gefsv12/2026-12-19/polar_cap_gefsv12.png",
-   "sectors": "assets/polar/archive/gefsv12/2026-12-19/polar_sectors_gefsv12.png"
   }
  ],
  "ec46": [
@@ -67,21 +61,15 @@
    "label": "20 December 2026",
    "cap": "assets/polar/archive/ec46/2026-12-20/polar_cap_ec46.png",
    "sectors": "assets/polar/archive/ec46/2026-12-20/polar_sectors_ec46.png"
-  },
-  {
-   "init": "2026-12-19",
-   "label": "19 December 2026",
-   "cap": "assets/polar/archive/ec46/2026-12-19/polar_cap_ec46.png",
-   "sectors": "assets/polar/archive/ec46/2026-12-19/polar_sectors_ec46.png"
-  },
-  {
-   "init": "2026-12-18",
-   "label": "18 December 2026",
-   "cap": "assets/polar/archive/ec46/2026-12-18/polar_cap_ec46.png",
-   "sectors": "assets/polar/archive/ec46/2026-12-18/polar_sectors_ec46.png"
   }
  ],
  "eps": [
+  {
+   "init": "2026-12-26_12Z",
+   "label": "26 December 2026 12Z",
+   "cap": "assets/polar/archive/eps/2026-12-26_12Z/polar_cap_eps.png",
+   "sectors": "assets/polar/archive/eps/2026-12-26_12Z/polar_sectors_eps.png"
+  },
   {
    "init": "2026-12-26_00Z",
    "label": "26 December 2026 00Z",
@@ -135,18 +123,6 @@
    "label": "21 December 2026 12Z",
    "cap": "assets/polar/archive/eps/2026-12-21_12Z/polar_cap_eps.png",
    "sectors": "assets/polar/archive/eps/2026-12-21_12Z/polar_sectors_eps.png"
-  },
-  {
-   "init": "2026-12-21_00Z",
-   "label": "21 December 2026 00Z",
-   "cap": "assets/polar/archive/eps/2026-12-21_00Z/polar_cap_eps.png",
-   "sectors": "assets/polar/archive/eps/2026-12-21_00Z/polar_sectors_eps.png"
-  },
-  {
-   "init": "2026-12-20_12Z",
-   "label": "20 December 2026 12Z",
-   "cap": "assets/polar/archive/eps/2026-12-20_12Z/polar_cap_eps.png",
-   "sectors": "assets/polar/archive/eps/2026-12-20_12Z/polar_sectors_eps.png"
   }
  ]
 }
