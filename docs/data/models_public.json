@@ -1541,16 +1541,16 @@
    "members": 51,
    "init": "2026-12-26",
    "cycle": [
-    "00Z"
+    "12Z"
    ],
-   "run": "20261226 00Z",
+   "run": "20261226 12Z",
    "polar": {
-    "file": "assets/polar/polar_cap_eps.png?v=20261226120935",
+    "file": "assets/polar/polar_cap_eps.png?v=20261227020635",
     "caption": "Polar cap (60-90N) geopotential height anomaly - ECMWF EPS.",
     "ok": true
    },
    "polar_sectors": {
-    "file": "assets/polar/polar_sectors_eps.png?v=20261226120935",
+    "file": "assets/polar/polar_sectors_eps.png?v=20261227020635",
     "caption": "North Pacific and North Atlantic (60-90N) geopotential height anomaly - ECMWF EPS."
    },
    "snow_ok": false,
