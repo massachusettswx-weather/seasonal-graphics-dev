@@ -8074,8 +8074,9 @@
    "chunk": 135,
    "end": 150,
    "job": "2253e533-81fa-4a62-bc36-bef83fae4059",
-   "status": "accepted",
-   "init": "2026-12"
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
   },
   {
    "tag": "ecmwf-seas5",
@@ -8084,8 +8085,9 @@
    "chunk": 150,
    "end": 165,
    "job": "b6752832-6c5c-4273-ae04-ad635f2ead8a",
-   "status": "accepted",
-   "init": "2026-12"
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
   },
   {
    "tag": "ecmwf-seas5",
@@ -8094,8 +8096,20 @@
    "chunk": 165,
    "end": 180,
    "job": "8e6e3120-342f-4831-9905-e64ad6377e05",
-   "status": "accepted",
-   "init": "2026-12"
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
+  },
+  {
+   "tag": "ecmwf-seas5",
+   "centre": "ecmwf",
+   "system": "51",
+   "chunk": 180,
+   "end": 195,
+   "job": "2d23df4b-200e-427b-be3e-37b878613871",
+   "status": "decoded",
+   "init": "2026-12",
+   "members": 51
   }
  ]
 }
