@@ -1,6 +1,12 @@
 {
  "gefsv12": [
   {
+   "init": "2026-12-30",
+   "label": "30 December 2026",
+   "cap": "assets/polar/archive/gefsv12/2026-12-30/polar_cap_gefsv12.png",
+   "sectors": "assets/polar/archive/gefsv12/2026-12-30/polar_sectors_gefsv12.png"
+  },
+  {
    "init": "2026-12-29",
    "label": "29 December 2026",
    "cap": "assets/polar/archive/gefsv12/2026-12-29/polar_cap_gefsv12.png",
