@@ -36,7 +36,7 @@
  },
  {
   "tag": "eccc-cansips",
-  "init": "2026-12",
+  "init": "2027-01",
   "name": "ECCC canSIPS",
   "current": true,
   "manifest": "snowmap_eccc-cansips.json"
@@ -82,6 +82,13 @@
   "name": "DWD GCFS2.2",
   "current": false,
   "manifest": "maps/dwd-gcfs2/2026-11/snowmap_dwd-gcfs2.json"
+ },
+ {
+  "tag": "eccc-cansips",
+  "init": "2026-12",
+  "name": "ECCC canSIPS",
+  "current": false,
+  "manifest": "maps/eccc-cansips/2026-12/snowmap_eccc-cansips.json"
  },
  {
   "tag": "eccc-cansips",

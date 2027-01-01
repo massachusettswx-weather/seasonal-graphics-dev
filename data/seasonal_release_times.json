@@ -100,6 +100,13 @@
     "nominal": "2026-12-01T00:00:00Z",
     "seeded": true,
     "seen_at": "2026-12-31T08:14:49Z"
+   },
+   "2027-01": {
+    "delay_hours": 8.27,
+    "first_checked": "2027-01-01T08:16:24Z",
+    "nominal": "2027-01-01T00:00:00Z",
+    "seeded": true,
+    "seen_at": "2027-01-01T08:16:24Z"
    }
   },
   "eccc-gem5": {
